@@ -690,12 +690,26 @@ main {
     white-space: nowrap;
 }
 
-#sheet-date {
-    font-size: 0.95rem;
+#sheet-date,
+.trace-date-text {
+    font-size: 1.25rem;
     font-weight: 700;
-    color: var(--text-main);
+    font-family: var(--font-english-trace, 'ABeeZee', sans-serif);
+    color: #cbd5e1;
+    letter-spacing: 0.4px;
+    line-height: 1.1;
     white-space: nowrap;
     display: inline-block;
+    user-select: none;
+}
+
+.info-line.date-trace-line {
+    min-width: 210px;
+    width: auto;
+    padding: 0 10px 2px;
+    border-bottom: 2px solid #cbd5e1;
+    text-align: center;
+    white-space: nowrap;
 }
 
 /* Math Grid */
@@ -1677,10 +1691,10 @@ main {
     }
     
     html, body {
-        height: 100%;
+        height: auto !important;
         margin: 0 !important;
         padding: 0 !important;
-        overflow: hidden;
+        overflow: visible !important;
     }
 
     header, .sidebar, .nav-menu {
@@ -3806,24 +3820,32 @@ body.landscape-mode #sheet-content {
 
 /* Outline (Hollow) Trace Style */
 body.trace-mode-outline .alphabet-char-cell:not(.info-box):not(.practice-box):not(.ref-box) span,
+body.trace-mode-outline .hangeul-char-cell.hangeul-trace-box span,
 body.trace-mode-outline .word-write-cell.trace span,
 body.trace-mode-outline .box-char.trace-char,
 body.trace-mode-outline .hanja-char-cell.hangeul-char-cell span,
 body.trace-mode-outline .child-trace-cell span,
 body.trace-mode-outline .child-number-cell span,
-body.trace-mode-outline .child-alpha-cell:not(.praise-cell) span {
+body.trace-mode-outline .child-alpha-cell:not(.praise-cell) span,
+body.trace-mode-outline .daily-news-trace-text,
+body.trace-mode-outline .zombie-phonics-trace,
+body.trace-mode-outline .trace-date-text {
     color: transparent !important;
     -webkit-text-stroke: 1.5px #94a3b8 !important;
 }
 
 /* Pattern (Hatched) Trace Style */
 body.trace-mode-pattern .alphabet-char-cell:not(.info-box):not(.practice-box):not(.ref-box) span,
+body.trace-mode-pattern .hangeul-char-cell.hangeul-trace-box span,
 body.trace-mode-pattern .word-write-cell.trace span,
 body.trace-mode-pattern .box-char.trace-char,
 body.trace-mode-pattern .hanja-char-cell.hangeul-char-cell span,
 body.trace-mode-pattern .child-trace-cell span,
 body.trace-mode-pattern .child-number-cell span,
-body.trace-mode-pattern .child-alpha-cell:not(.praise-cell) span {
+body.trace-mode-pattern .child-alpha-cell:not(.praise-cell) span,
+body.trace-mode-pattern .daily-news-trace-text,
+body.trace-mode-pattern .zombie-phonics-trace,
+body.trace-mode-pattern .trace-date-text {
     color: transparent !important;
     background: repeating-linear-gradient(45deg, #94a3b8 0, #94a3b8 2px, transparent 2px, transparent 4px) !important;
     -webkit-background-clip: text !important;
@@ -4162,3 +4184,1956 @@ body.trace-mode-pattern .child-alpha-cell:not(.praise-cell) span {
 
 
 
+
+/* ==========================================================================
+   Upgraded Features Styles (Answer Key, Math Layouts, Hangeul Confusing, English Quiz)
+   ========================================================================== */
+
+/* 1. Inline Answer Display & Bottom Answer Strip */
+.inline-answer-val {
+    display: none;
+    color: #e11d48 !important;
+    font-weight: 800 !important;
+    font-family: 'Inter', 'Nanum Gothic', sans-serif !important;
+}
+
+body.show-answers-inline .inline-answer-val {
+    display: inline-block !important;
+}
+
+.clock-answer-hands {
+    display: none;
+}
+
+body.show-answers-inline .clock-answer-hands {
+    display: block !important;
+}
+
+.worksheet-answer-strip {
+    display: none;
+    margin-top: 14px;
+    padding-top: 8px;
+    border-top: 1.5px dashed #94a3b8;
+    font-size: 0.78rem;
+    color: #475569;
+    width: 100%;
+}
+
+body.show-answers-bottom .worksheet-answer-strip {
+    display: block !important;
+}
+
+.ans-strip-title {
+    font-weight: 800;
+    color: #334155;
+    margin-bottom: 4px;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.ans-strip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    line-height: 1.4;
+}
+
+.ans-strip-item b {
+    color: #4f46e5;
+}
+
+/* 2. Math Upgraded Layouts (v9, v15, h20, blank20, fraction) */
+.math-worksheet-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.math-grid.math-grid-v9 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 46px 32px;
+    margin-top: 14px;
+}
+
+.math-grid.math-grid-v15 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px 28px;
+    margin-top: 6px;
+}
+
+.math-grid-v15 .math-item {
+    font-size: 1.65rem;
+    padding: 8px 22px;
+}
+
+.math-grid-v15 .math-answer-space {
+    height: 36px;
+}
+
+.math-item {
+    position: relative;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.math-q-badge {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #64748b;
+    background: #f1f5f9;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.math-answer-space {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    font-size: 1.7rem;
+}
+
+/* Math Horizontal 20-Grid */
+.math-grid-horizontal {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px 24px;
+    margin-top: 8px;
+}
+
+.math-h-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 16px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.math-h-qnum {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #64748b;
+    min-width: 24px;
+}
+
+.math-h-expr {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #1e293b;
+    flex: 1;
+}
+
+.math-h-expr .h-op {
+    color: #2563eb;
+    font-weight: 800;
+}
+
+.math-h-expr .h-eq {
+    color: #64748b;
+}
+
+.math-h-ans-line {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 64px;
+    height: 34px;
+    border-bottom: 2.5px solid #1e293b;
+    padding: 0 6px;
+}
+
+.math-blank-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    height: 36px;
+    border: 2px solid #2563eb;
+    border-radius: 8px;
+    background: #f8fafc;
+    padding: 0 6px;
+}
+
+/* Math Fraction Layout */
+.math-fraction-card {
+    padding: 18px 16px !important;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+.math-fraction-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 1.55rem;
+    font-weight: 700;
+    margin-top: 10px;
+}
+
+.frac-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1.15;
+}
+
+.frac-top {
+    border-bottom: 2.5px solid #1e293b;
+    padding: 0 7px 2px;
+}
+
+.frac-bot {
+    padding: 2px 7px 0;
+}
+
+.frac-ans-box {
+    width: 54px;
+    height: 64px;
+    border: 2px dashed #94a3b8;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    font-size: 1.25rem;
+}
+
+/* Clock & Multiplication inline answer centering */
+.clock-input-blank,
+.multi-blank,
+.multi-answer-line,
+.dan-blank,
+.dan-blank-box {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 3. Hangeul Confusing Spelling Section */
+.hangeul-confusing-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.confusing-row-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 10px 14px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.confusing-info-col {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+}
+
+.confusing-pair-badges {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.badge-correct {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1.5px solid #6ee7b7;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 1.05rem;
+}
+
+.badge-wrong {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: line-through;
+    opacity: 0.85;
+}
+
+.confusing-tip {
+    font-size: 0.83rem;
+    color: #475569;
+    font-weight: 600;
+}
+
+.confusing-write-col {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+}
+
+/* 4. English Quiz Modes (Vocab 16, Scramble 14, Sentence Cloze 10) */
+.english-quiz-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.eng-quiz-grid-2col {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px 20px;
+}
+
+.eng-quiz-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.eng-quiz-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #eef2ff;
+    color: #4f46e5;
+    font-size: 0.82rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.eng-quiz-prompt {
+    font-weight: 700;
+    color: #1e293b;
+    width: 44%;
+    flex-shrink: 0;
+    line-height: 1.25;
+    word-break: keep-all;
+}
+
+.eng-quiz-prompt.is-kor {
+    font-size: 0.96rem;
+}
+
+.eng-quiz-prompt.is-eng {
+    font-size: 1.08rem;
+    color: #3730a3;
+    font-family: var(--font-english-trace, 'ABeeZee', sans-serif);
+}
+
+.eng-quiz-answer-line {
+    flex: 1;
+    height: 32px;
+    border-bottom: 2px solid #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.98rem;
+    padding: 0 4px;
+}
+
+/* Scramble Card */
+.eng-scramble-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 11px 14px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.eng-scramble-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.eng-scramble-meaning {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.eng-scramble-hint {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: #6d28d9;
+    background: #f5f3ff;
+    padding: 2px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+    margin-left: auto;
+}
+
+.eng-scramble-bottom {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 6px;
+}
+
+.eng-scramble-arrow {
+    color: #94a3b8;
+    font-size: 0.85rem;
+}
+
+/* Sentence Cloze & Word Bank */
+.eng-word-bank {
+    border: 2px solid #c7d2fe;
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+}
+
+.word-bank-label {
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #4338ca;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.word-bank-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+}
+
+.word-bank-pill {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 3px 12px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #0f172a;
+    font-family: var(--font-english-trace, 'ABeeZee', sans-serif);
+}
+
+.eng-sentence-quiz-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.eng-sentence-quiz-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 9px 14px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.eng-sentence-content {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+}
+
+.eng-sentence-line {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #0f172a;
+    line-height: 1.45;
+}
+
+.eng-inline-blank {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 130px;
+    height: 24px;
+    border-bottom: 2px solid #2563eb;
+    margin: 0 4px;
+    padding: 0 6px;
+    vertical-align: baseline;
+}
+
+.eng-sentence-hint {
+    font-size: 0.82rem;
+    color: #64748b;
+}
+
+/* ==========================================================================
+   AI Custom Worksheet Generator Styles (Reading & Math Story)
+   ========================================================================== */
+.ai-worksheet-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.ai-reading-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+}
+
+.ai-story-card {
+    border: 2px solid #c7d2fe;
+    background: #f8fafc;
+    border-radius: 14px;
+    padding: 16px 20px;
+}
+
+.ai-story-title {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #312e81;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1.5px dashed #cbd5e1;
+}
+
+.ai-story-passage {
+    font-size: 1.12rem;
+    line-height: 1.75;
+    color: #1e293b;
+    font-family: var(--font-hangeul-trace, 'Gowun Batang', serif);
+    font-weight: 600;
+    word-break: keep-all;
+}
+
+.ai-story-vocab-bar {
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    font-size: 0.85rem;
+    color: #475569;
+}
+
+.ai-vocab-Chip {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    padding: 3px 10px;
+    border-radius: 999px;
+}
+
+.ai-questions-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.ai-question-card {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px 16px;
+    background: #ffffff;
+}
+
+.ai-q-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.ai-q-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #4f46e5;
+    color: white;
+    font-size: 0.82rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.ai-q-text {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #0f172a;
+    flex: 1;
+}
+
+.ai-q-ans-box {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #475569;
+    min-width: 85px;
+    text-align: right;
+}
+
+.ai-q-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 16px;
+    padding-left: 34px;
+    font-size: 0.94rem;
+    color: #334155;
+    font-weight: 600;
+}
+
+.ai-q-write-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 34px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #475569;
+}
+
+.ai-q-blank-line {
+    flex: 1;
+    height: 28px;
+    border-bottom: 2px solid #334155;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+}
+
+/* AI Storytelling Math Word Problems */
+.ai-math-story-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.ai-math-story-card {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 12px 16px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.ai-ms-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.ai-ms-question {
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: #0f172a;
+    line-height: 1.45;
+    word-break: keep-all;
+    flex: 1;
+}
+
+.ai-ms-work-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-left: 34px;
+}
+
+.ai-ms-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ai-ms-field.is-eq {
+    flex: 1.6;
+}
+
+.ai-ms-field.is-ans {
+    flex: 1;
+}
+
+.ms-badge {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 6px;
+}
+
+.ms-badge.ans-badge {
+    background: #fdf2f8;
+    color: #be185d;
+    border-color: #fbcfe8;
+}
+
+.ms-line {
+    flex: 1;
+    height: 28px;
+    border-bottom: 2px solid #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+}
+
+/* ==========================================================================
+   Daily Study 2-Page Duplex Printing & Page 2 Kids English News Styles
+   ========================================================================== */
+.paper.daily-page-2 {
+    margin-top: 28px;
+}
+
+.daily-sec-header {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #1e293b;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.daily-brain-math-wrap {
+    margin-bottom: 18px;
+}
+
+.daily-math-qbadge {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-size: 0.85rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+    flex-shrink: 0;
+}
+
+.daily-news-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+}
+
+.daily-news-header {
+    background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%);
+    border: 1.5px solid #c7d2fe;
+    border-left: 5px solid #4f46e5;
+    border-radius: 12px;
+    padding: 10px 16px;
+}
+
+.daily-news-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+}
+
+.daily-news-badge {
+    background: #4f46e5;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.daily-news-headline {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: #1e1b4b;
+    font-family: var(--font-english-trace, 'ABeeZee', sans-serif);
+    margin: 0;
+}
+
+.daily-news-subdesc {
+    font-size: 0.78rem;
+    color: #475569;
+    font-weight: 600;
+}
+
+.daily-news-sentences-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.daily-news-sentence-card {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 10px 14px 12px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.daily-news-model-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.daily-news-qnum {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #4f46e5;
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.daily-news-text-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    flex: 1;
+}
+
+.daily-news-en {
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: #0f172a;
+    font-family: var(--font-english-trace, 'ABeeZee', sans-serif);
+    line-height: 1.3;
+}
+
+.daily-news-ko {
+    font-size: 0.82rem;
+    color: #64748b;
+    font-weight: 600;
+}
+
+/* 4-Line English Sentence Ruling (Top blue, Mid dashed blue, Base red, Bottom blue) */
+.daily-news-4line {
+    height: 36px;
+    width: 100%;
+    position: relative;
+    background-image:
+        linear-gradient(#93c5fd 1px, transparent 1px),
+        linear-gradient(to right, #93c5fd 50%, transparent 50%),
+        linear-gradient(#f87171 1.5px, transparent 1.5px),
+        linear-gradient(#cbd5e1 1px, transparent 1px);
+    background-size:
+        100% 100%,
+        8px 1px,
+        100% 100%,
+        100% 100%;
+    background-position:
+        0 0,
+        0 12px,
+        0 25px,
+        0 35px;
+    background-repeat:
+        no-repeat,
+        repeat-x,
+        no-repeat,
+        no-repeat;
+    display: flex;
+    align-items: flex-start;
+    padding-left: 8px;
+    box-sizing: border-box;
+}
+
+.daily-news-trace-text {
+    font-family: var(--font-english-trace, 'ABeeZee', sans-serif);
+    font-size: 1.32rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    line-height: 27px;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    user-select: none;
+}
+
+@media print {
+    .paper.daily-page-2 {
+        margin-top: 0 !important;
+        page-break-before: always !important;
+        break-before: page !important;
+    }
+    .paper:last-child {
+        page-break-after: auto !important;
+    }
+}
+
+/* ==========================================================================
+   Kindergarten Age 5 (유치5세) Page 2 (B안: AI 3줄 동화 + 파닉스 4개 + 미니 색칠 & 칭찬판)
+   ========================================================================== */
+.zombie-story-card {
+    border: 2px solid #a7f3d0;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 10px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.zombie-story-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: #ecfdf5;
+    padding: 6px 12px;
+    border-radius: 10px;
+}
+
+.zombie-story-emoji {
+    font-size: 1.35rem;
+}
+
+.zombie-story-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #065f46;
+}
+
+.zombie-story-q {
+    margin-left: auto;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #047857;
+    background: #ffffff;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid #6ee7b7;
+}
+
+.zombie-story-lines-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 4px 6px;
+}
+
+.zombie-story-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1e293b;
+    font-family: var(--font-hangeul-trace, 'NanumBarunpen', sans-serif);
+}
+
+.zombie-line-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #10b981;
+    color: white;
+    font-size: 0.75rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-family: 'Inter', sans-serif;
+}
+
+.zombie-story-trace-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1.5px dashed #cbd5e1;
+    gap: 10px;
+}
+
+.zombie-trace-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #334155;
+    background: #f8fafc;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+}
+
+.zombie-trace-boxes-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.zombie-story-word-box {
+    width: 52px;
+    height: 52px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 700;
+    font-family: var(--font-hangeul-trace, 'NanumBarunpen', sans-serif);
+    position: relative;
+    box-sizing: border-box;
+}
+
+.zombie-story-word-box.is-model {
+    background: #f0fdf4;
+    border-color: #34d399;
+    color: #065f46;
+}
+
+.zombie-story-word-box.is-trace {
+    color: #cbd5e1;
+}
+
+.zombie-story-word-box.is-blank {
+    border: 2px solid #64748b;
+}
+
+.zombie-story-word-box span {
+    position: relative;
+    z-index: 2;
+    line-height: 1;
+}
+
+/* Section 2: Picture Phonics 2x2 Grid */
+.zombie-phonics-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 14px;
+    margin-bottom: 6px;
+}
+
+.zombie-phonics-card {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 8px 12px 10px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.zombie-phonics-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.zombie-phonics-emoji {
+    font-size: 2.1rem;
+    line-height: 1;
+    background: #f5f3ff;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #ddd6fe;
+}
+
+.zombie-phonics-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.zombie-phonics-word {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: #4f46e5;
+    font-family: var(--font-english-trace, 'ABeeZee', sans-serif);
+}
+
+.zombie-phonics-ko {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #64748b;
+}
+
+.zombie-phonics-4line {
+    height: 42px;
+    width: 100%;
+    position: relative;
+    background-image:
+        linear-gradient(#93c5fd 1px, transparent 1px),
+        linear-gradient(to right, #93c5fd 50%, transparent 50%),
+        linear-gradient(#f87171 1.5px, transparent 1.5px),
+        linear-gradient(#cbd5e1 1px, transparent 1px);
+    background-size:
+        100% 100%,
+        8px 1px,
+        100% 100%,
+        100% 100%;
+    background-position:
+        0 0,
+        0 14px,
+        0 29px,
+        0 41px;
+    background-repeat:
+        no-repeat,
+        repeat-x,
+        no-repeat,
+        no-repeat;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-around;
+    padding: 0 8px;
+    box-sizing: border-box;
+}
+
+.zombie-phonics-trace {
+    font-family: var(--font-english-trace, 'ABeeZee', sans-serif);
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    line-height: 31px;
+    letter-spacing: 1px;
+    user-select: none;
+}
+
+/* Section 3: Mini Coloring & Praise Stamp Board */
+.zombie-coloring-row {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 14px;
+    align-items: stretch;
+}
+
+.zombie-coloring-canvas-card {
+    border: 2px dashed #94a3b8;
+    border-radius: 14px;
+    background: #ffffff;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.zombie-coloring-badge {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #334155;
+    background: #f8fafc;
+    padding: 3px 12px;
+    border-radius: 999px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 4px;
+}
+
+.zombie-coloring-svg-box {
+    width: 175px;
+    height: 175px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.zombie-praise-board-card {
+    border: 2px solid #fde68a;
+    background: #fffbeb;
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.zombie-praise-header {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #b45309;
+    text-align: center;
+    padding-bottom: 6px;
+    border-bottom: 1.5px dashed #fcd34d;
+}
+
+.zombie-mood-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #78350f;
+}
+
+.zombie-mood-icons {
+    display: flex;
+    gap: 8px;
+}
+
+.zombie-mood-icons span {
+    background: #ffffff;
+    border: 1.5px solid #fcd34d;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+}
+
+.zombie-stamps-grid {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    gap: 8px;
+    padding-top: 4px;
+}
+
+.zombie-stamp-circle {
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    border: 2px dashed #f59e0b;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #d97706;
+    line-height: 1.25;
+}
+
+.zombie-stamp-circle.highlight {
+    border-style: solid;
+    border-color: #d97706;
+    background: #fef3c7;
+}
+
+/* ==========================================================================
+   Kids Newspaper Article Styling (KIDS DAILY TIMES) on Daily Page 2
+   ========================================================================== */
+.daily-newspaper-box {
+    border: 2px solid #334155;
+    border-radius: 12px;
+    padding: 10px 12px 12px;
+    background: #fcfcfd;
+    gap: 8px;
+}
+
+.daily-newspaper-masthead {
+    border-bottom: 2.5px double #334155;
+    padding-bottom: 7px;
+    margin-bottom: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.newspaper-top-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 4px;
+}
+
+.newspaper-brand {
+    font-family: Georgia, 'Nanum Myeongjo', serif;
+    font-size: 0.95rem;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: #0f172a;
+}
+
+.newspaper-date {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: #64748b;
+}
+
+.daily-news-headline.newspaper-headline {
+    font-family: Georgia, var(--font-english-trace, 'ABeeZee'), serif;
+    font-size: 1.12rem;
+    font-weight: 900;
+    color: #0f172a;
+    text-align: center;
+    line-height: 1.25;
+    margin: 2px 0;
+}
+
+.daily-news-keywords-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 2px;
+}
+
+.kw-bar-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #475569;
+}
+
+.news-kw-chip {
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #4338ca;
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-family: var(--font-english-trace, 'ABeeZee', sans-serif);
+}
+
+.news-keyword-highlight {
+    color: #4338ca;
+    background: #fef08a;
+    padding: 0 3px;
+    border-radius: 3px;
+    text-decoration: underline;
+    text-decoration-color: #818cf8;
+    text-underline-offset: 2px;
+}
+
+.daily-newspaper-box .daily-news-sentences-list {
+    gap: 11px;
+}
+
+.daily-newspaper-box .daily-news-sentence-card {
+    padding: 10px 14px 12px;
+    gap: 7px;
+}
+
+.daily-newspaper-box .daily-news-en {
+    font-size: 1.05rem;
+}
+
+.daily-newspaper-box .daily-news-ko {
+    font-size: 0.8rem;
+}
+
+.daily-newspaper-box .daily-news-4line {
+    height: 38px;
+    background-position:
+        0 0,
+        0 13px,
+        0 27px,
+        0 37px;
+}
+
+.daily-newspaper-box .daily-news-trace-text {
+    font-size: 1.32rem;
+    line-height: 29px;
+}
+
+/* AI Loading Modal Overlay with Progress Bar */
+.ai-loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.ai-loading-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 26px 28px 22px;
+    width: 100%;
+    max-width: 410px;
+    text-align: center;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.28);
+    border: 1px solid #e2e8f0;
+}
+
+.ai-loading-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 12px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+    color: #ffffff;
+    font-size: 1.65rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 8px 18px rgba(79, 70, 229, 0.28);
+}
+
+.ai-loading-title {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0 0 6px;
+}
+
+.ai-loading-sub {
+    font-size: 0.85rem;
+    color: #475569;
+    margin: 0 0 16px;
+    line-height: 1.4;
+}
+
+.ai-progress-track {
+    width: 100%;
+    height: 12px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.ai-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6 0%, #7c3aed 60%, #ec4899 100%);
+    border-radius: 999px;
+    transition: width 0.25s ease-out;
+}
+
+.ai-loading-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #64748b;
+}
+
+#ai-progress-percent {
+    color: #4f46e5;
+    font-weight: 800;
+}
+
+@media print {
+    .ai-loading-overlay {
+        display: none !important;
+    }
+}
+
+/* ==========================================================================
+   Brain Math Problem 2 (5 Numbers + Operators: +, -, ×, ÷, √, ^, ! + Parentheses)
+   ========================================================================== */
+.daily-math-row1 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #334155;
+    letter-spacing: 1px;
+    padding: 3px 0 7px;
+    border-bottom: 1.5px dashed #cbd5e1;
+}
+
+.daily-math-row2 {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 4px;
+}
+
+.bm5-top-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+}
+
+.bm5-pool-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.bm5-label {
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: #475569;
+    background: #e2e8f0;
+    padding: 2px 7px;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+.bm5-chips {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.bm5-num-chip {
+    min-width: 28px;
+    height: 28px;
+    padding: 0 6px;
+    background: #ffffff;
+    border: 1.5px solid #3b82f6;
+    color: #1d4ed8;
+    font-weight: 800;
+    font-size: 0.95rem;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bm5-op-chip {
+    min-width: 26px;
+    height: 28px;
+    padding: 0 7px;
+    background: #fffbeb;
+    border: 1.5px solid #f59e0b;
+    color: #b45309;
+    font-weight: 800;
+    font-size: 0.88rem;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bm5-paren-chip {
+    height: 28px;
+    padding: 0 7px;
+    background: #f1f5f9;
+    border: 1px dashed #94a3b8;
+    color: #475569;
+    font-weight: 700;
+    font-size: 0.75rem;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bm5-answer-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 34px;
+}
+
+.bm5-eq-label {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #334155;
+}
+
+.bm5-write-line {
+    flex: 1;
+    height: 28px;
+    border-bottom: 2px solid #334155;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 4px 4px 0 0;
+}
+
+.bm5-eq-sign {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #334155;
+}
+
+.bm5-target-badge {
+    min-width: 48px;
+    height: 32px;
+    padding: 0 10px;
+    background: #eff6ff;
+    border: 2px solid #2563eb;
+    color: #1d4ed8;
+    font-size: 1.2rem;
+    font-weight: 800;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ==========================================================================
+   Kindergarten Age 5 Page 2 (2안: 규칙찾기·개수세기 + 파닉스 + 수 가르기·모으기)
+   ========================================================================== */
+.zombie-think-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px 14px;
+    margin-bottom: 6px;
+}
+
+.zombie-think-card {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    padding: 9px 12px 10px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.zombie-think-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.zombie-think-badge {
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+}
+
+.zombie-think-badge.pattern {
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+}
+
+.zombie-think-badge.count {
+    background: #fffbeb;
+    color: #b45309;
+    border: 1px solid #fde68a;
+}
+
+.zombie-think-hint {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #475569;
+}
+
+.zombie-pattern-seq {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 6px 8px;
+}
+
+.pattern-emoji {
+    font-size: 1.65rem;
+    line-height: 1;
+}
+
+.pattern-q-box {
+    width: 32px;
+    height: 32px;
+    border: 2px dashed #10b981;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #059669;
+    font-weight: 900;
+    font-size: 1.15rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.zombie-choice-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.choice-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #64748b;
+}
+
+.choice-pill {
+    width: 34px;
+    height: 34px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 50%;
+    background: #ffffff;
+    font-size: 1.3rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.zombie-count-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 10px;
+    flex: 1;
+}
+
+.zombie-count-emojis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    flex: 1;
+    align-items: center;
+}
+
+.count-emoji-item {
+    font-size: 1.45rem;
+    line-height: 1.1;
+}
+
+.zombie-count-ans-wrap {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.zombie-count-blank {
+    width: 40px;
+    height: 38px;
+    border: 2px solid #334155;
+    border-radius: 8px;
+    background: #ffffff;
+    display: inline-block;
+}
+
+.zombie-count-unit {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #1e293b;
+}
+
+/* Section 3: First Number Bond (가르기 · 모으기 3-col Grid) */
+.zombie-bond-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.zombie-bond-card {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 14px;
+    background: #ffffff;
+    padding: 10px 10px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+.bond-type-badge {
+    align-self: flex-start;
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+}
+
+.bond-type-badge.is-split {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+}
+
+.bond-type-badge.is-combine {
+    background: #fdf2f8;
+    color: #be185d;
+    border: 1px solid #fbcfe8;
+}
+
+.bond-diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+.bond-top-node {
+    width: 48px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+
+.bond-top-node.is-filled {
+    background: #eff6ff;
+    border: 2px solid #3b82f6;
+    color: #1e40af;
+}
+
+.bond-top-node.is-blank {
+    background: #ffffff;
+    border: 2.5px solid #1e293b;
+}
+
+.bond-lines-svg {
+    display: block;
+    margin: 1px 0;
+}
+
+.bond-bottom-row {
+    display: flex;
+    justify-content: space-around;
+    width: 100%;
+    gap: 8px;
+}
+
+.bond-child-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+}
+
+.bond-child-node {
+    width: 44px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    font-weight: 800;
+}
+
+.bond-child-node.is-filled {
+    background: #f8fafc;
+    border: 1.5px solid #94a3b8;
+    color: #0f172a;
+}
+
+.bond-child-node.is-blank {
+    background: #ffffff;
+    border: 2.5px solid #1e293b;
+}
+
+.bond-dots-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 3px;
+    max-width: 72px;
+    min-height: 22px;
+}
+
+.bond-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.bond-dot.dot-b {
+    background: #3b82f6;
+}
+
+.bond-dot.dot-o {
+    background: #f97316;
+}
+
+/* ==========================================================================
+   Kindergarten Age 5 Page 2 Korean 3-Letter Words & Compact A4 Fit
+   ========================================================================== */
+.zombie-p2-hangeul-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+
+.zombie-p2-hangeul-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.child-info-cell.zombie-p2-info {
+    width: 66px;
+    height: 58px;
+    min-width: 66px;
+    padding: 4px;
+}
+
+.zombie-p2-cell {
+    width: 56px !important;
+    height: 56px !important;
+    font-size: 1.95rem !important;
+}
+
+.zombie-page-2 .child-section-title {
+    margin-top: 4px;
+    margin-bottom: 4px;
+    font-size: 0.92rem;
+}
+
+.zombie-page-2 .zombie-phonics-4line {
+    height: 36px;
+    background-position:
+        0 0,
+        0 12px,
+        0 25px,
+        0 35px;
+}
+
+.zombie-page-2 .zombie-phonics-trace {
+    font-size: 1.45rem;
+    line-height: 27px;
+}

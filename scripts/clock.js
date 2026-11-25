@@ -6,6 +6,11 @@ function createClockSection(subType, difficulty) {
     const container = document.createElement('div');
     container.className = 'clock-worksheet';
 
+    const answerMode = document.getElementById('clock-answer-select')?.value || 'none';
+    if (typeof applyAnswerDisplayClass === 'function') {
+        applyAnswerDisplayClass(answerMode);
+    }
+
     // Description header
     const desc = document.createElement('div');
     desc.className = 'sheet-instruction';
@@ -24,14 +29,16 @@ function createClockSection(subType, difficulty) {
     // 6 questions per page is ideal for clean A4 printing
     const questionCount = 6;
     const questions = generateClockQuestions(questionCount, difficulty);
+    const answersList = [];
 
     questions.forEach((q, idx) => {
         const item = document.createElement('div');
         item.className = 'clock-card';
+        const qNum = idx + 1;
 
         const qNumber = document.createElement('div');
         qNumber.className = 'clock-q-num';
-        qNumber.innerText = `${idx + 1}`;
+        qNumber.innerText = `${qNum}`;
         item.appendChild(qNumber);
 
         // Determine mode for this item
@@ -49,11 +56,14 @@ function createClockSection(subType, difficulty) {
         const promptArea = document.createElement('div');
         promptArea.className = 'clock-prompt-area';
 
+        const timeLabel = `${q.hour}시 ${q.minute === 0 ? '00분(정각)' : q.minute + '분'}`;
+        answersList.push({ num: qNum, ans: timeLabel });
+
         if (currentMode === 'read_clock') {
             promptArea.innerHTML = `
                 <div class="clock-answer-box">
-                    <span class="clock-input-blank"></span> <span class="clock-unit">시</span>
-                    <span class="clock-input-blank"></span> <span class="clock-unit">분</span>
+                    <span class="clock-input-blank"><span class="inline-answer-val">${q.hour}</span></span> <span class="clock-unit">시</span>
+                    <span class="clock-input-blank"><span class="inline-answer-val">${q.minute}</span></span> <span class="clock-unit">분</span>
                 </div>
             `;
         } else {
@@ -69,6 +79,11 @@ function createClockSection(subType, difficulty) {
     });
 
     container.appendChild(grid);
+
+    if (typeof createBottomAnswerStrip === 'function') {
+        container.appendChild(createBottomAnswerStrip(answersList));
+    }
+
     return container;
 }
 
@@ -105,7 +120,7 @@ function generateClockQuestions(count, difficulty) {
 
 /**
  * Render Clock as crisp SVG
- * showHands: boolean (if false, render blank center for children to draw hands)
+ * showHands: boolean (if false, render answer hands inside a group toggled by show-answers-inline)
  */
 function generateClockSVG(hour, minute, showHands = true) {
     const size = 180;
@@ -146,24 +161,27 @@ function generateClockSVG(hour, minute, showHands = true) {
         svg += `<text x="${nx.toFixed(1)}" y="${(ny + 5).toFixed(1)}" text-anchor="middle" font-family="'Inter', 'Nanum Gothic', sans-serif" font-size="14" font-weight="700" fill="#0f172a">${h}</text>`;
     }
 
+    // Calculate hand angles
+    const minuteAngle = (minute * 6) * Math.PI / 180;
+    const hourAngle = ((hour % 12) * 30 + minute * 0.5) * Math.PI / 180;
+
+    const hourLen = radius * 0.52;
+    const hx = center + Math.sin(hourAngle) * hourLen;
+    const hy = center - Math.cos(hourAngle) * hourLen;
+
+    const minLen = radius * 0.74;
+    const mx = center + Math.sin(minuteAngle) * minLen;
+    const my = center - Math.cos(minuteAngle) * minLen;
+
     if (showHands) {
-        // Calculate hand angles
-        // Minute hand: 360 deg in 60 mins -> 6 deg/min
-        const minuteAngle = (minute * 6) * Math.PI / 180;
-        // Hour hand: 30 deg/hour + 0.5 deg/min
-        const hourAngle = ((hour % 12) * 30 + minute * 0.5) * Math.PI / 180;
-
-        // Hour hand (shorter, thicker, dark blue/slate)
-        const hourLen = radius * 0.52;
-        const hx = center + Math.sin(hourAngle) * hourLen;
-        const hy = center - Math.cos(hourAngle) * hourLen;
         svg += `<line x1="${center}" y1="${center}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#2563eb" stroke-width="4.5" stroke-linecap="round"/>`;
-
-        // Minute hand (longer, thinner, bright reddish/orange or dark)
-        const minLen = radius * 0.74;
-        const mx = center + Math.sin(minuteAngle) * minLen;
-        const my = center - Math.cos(minuteAngle) * minLen;
         svg += `<line x1="${center}" y1="${center}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>`;
+    } else {
+        // Hidden unless body has .show-answers-inline
+        svg += `<g class="clock-answer-hands">`;
+        svg += `<line x1="${center}" y1="${center}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#2563eb" stroke-width="4.5" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+        svg += `<line x1="${center}" y1="${center}" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#dc2626" stroke-width="3" stroke-dasharray="4 3" stroke-linecap="round"/>`;
+        svg += `</g>`;
     }
 
     // Center pivot dot

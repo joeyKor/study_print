@@ -9,6 +9,11 @@ function createMultiplicationSection(subType, danOption) {
     const countSelect = document.getElementById('multi-count-select');
     const count = countSelect ? parseInt(countSelect.value) || 28 : 28;
 
+    const answerMode = document.getElementById('multi-answer-select')?.value || 'none';
+    if (typeof applyAnswerDisplayClass === 'function') {
+        applyAnswerDisplayClass(answerMode);
+    }
+
     // Header info (score & time)
     const headerInfo = document.createElement('div');
     headerInfo.className = 'multi-header-info';
@@ -36,6 +41,7 @@ function createMultiplicationSection(subType, danOption) {
 
     // Shuffle or Blank
     const questions = generateMultiplicationQuestions(subType, danOption, count);
+    const answersList = [];
 
     const grid = document.createElement('div');
     grid.className = 'multi-grid-cards';
@@ -43,22 +49,28 @@ function createMultiplicationSection(subType, danOption) {
     questions.forEach((q, idx) => {
         const card = document.createElement('div');
         card.className = 'multi-card';
+        const qNum = idx + 1;
 
-        const qNum = document.createElement('div');
-        qNum.className = 'multi-q-num';
-        qNum.innerText = `${idx + 1}`;
-        card.appendChild(qNum);
+        const qNumEl = document.createElement('div');
+        qNumEl.className = 'multi-q-num';
+        qNumEl.innerText = `${qNum}`;
+        card.appendChild(qNumEl);
 
         const exp = document.createElement('div');
         exp.className = 'multi-expression';
 
+        let answerVal = q.result;
+
         if (subType === 'blank') {
             if (q.blankType === 1) {
-                exp.innerHTML = `<span class="multi-blank"></span> <span class="op">×</span> <span class="num">${q.num2}</span> <span class="eq">=</span> <span class="num">${q.result}</span>`;
+                answerVal = q.num1;
+                exp.innerHTML = `<span class="multi-blank"><span class="inline-answer-val">${q.num1}</span></span> <span class="op">×</span> <span class="num">${q.num2}</span> <span class="eq">=</span> <span class="num">${q.result}</span>`;
             } else if (q.blankType === 2) {
-                exp.innerHTML = `<span class="num">${q.num1}</span> <span class="op">×</span> <span class="multi-blank"></span> <span class="eq">=</span> <span class="num">${q.result}</span>`;
+                answerVal = q.num2;
+                exp.innerHTML = `<span class="num">${q.num1}</span> <span class="op">×</span> <span class="multi-blank"><span class="inline-answer-val">${q.num2}</span></span> <span class="eq">=</span> <span class="num">${q.result}</span>`;
             } else {
-                exp.innerHTML = `<span class="num">${q.num1}</span> <span class="op">×</span> <span class="num">${q.num2}</span> <span class="eq">=</span> <span class="multi-blank"></span>`;
+                answerVal = q.result;
+                exp.innerHTML = `<span class="num">${q.num1}</span> <span class="op">×</span> <span class="num">${q.num2}</span> <span class="eq">=</span> <span class="multi-blank"><span class="inline-answer-val">${q.result}</span></span>`;
             }
         } else {
             // standard shuffle quiz
@@ -67,15 +79,21 @@ function createMultiplicationSection(subType, danOption) {
                 <span class="op">×</span> 
                 <span class="num">${q.num2}</span> 
                 <span class="eq">=</span> 
-                <span class="multi-answer-line"></span>
+                <span class="multi-answer-line"><span class="inline-answer-val">${q.result}</span></span>
             `;
         }
 
+        answersList.push({ num: qNum, ans: answerVal });
         card.appendChild(exp);
         grid.appendChild(card);
     });
 
     container.appendChild(grid);
+
+    if (typeof createBottomAnswerStrip === 'function') {
+        container.appendChild(createBottomAnswerStrip(answersList));
+    }
+
     return container;
 }
 
@@ -94,7 +112,6 @@ function generateMultiplicationQuestions(subType, danOption, count) {
         allowedDans = isNaN(d) ? [2, 3, 4, 5, 6, 7, 8, 9] : [d];
     }
 
-    // Try to ensure balanced distribution
     while (list.length < count) {
         const num1 = allowedDans[Math.floor(Math.random() * allowedDans.length)];
         const num2 = Math.floor(Math.random() * 9) + 1;
@@ -117,15 +134,14 @@ function generateMultiplicationQuestions(subType, danOption, count) {
 
 /**
  * Dan Practice:
- * If 'all': Shows 2단 ~ 9단 all 8 tables (4 columns x 2 rows) perfectly filling A4!
- * If specific dan (e.g. 7단): Shows 4 columns (1회차 순서, 2회차 순서, 3회차 셔플, 4회차 빈칸) perfectly filling A4!
+ * If 'all': Shows 2단 ~ 9단 all 8 tables (4 columns x 2 rows)
+ * If specific dan (e.g. 7단): Shows 4 columns (1회차 순서, 2회차 순서, 3회차 셔플, 4회차 빈칸)
  */
 function createDanPractice(danOption) {
     const wrap = document.createElement('div');
     wrap.className = 'dan-practice-container';
 
     if (danOption === 'all') {
-        // Render 2~5 in Row 1, 6~9 in Row 2
         const grid = document.createElement('div');
         grid.className = 'dan-practice-all-grid';
 
@@ -146,7 +162,7 @@ function createDanPractice(danOption) {
                     <span class="dan-op">×</span>
                     <span class="dan-num">${i}</span>
                     <span class="dan-eq">=</span>
-                    <span class="dan-blank"></span>
+                    <span class="dan-blank"><span class="inline-answer-val">${dan * i}</span></span>
                 `;
                 col.appendChild(row);
             }
@@ -154,7 +170,6 @@ function createDanPractice(danOption) {
         }
         wrap.appendChild(grid);
     } else {
-        // Specific Dan 4-column mastery layout
         const d = parseInt(danOption) || 2;
         const grid = document.createElement('div');
         grid.className = 'dan-practice-single-grid';
@@ -189,13 +204,13 @@ function createDanPractice(danOption) {
                         row.innerHTML = `
                             <span class="dan-num">${d}</span>
                             <span class="dan-op">×</span>
-                            <span class="dan-blank-box"></span>
+                            <span class="dan-blank-box"><span class="inline-answer-val">${i}</span></span>
                             <span class="dan-eq">=</span>
                             <span class="dan-num">${d * i}</span>
                         `;
                     } else {
                         row.innerHTML = `
-                            <span class="dan-blank-box"></span>
+                            <span class="dan-blank-box"><span class="inline-answer-val">${d}</span></span>
                             <span class="dan-op">×</span>
                             <span class="dan-num">${i}</span>
                             <span class="dan-eq">=</span>
@@ -208,7 +223,7 @@ function createDanPractice(danOption) {
                         <span class="dan-op">×</span>
                         <span class="dan-num">${i}</span>
                         <span class="dan-eq">=</span>
-                        <span class="dan-blank"></span>
+                        <span class="dan-blank"><span class="inline-answer-val">${d * i}</span></span>
                     `;
                 }
                 col.appendChild(row);
@@ -254,12 +269,11 @@ function createMultiplicationTable() {
         const tr = document.createElement('tr');
         tr.innerHTML = `<th class="row-header">${r}단</th>`;
         for (let c = 1; c <= 9; c++) {
-            // Randomly leave some filled as hints (around 22% hints)
             const isHint = Math.random() < 0.22;
             if (isHint) {
                 tr.innerHTML += `<td class="hint-cell">${r * c}</td>`;
             } else {
-                tr.innerHTML += `<td class="empty-cell"></td>`;
+                tr.innerHTML += `<td class="empty-cell"><span class="inline-answer-val">${r * c}</span></td>`;
             }
         }
         tbody.appendChild(tr);

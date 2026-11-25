@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>학습지 제작소 - 스마트 교육 솔루션</title>
-    <link rel="stylesheet" href="styles.css?v=8">
+    <link rel="stylesheet" href="styles.css?v=22">
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -90,14 +90,14 @@
                                     <i class="fas fa-star"></i>
                                 </div>
                                 <div>
-                                    <h3>초등2 일일학습</h3>
+                                    <h3>초등2 일일학습 (2P 양면)</h3>
                                 </div>
                             </div>
-                            <p>한자 5개 + 영단어 4개로 알차게 구성된 초등 2학년 맞춤 일일 학습 패키지입니다.</p>
+                            <p>1P(한자 4자 + 사자성어 2개 + 영단어 4개) + 2P(두뇌 수학 2문제 + AI 어린이 영어 뉴스 문장 따라쓰기) 양면 패키지입니다.</p>
                             <div class="card-tags">
-                                <span class="card-tag">#초등2학년</span>
-                                <span class="card-tag">#한자5자+영단어4개</span>
-                                <span class="card-tag">#일일완성</span>
+                                <span class="card-tag">#초등2학년·양면2P</span>
+                                <span class="card-tag">#사자성어2개+수학2문제</span>
+                                <span class="card-tag">#AI영어뉴스따라쓰기</span>
                             </div>
                         </div>
 
@@ -110,14 +110,14 @@
                                     <i class="fas fa-baby"></i>
                                 </div>
                                 <div>
-                                    <h3>유치5세 일일학습</h3>
+                                    <h3>유치5세 일일학습 (2P 양면)</h3>
                                 </div>
                             </div>
-                            <p>숫자 쓰기 + 알파벳 쓰기 + 시계/연산 기초가 포함된 유치부 맞춤 패키지입니다.</p>
+                            <p>1P(숫자+알파벳+시계3문제+한글2개) + 2P(규칙·개수세기+한글3글자+그림영단어+수가르기) 양면 패키지입니다.</p>
                             <div class="card-tags">
-                                <span class="card-tag">#유치5세</span>
-                                <span class="card-tag">#숫자+알파벳+시계</span>
-                                <span class="card-tag">#기초패키지</span>
+                                <span class="card-tag">#유치5세·양면2P</span>
+                                <span class="card-tag">#시계5분단위+한글강화</span>
+                                <span class="card-tag">#그림파닉스120단어</span>
                             </div>
                         </div>
                     </div>
@@ -619,6 +619,24 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Gemini AI API Key 설정 -->
+                <div class="settings-group" style="margin-top: 20px; padding-top: 16px; border-top: 1.5px dashed #e2e8f0;">
+                    <label class="settings-label"><i class="fas fa-robot" style="color: #7c3aed;"></i> Google Gemini AI API 키 설정</label>
+                    <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 8px;">
+                        AI 맞춤 학습지(동화 독해, 서술형 수학, 테마 영단어, 맞춤 문장)를 실시간 생성하기 위한 API 키입니다. 브라우저에만 안전하게 저장됩니다.
+                    </p>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <input type="password" id="setting-gemini-api-key" class="form-select" style="flex: 1; font-family: monospace;" placeholder="Gemini API Key 입력 (예: AIzaSy... 또는 AQ...)">
+                        <button type="button" class="btn btn-outline" style="padding: 0.5rem 0.85rem; font-size: 0.85rem; white-space: nowrap;" onclick="const el=document.getElementById('setting-gemini-api-key'); el.type = el.type==='password'?'text':'password';">
+                            <i class="fas fa-eye"></i> 보기
+                        </button>
+                        <button type="button" class="btn btn-primary" style="padding: 0.5rem 0.95rem; font-size: 0.85rem; white-space: nowrap;" onclick="testGeminiApiKeyConnection()">
+                            <i class="fas fa-plug"></i> 연결 테스트
+                        </button>
+                    </div>
+                    <div id="gemini-key-test-status" style="font-size: 0.82rem; font-weight: 600; margin-top: 6px;"></div>
+                </div>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-outline" onclick="resetStudySettings()">기본값 복원</button>
@@ -630,7 +648,8 @@
         </div>
     </div>
 
+    <script src="scripts/ai_worksheet.js?v=3"></script>
     <script src="scripts/dashboard.js?v=1"></script>
-    <script src="app.js?v=6"></script>
+    <script src="app.js?v=25"></script>
 </body>
 </html>

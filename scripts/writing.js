@@ -11,6 +11,27 @@ const HANGEUL_VOWEL_DATA = [
     '아', '야', '어', '여', '오', '요', '우', '유', '으', '이'
 ];
 
+const HANGEUL_DOUBLE_VOWEL_DATA = [
+    '애', '에', '얘', '예', '와', '왜', '외', '워', '웨', '위', '의', '과', '귀', '뒤'
+];
+
+const HANGEUL_BATCHIM_DATA = [
+    '각', '난', '달', '맘', '밥', '산', '강', '꽃', '밭', '숲', '별', '곰', '집', '책'
+];
+
+const HANGEUL_CONFUSING_PAIRS = [
+    { correct: '감자', wrong: '강자', tip: 'ㅁ 받침! 맛있게 구워 먹는 감자' },
+    { correct: '거울', wrong: '고울', tip: '얼굴을 비춰 보는 거울 (ㅓ)' },
+    { correct: '토끼', wrong: '토기', tip: '깡충깡충 쌍기역(ㄲ) 토끼' },
+    { correct: '코끼리', wrong: '코키리', tip: '코가 긴 동물은 코끼리 (ㄲ)' },
+    { correct: '쓰레기', wrong: '스레기', tip: '버리는 물건은 쌍시옷(ㅆ) 쓰레기' },
+    { correct: '할머니', wrong: '할머님', tip: '가족 호칭은 할머니 / 할아버지' },
+    { correct: '부엌', wrong: '부억', tip: '요리하는 곳은 키읔(ㅋ) 받침 부엌' },
+    { correct: '무릎', wrong: '무릅', tip: '다리가 구부러지는 피읖(ㅍ) 받침 무릎' },
+    { correct: '나비', wrong: '나삐', tip: '꽃을 찾아 날아가는 나비 (ㅂ)' },
+    { correct: '햇살', wrong: '헷살', tip: '따뜻한 해의 빛은 햇살 (ㅐ)' }
+];
+
 const HANGEUL_WORD_DATA = [
     { char: '학교' }, { char: '나비' }, { char: '우유' }, { char: '포도' }, 
     { char: '기차' }, { char: '바다' }, { char: '하늘' }, { char: '사과' },
@@ -18,9 +39,16 @@ const HANGEUL_WORD_DATA = [
 ];
 
 function createHangeulWritingSection(target, subCategory = 'ganada') {
+    if (subCategory === 'confusing') {
+        createHangeulConfusingSection(target);
+        return;
+    }
+
     const isVowel = subCategory === 'vowel';
+    const isDoubleVowel = subCategory === 'double_vowel';
+    const isBatchim = subCategory === 'batchim';
     const isSentence = subCategory === 'sentence';
-    const isGanada = subCategory === 'ganada' || subCategory === 'basic' || (!isVowel && !isSentence);
+    const isGanada = subCategory === 'ganada' || subCategory === 'basic' || (!isVowel && !isDoubleVowel && !isBatchim && !isSentence);
 
     const container = document.createElement('div');
     container.className = `hangeul-section ${isVowel ? 'hangeul-vowel-view' : 'hangeul-ganada-view'}`;
@@ -30,17 +58,21 @@ function createHangeulWritingSection(target, subCategory = 'ganada') {
     let charactersToRender = [];
 
     if (isVowel) {
-        // 아, 야, 어, 여, 오, 요, 우, 유, 으, 이 (10글자 순서대로)
         HANGEUL_VOWEL_DATA.forEach(c => charactersToRender.push({ char: c, context: '' }));
+    } else if (isDoubleVowel) {
+        HANGEUL_DOUBLE_VOWEL_DATA.forEach(c => charactersToRender.push({ char: c, context: '' }));
+    } else if (isBatchim) {
+        HANGEUL_BATCHIM_DATA.forEach(c => charactersToRender.push({ char: c, context: '' }));
     } else if (isGanada) {
-        // 가, 나, 다, 라, 마, 바, 사, 아, 자, 차, 카, 타, 파, 하 (14글자 순서대로)
         HANGEUL_GANADA_DATA.forEach(c => charactersToRender.push({ char: c, context: '' }));
     } else if (isSentence) {
         const sentences = [
             '나는 학교에 갑니다.',
             '오늘 날씨가 참 좋아요.',
             '한글 공부는 재미있어요.',
-            '우리 가족을 사랑해요.'
+            '우리 가족을 사랑해요.',
+            '친구와 사이좋게 놀아요.',
+            '책을 읽으면 마음이 자라요.'
         ];
         const selectedSentence = sentences[Math.floor(Math.random() * sentences.length)];
         for (let i = 0; i < selectedSentence.length; i++) {
@@ -62,7 +94,6 @@ function createHangeulWritingSection(target, subCategory = 'ganada') {
 
         // 6 practice/trace cells
         if (traceMode === 'with_practice') {
-            // 3 trace cells + 3 practice cells
             for (let i = 0; i < 3; i++) {
                 const traceCell = document.createElement('div');
                 traceCell.className = 'hangeul-char-cell hangeul-trace-box';
@@ -76,7 +107,6 @@ function createHangeulWritingSection(target, subCategory = 'ganada') {
                 row.appendChild(practiceCell);
             }
         } else {
-            // Default: All 6 cells are gray trace cells (회색 음영 따라쓰기)
             for (let i = 0; i < 6; i++) {
                 const traceCell = document.createElement('div');
                 traceCell.className = 'hangeul-char-cell hangeul-trace-box';
@@ -89,6 +119,61 @@ function createHangeulWritingSection(target, subCategory = 'ganada') {
     });
 
     target.appendChild(container);
+}
+
+/**
+ * 헷갈리는 맞춤법 비교 & 바른 낱말 따라쓰기
+ */
+function createHangeulConfusingSection(target) {
+    const traceMode = document.getElementById('select-hangeul-trace-type')?.value || 'all_trace';
+    const wrap = document.createElement('div');
+    wrap.className = 'hangeul-confusing-wrap';
+
+    const desc = document.createElement('div');
+    desc.className = 'sheet-instruction';
+    desc.innerHTML = '<i class="fas fa-check-double"></i> 헷갈리기 쉬운 두 낱말 중 <b>바른 맞춤법(O)</b>을 확인하고 옆 칸에 또박또박 따라 써 보세요.';
+    wrap.appendChild(desc);
+
+    const list = [...HANGEUL_CONFUSING_PAIRS].sort(() => 0.5 - Math.random()).slice(0, 7);
+
+    list.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'confusing-row-card';
+
+        const chars = Array.from(item.correct);
+        let cellsHTML = '';
+
+        // 2 repetitions of the word
+        for (let rep = 0; rep < 2; rep++) {
+            const isBlankRep = (traceMode === 'with_practice' && rep === 1);
+            chars.forEach(ch => {
+                cellsHTML += `
+                    <div class="hangeul-char-cell ${isBlankRep ? 'hangeul-practice-box' : 'hangeul-trace-box'}" style="width: 54px; height: 54px; flex: none; font-size: 2.3rem;">
+                        <span>${ch}</span>
+                    </div>
+                `;
+            });
+            if (rep === 0) {
+                cellsHTML += `<div style="width: 10px;"></div>`;
+            }
+        }
+
+        card.innerHTML = `
+            <div class="confusing-info-col">
+                <div class="confusing-pair-badges">
+                    <span class="badge-correct"><i class="far fa-circle"></i> ${item.correct}</span>
+                    <span class="badge-wrong"><i class="fas fa-times"></i> ${item.wrong}</span>
+                </div>
+                <div class="confusing-tip">${item.tip}</div>
+            </div>
+            <div class="confusing-write-col">
+                ${cellsHTML}
+            </div>
+        `;
+        wrap.appendChild(card);
+    });
+
+    target.appendChild(wrap);
 }
 
 function createWritingSection(count) {

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>학습지 제작소 - 스마트 교육 솔루션</title>
-    <link rel="stylesheet" href="styles.css?v=12">
+    <link rel="stylesheet" href="styles.css?v=22">
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -39,9 +39,34 @@
                         <div class="sidebar-item">
                             <label>난이도 선택</label>
                             <select id="lv-select" class="form-select" onchange="refreshContent()">
-                                <option value="1">수준 1 (기초)</option>
-                                <option value="2">수준 2 (심화)</option>
-                                <option value="3">수준 3 (도전)</option>
+                                <option value="1">수준 1 (한 자릿수 기초)</option>
+                                <option value="2">수준 2 (두 자릿수 심화)</option>
+                                <option value="3">수준 3 (세 자릿수 도전)</option>
+                            </select>
+                        </div>
+                        <div class="sidebar-item" id="math-carry-item">
+                            <label>받아올림 / 받아내림</label>
+                            <select id="math-carry-select" class="form-select" onchange="refreshContent()">
+                                <option value="all" selected>전체 혼합 (기본)</option>
+                                <option value="no_carry">받아올림·내림 없음 (기초)</option>
+                                <option value="with_carry">받아올림·내림 있음 (집중)</option>
+                            </select>
+                        </div>
+                        <div class="sidebar-item">
+                            <label>문항 수 및 배열</label>
+                            <select id="math-layout-select" class="form-select" onchange="refreshContent()">
+                                <option value="v9" selected>세로식 9문항 (큼직하게)</option>
+                                <option value="v15">세로식 15문항 (3×5 표준)</option>
+                                <option value="h20">가로식 20문항 (2열 연습)</option>
+                                <option value="blank20">빈칸 채우기 20문항 (□ 연산)</option>
+                            </select>
+                        </div>
+                        <div class="sidebar-item">
+                            <label>채점 정답 표시</label>
+                            <select id="math-answer-select" class="form-select" onchange="toggleAnswerDisplay(this.value)">
+                                <option value="none" selected>숨기기 (학생 풀이 모드)</option>
+                                <option value="bottom">하단 미니 정답표 표시</option>
+                                <option value="inline">문제에 정답 바로 표시 (채점용)</option>
                             </select>
                         </div>
                     </div>
@@ -52,8 +77,11 @@
                         <ul class="sub-menu">
                             <li class="active" onclick="setSubCategory('hangeul', 'ganada')"><i class="fas fa-font" style="color: #6366f1; margin-right: 6px;"></i>기본 음절 (가 - 하)</li>
                             <li onclick="setSubCategory('hangeul', 'vowel')"><i class="fas fa-font" style="color: #6366f1; margin-right: 6px;"></i>기본 모음 (아 - 이)</li>
+                            <li onclick="setSubCategory('hangeul', 'double_vowel')"><i class="fas fa-layer-group" style="color: #ec4899; margin-right: 6px;"></i>복잡한 모음 (애 - 의)</li>
+                            <li onclick="setSubCategory('hangeul', 'batchim')"><i class="fas fa-spell-check" style="color: #10b981; margin-right: 6px;"></i>받침 있는 글자 (각 - 힣)</li>
                             <div style="height: 1px; background: #f1f5f9; margin: 8px 0;"></div>
                             <li onclick="setSubCategory('hangeul', 'word')">낱말 쓰기 (단어)</li>
+                            <li onclick="setSubCategory('hangeul', 'confusing')">헷갈리는 맞춤법 낱말</li>
                             <li onclick="setSubCategory('hangeul', 'sentence')">문장 쓰기</li>
                         </ul>
                         <div class="sidebar-divider"></div>
@@ -229,8 +257,28 @@
 
                     <!-- English Word Sub-categories -->
                     <div id="sidebar-english" class="sidebar-section" style="display:none;">
-                        <h4>영단어 카테고리 (Junior 123~145)</h4>
-                        <ul class="sub-menu" style="max-height: 440px; overflow-y: auto;">
+                        <h4>영단어 학습 방식</h4>
+                        <div class="sidebar-item" style="margin-bottom: 12px;">
+                            <label>학습 / 시험지 모드</label>
+                            <select id="english-mode-select" class="form-select" onchange="refreshContent()">
+                                <option value="practice" selected>✍️ 단어 & 예문 따라쓰기 (8단어)</option>
+                                <option value="quiz_kor_to_eng">📝 뜻 보고 영단어 쓰기 (16문항)</option>
+                                <option value="quiz_eng_to_kor">📖 영단어 보고 뜻 쓰기 (16문항)</option>
+                                <option value="quiz_scramble">🧩 철자 배열 & 빈칸 퀴즈 (14문항)</option>
+                                <option value="quiz_sentence">💬 예문 빈칸 채우기 (10문항)</option>
+                            </select>
+                        </div>
+                        <div class="sidebar-item" style="margin-bottom: 12px;">
+                            <label>채점 정답 표시</label>
+                            <select id="english-answer-select" class="form-select" onchange="toggleAnswerDisplay(this.value)">
+                                <option value="none" selected>숨기기 (학생 풀이 모드)</option>
+                                <option value="bottom">하단 미니 정답표 표시</option>
+                                <option value="inline">문제에 정답 바로 표시 (채점용)</option>
+                            </select>
+                        </div>
+                        <div class="sidebar-divider"></div>
+                        <h4>단어장 선택 (Junior 123~145)</h4>
+                        <ul class="sub-menu" style="max-height: 290px; overflow-y: auto;">
                             <li onclick="setSubCategory('english', 'junior123')">Junior 123</li>
                             <li onclick="setSubCategory('english', 'junior124')">Junior 124</li>
                             <li onclick="setSubCategory('english', 'junior125')">Junior 125</li>
@@ -303,8 +351,29 @@
 
                     <!-- Daily Study Settings -->
                     <div id="sidebar-daily" class="sidebar-section" style="display:none;">
-                        <button class="btn btn-outline w-100" onclick="refreshContent()" style="margin-bottom: 16px; font-weight: 700;"><i class="fas fa-sync"></i> 새로고침</button>
-                        <h4>일일학습 범위 설정</h4>
+                        <button class="btn btn-outline w-100" onclick="refreshContent()" style="margin-bottom: 12px; font-weight: 700;"><i class="fas fa-sync"></i> 1·2페이지 문제 새로고침</button>
+                        <div style="background: #f5f3ff; border: 1.5px solid #c7d2fe; border-radius: 10px; padding: 10px; margin-bottom: 14px;">
+                            <label style="font-size: 0.85em; font-weight: 800; color: #4338ca; display: block; margin-bottom: 6px;">
+                                <i class="fas fa-newspaper"></i> 2페이지 AI 어린이 영어 뉴스
+                            </label>
+                            <label style="font-size: 0.78rem; color: #4338ca; display: flex; align-items: center; gap: 5px; margin-bottom: 5px; cursor: pointer; font-weight: 600;">
+                                <input type="checkbox" id="daily-news-auto-topic" checked onchange="saveDailyRangeSettings()"> 매번 새로운 주제 자동 변경
+                            </label>
+                            <input type="text" id="daily-news-topic" class="form-select" style="width: 100%; font-size: 0.82rem; padding: 0.4rem 0.6rem; margin-bottom: 6px;" value="우주 탐사와 행성 여행" placeholder="뉴스 주제 (예: 우주, 공룡, 로봇)" onchange="saveDailyRangeSettings()">
+                            <button type="button" id="btn-daily-news-ai" class="btn btn-primary w-100" style="padding: 0.5rem; font-size: 0.84rem; background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);" onclick="fetchDailyKidsNewsWithAI()">
+                                <i class="fas fa-magic"></i> ✨ AI 최신 영어뉴스 새로 받기
+                            </button>
+                            <div id="daily-news-status" style="display:none; font-size: 0.76rem; font-weight: 600; margin-top: 6px; line-height: 1.3;"></div>
+                        </div>
+                        <h4>1페이지 범위 설정</h4>
+                        <div class="sidebar-item" style="margin-bottom: 10px;">
+                            <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">연산 2번 문제 난이도</label>
+                            <select id="daily-math2-diff" class="form-select" onchange="refreshContent()">
+                                <option value="1">난이도 1 (숫자 4개 · 순서 섞기)</option>
+                                <option value="2" selected>난이도 2 (숫자 5개 · 순서 고정)</option>
+                                <option value="3">난이도 3 (숫자 5개 · 순서 섞기)</option>
+                            </select>
+                        </div>
                         <div class="sidebar-item" style="margin-bottom: 10px;">
                             <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">한자 급수</label>
                             <div style="display: flex; flex-direction: column; gap: 5px; font-size: 0.85em;">
@@ -364,7 +433,7 @@
 
                     <!-- Zombie / Wun Study Settings -->
                     <div id="sidebar-zombie" class="sidebar-section" style="display:none;">
-                        <button class="btn btn-outline w-100" onclick="refreshContent()" style="margin-bottom: 16px; font-weight: 700;"><i class="fas fa-sync"></i> 새로고침</button>
+                        <button class="btn btn-outline w-100" onclick="refreshContent()" style="margin-bottom: 14px; font-weight: 700;"><i class="fas fa-sync"></i> 1·2페이지 문제 새로고침</button>
                         <h4>일일학습 범위 설정</h4>
                         <div class="sidebar-item" style="margin-bottom: 10px;">
                             <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">숫자 따라쓰기 범위</label>
@@ -382,11 +451,12 @@
                             </select>
                         </div>
                         <div class="sidebar-item" style="margin-bottom: 10px;">
-                            <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">시계 공부</label>
+                            <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">시계 공부 (3문제)</label>
                             <select id="zombie-clock-type" class="form-select" onchange="refreshContent()">
-                                <option value="hour" selected>정각 보기 (1시, 2시...)</option>
-                                <option value="half">30분 포함 (1시, 1시 30분...)</option>
-                                <option value="draw">시계바늘 그리기 (정각)</option>
+                                <option value="five_min" selected>5분 단위 보기 (3시 25분...)</option>
+                                <option value="hour">정각 보기 (1시, 2시...)</option>
+                                <option value="half">30분 단위 (1시, 1시 30분...)</option>
+                                <option value="draw">시계바늘 그리기 (5분 단위)</option>
                             </select>
                         </div>
                         <div class="sidebar-item">
@@ -466,6 +536,14 @@
                                 <option value="one_min">1분 단위 (정밀 시계)</option>
                             </select>
                         </div>
+                        <div class="sidebar-item">
+                            <label>채점 정답 표시</label>
+                            <select id="clock-answer-select" class="form-select" onchange="toggleAnswerDisplay(this.value)">
+                                <option value="none" selected>숨기기 (학생 풀이 모드)</option>
+                                <option value="bottom">하단 미니 정답표 표시</option>
+                                <option value="inline">문제에 정답 바로 표시 (채점용)</option>
+                            </select>
+                        </div>
                     </div>
 
                     <!-- Multiplication Settings -->
@@ -500,6 +578,14 @@
                                 <option value="24">24문제 (큼직큼직하게)</option>
                             </select>
                         </div>
+                        <div class="sidebar-item">
+                            <label>채점 정답 표시</label>
+                            <select id="multi-answer-select" class="form-select" onchange="toggleAnswerDisplay(this.value)">
+                                <option value="none" selected>숨기기 (학생 풀이 모드)</option>
+                                <option value="bottom">하단 미니 정답표 표시</option>
+                                <option value="inline">문제에 정답 바로 표시 (채점용)</option>
+                            </select>
+                        </div>
                     </div>
 
                     <!-- Maze Settings -->
@@ -532,6 +618,15 @@
                         </ul>
                         <div class="sidebar-divider"></div>
                         <div class="sidebar-item">
+                            <label><i class="fas fa-robot" style="color:#7c3aed;"></i> Gemini AI로 문장 자동 생성</label>
+                            <div style="display: flex; gap: 5px; margin-bottom: 4px;">
+                                <input type="text" id="custom-ai-topic" class="form-select" style="flex: 1; padding: 0.45rem 0.6rem; font-size: 0.82rem;" placeholder="주제 입력 (예: 공룡, 효도, 우주)">
+                                <button type="button" id="btn-custom-ai-gen" class="btn btn-primary" style="padding: 0.45rem 0.7rem; font-size: 0.8rem; white-space: nowrap;" onclick="generateCustomTextWithAI()">
+                                    <i class="fas fa-magic"></i> AI 생성
+                                </button>
+                            </div>
+                        </div>
+                        <div class="sidebar-item">
                             <label>예시 문장 불러오기</label>
                             <select id="custom-preset-select" class="form-select" onchange="applyCustomPreset()">
                                 <option value="family">우리 가족 사랑</option>
@@ -551,6 +646,55 @@
                             <select id="custom-guide-style" class="form-select" onchange="refreshContent()">
                                 <option value="cross" selected>십자 점선 가이드</option>
                                 <option value="simple">사각 테두리만</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- AI Worksheet Settings -->
+                    <div id="sidebar-ai-worksheet" class="sidebar-section" style="display:none;">
+                        <h4>✨ AI 맞춤 학습지 유형</h4>
+                        <ul class="sub-menu">
+                            <li class="active" onclick="setSubCategory('ai_worksheet', 'reading')">📖 AI 문해력 동화·독해 퀴즈</li>
+                            <li onclick="setSubCategory('ai_worksheet', 'math_story')">🧮 AI 서술형 수학 문장제</li>
+                            <li onclick="setSubCategory('ai_worksheet', 'eng_theme')">🔤 AI 테마별 영단어 & 시험지</li>
+                            <li onclick="setSubCategory('ai_worksheet', 'dictation')">✍️ AI 받아쓰기 10칸 깍두기</li>
+                        </ul>
+                        <div class="sidebar-divider"></div>
+                        <div class="sidebar-item">
+                            <label>아이 연령 / 학년 수준</label>
+                            <select id="ai-age-select" class="form-select">
+                                <option value="유치부 6~7세 (쉬운 어휘)">유치부 6~7세 (쉬운 어휘)</option>
+                                <option value="초등 1학년 (8세)">초등 1학년 (8세 기초)</option>
+                                <option value="초등 2학년 (9세)" selected>초등 2학년 (9세 표준)</option>
+                                <option value="초등 3~4학년 (심화)">초등 3~4학년 (심화)</option>
+                            </select>
+                        </div>
+                        <div class="sidebar-item">
+                            <label>원하는 주제 / 등장인물 입력</label>
+                            <input type="text" id="ai-topic-input" class="form-select" style="width: 100%;" value="공룡과 우주 탐험" placeholder="예: 포켓몬, 축구, 바다 동물, 로봇...">
+                        </div>
+                        <div class="sidebar-item" id="ai-eng-view-item" style="display:none;">
+                            <label>영단어 출력 형태</label>
+                            <select id="ai-eng-view-type" class="form-select" onchange="refreshContent()">
+                                <option value="practice" selected>4선 노트 따라쓰기 (8단어)</option>
+                                <option value="quiz_kor_to_eng">뜻 보고 영어 쓰기 시험지</option>
+                                <option value="quiz_eng_to_kor">영어 보고 뜻 쓰기 시험지</option>
+                                <option value="quiz_scramble">알파벳 철자 배열 퀴즈</option>
+                            </select>
+                        </div>
+                        <div class="sidebar-item">
+                            <button type="button" id="btn-generate-ai-sheet" class="btn btn-primary w-100" style="padding: 0.75rem; font-size: 0.95rem; background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%); box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);" onclick="generateAIWorksheetNow()">
+                                <i class="fas fa-magic"></i> ✨ AI로 새 학습지 생성
+                            </button>
+                            <div id="ai-gen-status" style="display:none; font-size: 0.8rem; font-weight: 600; margin-top: 8px; line-height: 1.35;"></div>
+                        </div>
+                        <div class="sidebar-divider"></div>
+                        <div class="sidebar-item">
+                            <label>채점 정답 표시</label>
+                            <select id="ai-answer-select" class="form-select" onchange="toggleAnswerDisplay(this.value)">
+                                <option value="none" selected>숨기기 (학생 풀이 모드)</option>
+                                <option value="bottom">하단 미니 정답표 표시</option>
+                                <option value="inline">문제에 정답 바로 표시 (채점용)</option>
                             </select>
                         </div>
                     </div>
@@ -599,7 +743,7 @@
                         <div class="worksheet-header">
                             <div class="worksheet-title" id="sheet-title">학습지 제목</div>
                             <div class="user-info-area">
-                                <div class="info-item" style="font-size: 0.95rem; font-weight: 700; white-space: nowrap;"><span style="white-space: nowrap;">날짜:</span> <div class="info-line" style="min-width: 170px; width: auto; padding: 0 8px; border-bottom: 2px solid #cbd5e1; text-align: center; white-space: nowrap;"><span id="sheet-date" style="font-size: 0.95rem; font-weight: 700; color: var(--text-main); white-space: nowrap;"></span></div></div>
+                                <div class="info-item" style="font-size: 0.95rem; font-weight: 700; white-space: nowrap;"><span style="white-space: nowrap;">날짜:</span> <div class="info-line date-trace-line"><span id="sheet-date" class="trace-date-text"></span></div></div>
                             </div>
                         </div>
                         <div id="sheet-content"></div>
@@ -624,20 +768,21 @@
     <script src="assets/hanja_3.js?v=2"></script>
     
     <!-- Generators -->
-    <script src="scripts/math.js"></script>
-    <script src="scripts/writing.js?v=2"></script>
+    <script src="scripts/math.js?v=2"></script>
+    <script src="scripts/writing.js?v=3"></script>
     <script src="scripts/drawing.js"></script>
     <script src="scripts/tracing.js"></script>
-    <script src="scripts/english.js"></script>
+    <script src="scripts/english.js?v=2"></script>
     <script src="scripts/alphabet.js?v=4"></script>
     <script src="scripts/number.js"></script>
     <script src="scripts/calendar.js"></script>
-    <script src="scripts/clock.js"></script>
-    <script src="scripts/multiplication.js"></script>
+    <script src="scripts/clock.js?v=2"></script>
+    <script src="scripts/multiplication.js?v=2"></script>
     <script src="scripts/maze.js"></script>
     <script src="scripts/custom_text.js"></script>
     <script src="scripts/hangeul_word.js"></script>
     <script src="scripts/blank_practice.js"></script>
+    <script src="scripts/ai_worksheet.js?v=3"></script>
     
     <script src="assets/english_junior123.js"></script>
     <script src="assets/english_junior124.js"></script>
@@ -787,6 +932,24 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Gemini AI API Key 설정 -->
+                <div class="settings-group" style="margin-top: 20px; padding-top: 16px; border-top: 1.5px dashed #e2e8f0;">
+                    <label class="settings-label"><i class="fas fa-robot" style="color: #7c3aed;"></i> Google Gemini AI API 키 설정</label>
+                    <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 8px;">
+                        AI 맞춤 학습지(동화 독해, 서술형 수학, 테마 영단어, 맞춤 문장)를 실시간 생성하기 위한 API 키입니다. 브라우저에만 안전하게 저장됩니다.
+                    </p>
+                    <div style="display: flex; gap: 8px; align-items: center;">
+                        <input type="password" id="setting-gemini-api-key" class="form-select" style="flex: 1; font-family: monospace;" placeholder="Gemini API Key 입력 (예: AIzaSy... 또는 AQ...)">
+                        <button type="button" class="btn btn-outline" style="padding: 0.5rem 0.85rem; font-size: 0.85rem; white-space: nowrap;" onclick="const el=document.getElementById('setting-gemini-api-key'); el.type = el.type==='password'?'text':'password';">
+                            <i class="fas fa-eye"></i> 보기
+                        </button>
+                        <button type="button" class="btn btn-primary" style="padding: 0.5rem 0.95rem; font-size: 0.85rem; white-space: nowrap;" onclick="testGeminiApiKeyConnection()">
+                            <i class="fas fa-plug"></i> 연결 테스트
+                        </button>
+                    </div>
+                    <div id="gemini-key-test-status" style="font-size: 0.82rem; font-weight: 600; margin-top: 6px;"></div>
+                </div>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-outline" onclick="resetStudySettings()">기본값 복원</button>
@@ -798,6 +961,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=9"></script>
+    <script src="app.js?v=25"></script>
 </body>
 </html>
