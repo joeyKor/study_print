@@ -1420,18 +1420,18 @@ function buildBrainMath5Puzzle(difficulty = 2) {
 function resolveBrainMath2Key(typeSelectId = 'daily-math2-type') {
     const val = document.getElementById(typeSelectId)?.value || 'auto';
     if (val !== 'auto') return val;
-    const dayMap = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
-    return dayMap[new Date().getDay()];
+    const keys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+    return keys[Math.floor(Math.random() * keys.length)];
 }
 
 const BRAIN_MATH2_META = {
-    mon: { day: '월요일', title: '숫자·기호 조합' },
-    tue: { day: '화요일', title: '달력 맞추기' },
-    wed: { day: '수요일', title: '3×3 마방진' },
-    thu: { day: '목요일', title: '숫자 피라미드' },
-    fri: { day: '금요일', title: '그림 방정식' },
-    sat: { day: '토요일', title: '비밀 번호 풀기' },
-    sun: { day: '일요일', title: '거꾸로 계산 터널' }
+    mon: { title: '숫자·기호 조합' },
+    tue: { title: '달력 맞추기' },
+    wed: { title: '켄켄 (연산 스도쿠)' },
+    thu: { title: '숫자 피라미드' },
+    fri: { title: '그림 연립방정식' },
+    sat: { title: '비밀 번호 풀기' },
+    sun: { title: '거꾸로 계산 터널' }
 };
 
 function buildRotatingBrainMath2Element(puzzleKey, isElem3) {
@@ -1450,7 +1450,7 @@ function buildRotatingBrainMath2Element(puzzleKey, isElem3) {
             row2.innerHTML = `
                 <div class="bm5-top-row">
                     <span class="daily-math-qbadge">2</span>
-                    <span class="bm-puzzle-badge cal">📅 화요일 · 달력 십자(+) 퍼즐</span>
+                    <span class="bm-puzzle-badge cal">📅 달력 십자(+) 퍼즐</span>
                     <span class="bm-puzzle-desc">달력의 <b>위·아래는 7 차이, 양옆은 1 차이</b>! 빈칸을 채우고 다섯 수의 합을 구해 보세요.</span>
                 </div>
                 <div class="bm-cal-wrap">
@@ -1479,7 +1479,7 @@ function buildRotatingBrainMath2Element(puzzleKey, isElem3) {
         row2.innerHTML = `
             <div class="bm5-top-row">
                 <span class="daily-math-qbadge">2</span>
-                <span class="bm-puzzle-badge cal">📅 화요일 · 달력 요일 맞추기</span>
+                <span class="bm-puzzle-badge cal">📅 달력 요일 맞추기</span>
             </div>
             <div class="bm-cal-wordq">
                 <div class="bm-cal-text">
@@ -1496,34 +1496,101 @@ function buildRotatingBrainMath2Element(puzzleKey, isElem3) {
         return row2;
     }
 
-    // 수요일: 3x3 마방진
+    // 수요일: 켄켄 (KenKen · 연산 스도쿠) — 초등2: 3×3 / 초등3: 4×4
     if (puzzleKey === 'wed') {
-        let base = [[8, 1, 6], [3, 5, 7], [4, 9, 2]];
-        if (Math.random() < 0.5) base = base.map(r => [...r].reverse());
-        if (Math.random() < 0.5) base = [...base].reverse();
-        const offset = isElem3 ? Math.floor(Math.random() * 6) + 1 : pick([0, 0, 1, 2]);
-        const grid = base.map(r => r.map(v => v + offset));
-        const magicSum = (5 + offset) * 3;
-        const hideIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8].sort(() => 0.5 - Math.random()).slice(0, isElem3 ? 4 : 3);
-        const cellsHtml = grid.flat().map((v, i) => {
-            const isBlank = hideIndices.includes(i);
-            return `<div class="bm-magic-cell ${isBlank ? 'blank' : ''}">${isBlank ? '' : v}</div>`;
-        }).join('');
+        const N = isElem3 ? 4 : 3;
+        // 1. Build a randomized Latin square
+        let grid = N === 3
+            ? [[1, 2, 3], [2, 3, 1], [3, 1, 2]]
+            : [[1, 2, 3, 4], [2, 3, 4, 1], [3, 4, 1, 2], [4, 1, 2, 3]];
+        // Shuffle rows
+        grid.sort(() => 0.5 - Math.random());
+        // Shuffle columns
+        const colPerm = Array.from({ length: N }, (_, i) => i).sort(() => 0.5 - Math.random());
+        grid = grid.map(row => colPerm.map(c => row[c]));
+        // Relabel digits 1..N
+        const labelPerm = Array.from({ length: N }, (_, i) => i + 1).sort(() => 0.5 - Math.random());
+        grid = grid.map(row => row.map(v => labelPerm[v - 1]));
+
+        // 2. Curated connected cage partition templates (cell index = r*N + c)
+        const templates3 = [
+            [[0, 1], [2, 5], [3, 6], [4, 7], [8]],
+            [[0, 3], [1, 2], [4], [5, 8], [6, 7]],
+            [[0, 1, 3], [2, 5], [4, 7], [6], [8]],
+            [[0], [1, 4], [2, 5], [3, 6, 7], [8]]
+        ];
+        const templates4 = [
+            [[0, 1], [2, 3], [4, 8], [5, 6], [7, 11], [9, 13], [10, 14, 15], [12]],
+            [[0, 4], [1, 2], [3, 7], [5, 9], [6, 10], [8, 12], [11], [13, 14, 15]],
+            [[0, 1, 4], [2, 6], [3, 7], [5, 9], [8, 12, 13], [10, 11], [14, 15]],
+            [[0, 1], [2, 6, 7], [3], [4, 5], [8, 9], [10, 14], [11, 15], [12, 13]]
+        ];
+        const cages = pick(N === 3 ? templates3 : templates4);
+
+        const cellToCage = {};
+        const cageClues = {};
+        cages.forEach((cells, ci) => {
+            const sortedCells = [...cells].sort((a, b) => a - b);
+            sortedCells.forEach(idx => { cellToCage[idx] = ci; });
+            const vals = sortedCells.map(idx => grid[Math.floor(idx / N)][idx % N]);
+            let clue = '';
+            if (vals.length === 1) {
+                clue = `${vals[0]}`;
+            } else if (vals.length === 2) {
+                const [a, b] = vals;
+                const hi = Math.max(a, b), lo = Math.min(a, b);
+                const opts = [
+                    `${a + b}+`,
+                    `${hi - lo}-`,
+                    `${a * b}×`
+                ];
+                if (lo > 0 && hi % lo === 0 && hi / lo >= 2) {
+                    opts.push(`${hi / lo}÷`);
+                }
+                clue = pick(opts);
+            } else {
+                const prod = vals.reduce((acc, v) => acc * v, 1);
+                const sum = vals.reduce((acc, v) => acc + v, 0);
+                clue = (prod <= 24 && Math.random() < 0.5) ? `${prod}×` : `${sum}+`;
+            }
+            cageClues[sortedCells[0]] = clue;
+        });
+
+        // Build HTML cells with thick cage boundaries and thin inner lines
+        let cellsHtml = '';
+        for (let r = 0; r < N; r++) {
+            for (let c = 0; c < N; c++) {
+                const idx = r * N + c;
+                const ci = cellToCage[idx];
+                const topB = (r === 0 || cellToCage[(r - 1) * N + c] !== ci) ? 'cage-t' : 'inner-t';
+                const botB = (r === N - 1 || cellToCage[(r + 1) * N + c] !== ci) ? 'cage-b' : 'inner-b';
+                const leftB = (c === 0 || cellToCage[r * N + (c - 1)] !== ci) ? 'cage-l' : 'inner-l';
+                const rightB = (c === N - 1 || cellToCage[r * N + (c + 1)] !== ci) ? 'cage-r' : 'inner-r';
+                const clueText = cageClues[idx] || '';
+                cellsHtml += `<div class="bm-kk-cell ${topB} ${botB} ${leftB} ${rightB}">${clueText ? `<span class="bm-kk-clue">${clueText}</span>` : ''}</div>`;
+            }
+        }
+
         row2.innerHTML = `
             <div class="bm5-top-row">
                 <span class="daily-math-qbadge">2</span>
-                <span class="bm-puzzle-badge magic">🔢 수요일 · 3×3 마방진</span>
-                <span class="bm-puzzle-desc">가로 · 세로 · 대각선 세 수의 합이 모두 <b>${magicSum}</b>이 되도록 빈칸을 채우세요!</span>
+                <span class="bm-puzzle-badge magic">🧩 ${N}×${N} 켄켄 (연산 스도쿠)</span>
+                <span class="bm-puzzle-desc">가로·세로에 <b>1~${N}</b>이 겹치지 않게 넣고, 굵은 선 칸의 연산 결과를 맞추세요!</span>
             </div>
-            <div class="bm-magic-wrap">
-                <div class="bm-magic-grid">${cellsHtml}</div>
+            <div class="bm-kk-wrap">
+                <div class="bm-kk-grid k${N}">${cellsHtml}</div>
                 <div class="bm-magic-tip">
-                    <div><b>한 줄의 합 = ${magicSum}</b></div>
-                    <div style="font-size:0.78rem; color:#64748b; margin-top:4px;">숫자가 2개 채워진 줄부터<br>먼저 찾아 빈칸을 구해 보세요!</div>
+                    <div><b>규칙 2가지</b></div>
+                    <div style="font-size:0.78rem; color:#475569; margin-top:4px;">
+                        ① 가로·세로에 <b>1~${N}</b> 한 번씩만!<br>
+                        ② 굵은 테두리 묶음의 숫자를<br>
+                        기호(<b>+ − × ÷</b>)대로 계산해<br>
+                        왼쪽 위 숫자를 만드세요!
+                    </div>
                 </div>
             </div>
         `;
-        row2._answerLabel = '2번 · 3×3 마방진';
+        row2._answerLabel = `2번 · ${N}×${N} 켄켄`;
         row2._answerText = grid.map(r => `[${r.join(', ')}]`).join(' / ');
         return row2;
     }
@@ -1552,7 +1619,7 @@ function buildRotatingBrainMath2Element(puzzleKey, isElem3) {
         row2.innerHTML = `
             <div class="bm5-top-row">
                 <span class="daily-math-qbadge">2</span>
-                <span class="bm-puzzle-badge pyr">🔺 목요일 · 숫자 피라미드</span>
+                <span class="bm-puzzle-badge pyr">🔺 숫자 피라미드</span>
                 <span class="bm-puzzle-desc">아래 <b>두 칸의 합</b>이 바로 위 칸의 수가 됩니다. 빈칸을 모두 채우세요!</span>
             </div>
             <div class="bm-pyr-wrap">${pyrHtml}</div>
@@ -1562,36 +1629,75 @@ function buildRotatingBrainMath2Element(puzzleKey, isElem3) {
         return row2;
     }
 
-    // 금요일: 그림 방정식 (복면산)
+    // 금요일: 3원 그림 연립방정식 + 복합식 계산
     if (puzzleKey === 'fri') {
-        const symPairs = [
+        const symSets = [
             ['★', '▲', '●'],
             ['🍎', '🍌', '🍇'],
             ['◆', '♥', '■']
         ];
-        const [s1, s2] = pick(symPairs);
-        const a = Math.floor(Math.random() * (isElem3 ? 8 : 6)) + 3; // s1
-        let b = Math.floor(Math.random() * (isElem3 ? 7 : 5)) + 2;   // s2
+        const [s1, s2, s3] = pick(symSets);
+        const a = Math.floor(Math.random() * 6) + 3; // 3..8
+        let b = Math.floor(Math.random() * 6) + 2;   // 2..7
+        let c = Math.floor(Math.random() * 7) + 2;   // 2..8
         if (b === a) b += 1;
+        if (c === a || c === b) c += 2;
+
+        if (isElem3) {
+            // Challenging 3-variable simultaneous equations (uniquely solvable!)
+            // ① + ② - 2×③ = 2×b
+            const eq1 = a + a + b;
+            const eq2 = b + c + c;
+            const eq3 = a + c;
+            const finalVal = a * b - c;
+            row2.innerHTML = `
+                <div class="bm5-top-row">
+                    <span class="daily-math-qbadge">2</span>
+                    <span class="bm-puzzle-badge sym">🔷 3원 그림 연립방정식</span>
+                    <span class="bm-puzzle-desc">세 식을 모두 만족하는 그림 값을 찾아 <b>마지막 식</b>을 계산하세요!</span>
+                </div>
+                <div class="bm-sym-wrap">
+                    <div class="bm-sym-eqs">
+                        <div class="bm-sym-eq"><span>①</span> <b>${s1} + ${s1} + ${s2}</b> = <span class="bm-sym-res">${eq1}</span></div>
+                        <div class="bm-sym-eq"><span>②</span> <b>${s2} + ${s3} + ${s3}</b> = <span class="bm-sym-res">${eq2}</span></div>
+                        <div class="bm-sym-eq"><span>③</span> <b>${s1} + ${s3}</b> = <span class="bm-sym-res">${eq3}</span></div>
+                    </div>
+                    <div class="bm-sym-ans">
+                        <div class="bm-inline-ans" style="font-size:0.86rem;">${s1}=<span class="bm-blank-box sm"></span> ${s2}=<span class="bm-blank-box sm"></span> ${s3}=<span class="bm-blank-box sm"></span></div>
+                        <div class="bm-inline-ans bm-sym-final"><b>${s1} × ${s2} - ${s3}</b> = <span class="bm-blank-box"></span></div>
+                    </div>
+                </div>
+            `;
+            row2._answerLabel = '2번 · 그림 연립방정식';
+            row2._answerText = `${s1}=${a}, ${s2}=${b}, ${s3}=${c} / 식 = ${finalVal} (${a}×${b}-${c})`;
+            return row2;
+        }
+
+        // 초등2: 3변수 단계형 연립방정식 + 복합식
+        const eq1 = a + a;
+        const eq2 = a + b + b;
+        const eq3 = a + b + c;
+        const finalVal = a + b * c;
         row2.innerHTML = `
             <div class="bm5-top-row">
                 <span class="daily-math-qbadge">2</span>
-                <span class="bm-puzzle-badge sym">🔷 금요일 · 그림 방정식</span>
-                <span class="bm-puzzle-desc">같은 그림은 같은 숫자를 나타냅니다. 각 그림이 얼마인지 찾아보세요!</span>
+                <span class="bm-puzzle-badge sym">🔷 그림 연립방정식</span>
+                <span class="bm-puzzle-desc">그림 값을 순서대로 구해 <b>마지막 식(곱셈 먼저!)</b>을 계산하세요.</span>
             </div>
             <div class="bm-sym-wrap">
                 <div class="bm-sym-eqs">
-                    <div class="bm-sym-eq"><span>①</span> <b>${s1} + ${s1} + ${s2}</b> = <span class="bm-sym-res">${a + a + b}</span></div>
-                    <div class="bm-sym-eq"><span>②</span> <b>${s1} + ${s2}</b> = <span class="bm-sym-res">${a + b}</span></div>
+                    <div class="bm-sym-eq"><span>①</span> <b>${s1} + ${s1}</b> = <span class="bm-sym-res">${eq1}</span></div>
+                    <div class="bm-sym-eq"><span>②</span> <b>${s1} + ${s2} + ${s2}</b> = <span class="bm-sym-res">${eq2}</span></div>
+                    <div class="bm-sym-eq"><span>③</span> <b>${s1} + ${s2} + ${s3}</b> = <span class="bm-sym-res">${eq3}</span></div>
                 </div>
                 <div class="bm-sym-ans">
-                    <div class="bm-inline-ans"><b>${s1}</b> = <span class="bm-blank-box"></span></div>
-                    <div class="bm-inline-ans"><b>${s2}</b> = <span class="bm-blank-box"></span></div>
+                    <div class="bm-inline-ans" style="font-size:0.86rem;">${s1}=<span class="bm-blank-box sm"></span> ${s2}=<span class="bm-blank-box sm"></span> ${s3}=<span class="bm-blank-box sm"></span></div>
+                    <div class="bm-inline-ans bm-sym-final"><b>${s1} + ${s2} × ${s3}</b> = <span class="bm-blank-box"></span></div>
                 </div>
             </div>
         `;
-        row2._answerLabel = '2번 · 그림 방정식';
-        row2._answerText = `${s1} = ${a}, ${s2} = ${b} (① - ② = ${a})`;
+        row2._answerLabel = '2번 · 그림 연립방정식';
+        row2._answerText = `${s1}=${a}, ${s2}=${b}, ${s3}=${c} / 식 = ${finalVal} (${a}+${b}×${c})`;
         return row2;
     }
 
@@ -1608,7 +1714,7 @@ function buildRotatingBrainMath2Element(puzzleKey, isElem3) {
         row2.innerHTML = `
             <div class="bm5-top-row">
                 <span class="daily-math-qbadge">2</span>
-                <span class="bm-puzzle-badge code">🔐 토요일 · 비밀 번호 풀기</span>
+                <span class="bm-puzzle-badge code">🔐 비밀 번호 풀기</span>
                 <span class="bm-puzzle-desc">힌트를 보고 <b>세 자리 비밀 번호</b>(서로 다른 숫자)를 찾아 자물쇠를 열어 보세요!</span>
             </div>
             <div class="bm-code-wrap">
@@ -1643,7 +1749,7 @@ function buildRotatingBrainMath2Element(puzzleKey, isElem3) {
         row2.innerHTML = `
             <div class="bm5-top-row">
                 <span class="daily-math-qbadge">2</span>
-                <span class="bm-puzzle-badge tunnel">↩️ 일요일 · 거꾸로 계산 터널</span>
+                <span class="bm-puzzle-badge tunnel">↩️ 거꾸로 계산 터널</span>
                 <span class="bm-puzzle-desc">오른쪽 끝 결과에서 <b>반대로 계산</b>하며 처음 수(□)를 찾아보세요!</span>
             </div>
             <div class="bm-tunnel-wrap">
@@ -1681,8 +1787,8 @@ function createBrainMathSection(container, problemCount = 2, diffSelectId = 'dai
     sectionWrap.className = 'daily-brain-math-wrap';
 
     const subtitle = puzzleKey === 'mon'
-        ? `(1번: 기호 넣기 / 2번 ${meta.day}·${meta.title}: 난이도 ${math2Diff}, 숫자 ${numCount}개 ${orderText})`
-        : `(1번: 기호 넣기 / 2번 ${meta.day} · ${meta.title})`;
+        ? `(1번: 기호 넣기 / 2번 ${meta.title}: 난이도 ${math2Diff}, 숫자 ${numCount}개 ${orderText})`
+        : `(1번: 기호 넣기 / 2번 · ${meta.title})`;
 
     const header = document.createElement('div');
     header.className = 'daily-sec-header';
@@ -1833,19 +1939,14 @@ function compactQrAnswer(str) {
     return String(str || '').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-function attachWorksheetAnswerQR(paperEl, payload) {
-    if (!paperEl || !payload) return;
-    const oldQr = paperEl.querySelector('.ws-answer-qr-badge');
-    if (oldQr) oldQr.remove();
-
+function createQrBadgeElement(payload, labelText = '정답 QR') {
     const encoded = encodeAnswerPayload(payload);
     const url = `${getAnswerViewerBaseUrl()}?d=${encoded}`;
 
     const badge = document.createElement('div');
-    badge.className = 'ws-answer-qr-badge';
+    badge.className = 'ws-answer-qr-badge inline-qr';
     badge.title = '스마트폰으로 스캔하면 이 학습지의 정답지가 열립니다';
-    badge.innerHTML = `<div class="ws-qr-canvas"></div><div class="ws-qr-label">정답 QR</div>`;
-    paperEl.appendChild(badge);
+    badge.innerHTML = `<div class="ws-qr-canvas"></div><div class="ws-qr-label">${labelText}</div>`;
 
     const qrTarget = badge.querySelector('.ws-qr-canvas');
     if (typeof QRCode !== 'undefined' && qrTarget) {
@@ -1864,6 +1965,17 @@ function attachWorksheetAnswerQR(paperEl, payload) {
     } else {
         badge.style.display = 'none';
     }
+    return badge;
+}
+
+function attachWorksheetAnswerQR(paperEl, payload) {
+    if (!paperEl || !payload) return;
+    const oldQr = paperEl.querySelector('.ws-answer-qr-badge');
+    if (oldQr) oldQr.remove();
+
+    const badge = createQrBadgeElement(payload, '정답 QR');
+    badge.classList.remove('inline-qr');
+    paperEl.appendChild(badge);
 }
 
 /**
@@ -3425,15 +3537,6 @@ function createElem3StudySection(container) {
         page2Paper.id = 'printable-area-page2';
 
         page2Paper.innerHTML = `
-            <div class="worksheet-header">
-                <div class="worksheet-title">초등3 오늘의 일일학습</div>
-                <div class="user-info-area">
-                    <div class="info-item" style="font-size: 0.95rem; font-weight: 700; white-space: nowrap;">
-                        <span>날짜:</span>
-                        <div class="info-line" style="min-width: 150px;"></div>
-                    </div>
-                </div>
-            </div>
             <div id="sheet-content-page2"></div>
         `;
         previewArea.appendChild(page2Paper);
@@ -3491,21 +3594,24 @@ function createElem3StudySection(container) {
         page2Content.appendChild(sciContainer);
         renderElem3ScienceSection(sciContainer);
 
-        // Attach compact per-page Answer QR Codes (much shorter URL -> larger dots -> fast phone scan!)
+        // Put BOTH Answer QR Codes at the bottom of Page 2: left (1P) & right (2P) so camera never overlaps them
         const bmWrap3 = container.querySelector('.daily-brain-math-wrap');
-        const p1Paper3 = document.getElementById('printable-area');
-        if (p1Paper3 && bmWrap3 && Array.isArray(bmWrap3._bmAnswers)) {
-            attachWorksheetAnswerQR(p1Paper3, {
+        const qrFooter = document.createElement('div');
+        qrFooter.className = 'ws-qr-footer-row';
+
+        if (bmWrap3 && Array.isArray(bmWrap3._bmAnswers)) {
+            qrFooter.appendChild(createQrBadgeElement({
                 t: '3',
                 s: [['1P 두뇌 수학', bmWrap3._bmAnswers.map((x, idx) => [`${idx + 1}`, compactQrAnswer(x.a)])]]
-            });
+            }, '1P 정답 QR'));
         }
         if (Array.isArray(sciContainer._sciAnswers)) {
-            attachWorksheetAnswerQR(page2Paper, {
+            qrFooter.appendChild(createQrBadgeElement({
                 t: '3',
                 s: [['2P 공식 탐구', sciContainer._sciAnswers.map((x, idx) => [`${idx + 1}`, compactQrAnswer(x.a)])]]
-            });
+            }, '2P 정답 QR'));
         }
+        page2Content.appendChild(qrFooter);
     }
 }
 
@@ -3714,6 +3820,82 @@ function generateElem3FormulaProblems() {
                     unit: '바퀴',
                     answer: `${rB}바퀴 ((${g.tA} × ${g.rA}) ÷ ${g.tB} = ${rB})`
                 };
+            },
+            // 34. 위치에너지 & 운동에너지 (중3)
+            () => {
+                if (Math.random() < 0.5) {
+                    const m = pick([2, 3, 4, 5, 6]);
+                    const h = pick([2, 3, 4, 5, 8]);
+                    const pe = 10 * m * h;
+                    return {
+                        cat: '물리 · 위치에너지',
+                        badgeClass: 'cat-physics',
+                        formula: '위치에너지(J) = 10 × 질량(kg) × 높이(m)  (중력가속도 ≈ 10)',
+                        question: `질량이 <b>${m}kg</b>인 공을 바닥에서 높이 <b>${h}m</b>인 선반 위에 올려두었습니다. 이 공의 위치에너지는 몇 J일까요?`,
+                        unit: 'J',
+                        answer: `${pe} J (10 × ${m} × ${h} = ${pe})`
+                    };
+                }
+                const m = pick([2, 4, 6, 8]);
+                const v = pick([2, 3, 4, 5, 6]);
+                const ke = (m * v * v) / 2;
+                return {
+                    cat: '물리 · 운동에너지',
+                    badgeClass: 'cat-physics',
+                    formula: '운동에너지(J) = ½ × 질량(kg) × 속력²',
+                    question: `질량이 <b>${m}kg</b>인 수레가 <b>${v}m/s</b>의 속력으로 달리고 있습니다. 이 수레의 운동에너지는 몇 J일까요?`,
+                    unit: 'J',
+                    answer: `${ke} J (½ × ${m} × ${v}² = ${ke})`
+                };
+            },
+            // 35. 일률 (중3)
+            () => {
+                const sec = pick([2, 4, 5, 8, 10]);
+                const watt = pick([10, 15, 20, 25, 30, 40]);
+                const work = watt * sec;
+                return {
+                    cat: '물리 · 일률(W)',
+                    badgeClass: 'cat-physics',
+                    formula: '일률(W) = 한 일(J) ÷ 걸린 시간(초)',
+                    question: `로봇이 <b>${sec}초</b> 동안 <b>${work}J</b>의 일을 했습니다. 이 로봇의 일률(1초당 한 일)은 몇 W일까요?`,
+                    unit: 'W',
+                    answer: `${watt} W (${work} ÷ ${sec} = ${watt})`
+                };
+            },
+            // 36. 보일 법칙 (중1)
+            () => {
+                const pairs = [
+                    { p1: 1, v1: 40, p2: 2 },
+                    { p1: 1, v1: 60, p2: 3 },
+                    { p1: 2, v1: 30, p2: 3 },
+                    { p1: 2, v1: 20, p2: 4 },
+                    { p1: 3, v1: 20, p2: 2 },
+                    { p1: 1, v1: 50, p2: 5 }
+                ];
+                const b = pick(pairs);
+                const v2 = (b.p1 * b.v1) / b.p2;
+                return {
+                    cat: '물리 · 보일 법칙',
+                    badgeClass: 'cat-physics',
+                    formula: '처음 압력 × 처음 부피 = 나중 압력 × 나중 부피',
+                    question: `<b>${b.p1}기압</b>에서 부피가 <b>${b.v1}mL</b>인 풍선의 압력을 <b>${b.p2}기압</b>으로 바꾸면 부피는 몇 mL가 될까요?`,
+                    unit: 'mL',
+                    answer: `${v2} mL ((${b.p1} × ${b.v1}) ÷ ${b.p2} = ${v2})`
+                };
+            },
+            // 37. 열량 (중2)
+            () => {
+                const m = pick([1, 2, 3, 4]);
+                const dt = pick([5, 10, 15, 20, 25, 30]);
+                const kcal = m * dt;
+                return {
+                    cat: '물리 · 열량 공식',
+                    badgeClass: 'cat-physics',
+                    formula: '열량(kcal) = 비열 × 질량(kg) × 온도 변화(℃)  |  물 비열 = 1',
+                    question: `물 <b>${m}kg</b>의 온도를 <b>${dt}℃</b> 높이기 위해 필요한 열량은 몇 kcal일까요? (물의 비열 = 1)`,
+                    unit: 'kcal',
+                    answer: `${kcal} kcal (1 × ${m} × ${dt} = ${kcal})`
+                };
             }
         ],
         electric: [
@@ -3873,6 +4055,47 @@ function generateElem3FormulaProblems() {
                     unit: '만 km',
                     answer: `${dist}만 km (30 × ${sec} = ${dist})`
                 };
+            },
+            // 38. 저항 직렬·병렬 합성저항 (중2)
+            () => {
+                const isParallel = Math.random() < 0.6;
+                if (isParallel) {
+                    const pair = pick([[3, 6], [4, 4], [6, 6], [6, 12], [4, 12], [10, 10]]);
+                    const [r1, r2] = pair;
+                    const eq = (r1 * r2) / (r1 + r2);
+                    return {
+                        cat: '전기 · 병렬 합성저항',
+                        badgeClass: 'cat-electric',
+                        formula: '병렬 합성저항 = (R₁ × R₂) ÷ (R₁ + R₂)',
+                        question: `저항 <b>${r1}Ω</b>과 <b>${r2}Ω</b>을 <b>병렬</b>로 연결했습니다. 전체 합성저항은 몇 Ω일까요?`,
+                        unit: 'Ω',
+                        answer: `${eq} Ω ((${r1}×${r2}) ÷ (${r1}+${r2}) = ${eq})`
+                    };
+                }
+                const r1 = pick([2, 3, 4, 5, 6, 8]);
+                const r2 = pick([3, 4, 5, 6, 7, 9]);
+                return {
+                    cat: '전기 · 직렬 합성저항',
+                    badgeClass: 'cat-electric',
+                    formula: '직렬 합성저항 = R₁ + R₂',
+                    question: `저항 <b>${r1}Ω</b>과 <b>${r2}Ω</b>을 <b>직렬</b>로 연결했습니다. 전체 합성저항은 몇 Ω일까요?`,
+                    unit: 'Ω',
+                    answer: `${r1 + r2} Ω (${r1} + ${r2} = ${r1 + r2})`
+                };
+            },
+            // 39. 파동 속력 = 파장 × 진동수 (중1)
+            () => {
+                const waveLen = pick([2, 3, 4, 5, 6]);
+                const freq = pick([3, 4, 5, 6, 8, 10]);
+                const speed = waveLen * freq;
+                return {
+                    cat: '파동 · 속력과 진동수',
+                    badgeClass: 'cat-electric',
+                    formula: '파동의 속력 = 파장 × 진동수',
+                    question: `파장이 <b>${waveLen}m</b>이고 1초에 <b>${freq}번(Hz)</b> 흔들리는 물결파의 속력은 1초에 몇 m(m/s)일까요?`,
+                    unit: 'm/s',
+                    answer: `${speed} m/s (${waveLen} × ${freq} = ${speed})`
+                };
             }
         ],
         earthchem: [
@@ -3999,6 +4222,51 @@ function generateElem3FormulaProblems() {
                     question: `편안히 쉴 때 1분에 <b>${bpm}번</b> 뛰는 심장이 있습니다. <b>${mins}분</b> 동안 심장은 모두 몇 번 뛸까요?`,
                     unit: '번',
                     answer: `${total}번 (${bpm} × ${mins} = ${total})`
+                };
+            },
+            // 40. 일정 성분비 법칙 (중3 화학)
+            () => {
+                const k = pick([2, 3, 4, 5, 6]);
+                const h = k;
+                const o = k * 8;
+                const water = h + o;
+                return {
+                    cat: '화학 · 일정 성분비',
+                    badgeClass: 'cat-earthchem',
+                    formula: '물 생성 질량비 → 수소 : 산소 = 1 : 8  (물 = 수소 + 산소)',
+                    question: `수소와 산소가 <b>1 : 8</b>의 질량비로 반응해 물을 만듭니다. 산소 <b>${o}g</b>이 모두 반응해 생기는 물은 몇 g일까요?`,
+                    unit: 'g',
+                    answer: `${water} g (수소 ${h}g + 산소 ${o}g = ${water}g)`
+                };
+            },
+            // 41. 상대습도 (중3 지구)
+            () => {
+                const sat = pick([10, 20, 25, 40, 50]);
+                const pct = pick([20, 40, 50, 60, 80]);
+                const cur = (sat * pct) / 100;
+                return {
+                    cat: '지구 · 상대습도(%)',
+                    badgeClass: 'cat-earthchem',
+                    formula: '상대습도(%) = (현재 수증기량 ÷ 포화 수증기량) × 100',
+                    question: `현재 공기에 수증기가 <b>${cur}g</b> 들어 있고, 포화 수증기량이 <b>${sat}g</b>일 때 상대습도는 몇 %일까요?`,
+                    unit: '%',
+                    answer: `${pct}% ((${cur} ÷ ${sat}) × 100 = ${pct}%)`
+                };
+            },
+            // 42. 멘델의 유전 비율 (중3 생물)
+            () => {
+                const group = pick([20, 30, 40, 50, 80, 100]);
+                const total = group * 4;
+                const askDom = Math.random() < 0.5;
+                const domCount = group * 3;
+                const recCount = group;
+                return {
+                    cat: '생물 · 멘델의 유전',
+                    badgeClass: 'cat-earthchem',
+                    formula: '잡종(Rr×Rr) → 둥근 완두(우성) : 주름진 완두(열성) = 3 : 1',
+                    question: `잡종 완두(Rr×Rr)를 교배해 총 <b>${total}개</b>의 씨앗을 얻었습니다. <b>${askDom ? '둥근 완두(우성)' : '주름진 완두(열성)'}</b>는 약 몇 개일까요?`,
+                    unit: '개',
+                    answer: askDom ? `${domCount}개 (${total} × 3/4 = ${domCount})` : `${recCount}개 (${total} × 1/4 = ${recCount})`
                 };
             }
         ],
@@ -4239,6 +4507,109 @@ function generateElem3FormulaProblems() {
                     unit: '번',
                     answer: `${count}번 (${people} × ${people - 1} ÷ 2 = ${count})`
                 };
+            },
+            // 43. 피타고라스 정리 (중3)
+            () => {
+                const triple = pick([[3, 4, 5], [6, 8, 10], [5, 12, 13], [9, 12, 15], [8, 15, 17]]);
+                const [a, b, c] = triple;
+                return {
+                    cat: '도형 · 피타고라스 정리',
+                    badgeClass: 'cat-math',
+                    formula: '직각삼각형: a² + b² = c²  (c는 가장 긴 빗변)',
+                    question: `직각을 낀 두 변의 길이가 <b>${a}cm</b>, <b>${b}cm</b>인 직각삼각형에서 가장 긴 빗변의 길이는 몇 cm일까요?`,
+                    unit: 'cm',
+                    answer: `${c} cm (${a}² + ${b}² = ${a * a + b * b} = ${c}²)`,
+                    svg: `<svg viewBox="0 0 96 62" class="elem3-sci-svg">
+                        <polygon points="18,50 78,50 18,14" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+                        <rect x="18" y="42" width="8" height="8" fill="none" stroke="#6d28d9" stroke-width="1.3"/>
+                        <text x="10" y="34" font-size="7.5" font-weight="700" fill="#5b21b6">${a}</text>
+                        <text x="48" y="60" font-size="7.5" font-weight="700" text-anchor="middle" fill="#5b21b6">${b}</text>
+                        <text x="53" y="29" font-size="8" font-weight="700" fill="#db2777">?</text>
+                    </svg>`
+                };
+            },
+            // 44. 곱셈공식 합차 암산 (중3)
+            () => {
+                const base = pick([20, 30, 40, 50]);
+                const d = pick([1, 2, 3, 4]);
+                const n1 = base + d;
+                const n2 = base - d;
+                const ans = base * base - d * d;
+                return {
+                    cat: '식 · 합차 곱셈공식',
+                    badgeClass: 'cat-math',
+                    formula: '(a + b)(a - b) = a² - b²',
+                    question: `합차 공식을 써서 <b>${n1} × ${n2}</b>를 빠르고 정확하게 계산해 보세요!`,
+                    unit: '',
+                    answer: `${ans} (${base}² - ${d}² = ${base * base} - ${d * d})`
+                };
+            },
+            // 45. 뿔의 부피 (중1)
+            () => {
+                const baseArea = pick([12, 15, 18, 21, 24, 30]);
+                const h = pick([4, 5, 6, 7, 8]);
+                const vol = (baseArea * h) / 3;
+                return {
+                    cat: '도형 · 뿔의 부피',
+                    badgeClass: 'cat-math',
+                    formula: '뿔의 부피 = (밑넓이 × 높이) ÷ 3',
+                    question: `밑넓이가 <b>${baseArea}cm²</b>이고 높이가 <b>${h}cm</b>인 사각뿔의 부피는 몇 cm³일까요?`,
+                    unit: 'cm³',
+                    answer: `${vol} cm³ ((${baseArea} × ${h}) ÷ 3 = ${vol})`,
+                    svg: `<svg viewBox="0 0 92 64" class="elem3-sci-svg">
+                        <polygon points="46,10 18,46 58,52" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+                        <polygon points="46,10 58,52 78,42" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
+                        <line x1="46" y1="10" x2="46" y2="46" stroke="#0284c7" stroke-width="1.2" stroke-dasharray="2,2"/>
+                        <text x="48" y="61" font-size="7" font-weight="700" text-anchor="middle" fill="#0369a1">밑:${baseArea} / h:${h}</text>
+                    </svg>`
+                };
+            },
+            // 46. 정다각형 한 외각·한 내각 (중1)
+            () => {
+                const n = pick([5, 6, 8, 9, 10, 12]);
+                const ext = 360 / n;
+                const askExt = Math.random() < 0.5;
+                const nameMap = { 5: '정오각형', 6: '정육각형', 8: '정팔각형', 9: '정구각형', 10: '정십각형', 12: '정십이각형' };
+                return {
+                    cat: '도형 · 정다각형 외각',
+                    badgeClass: 'cat-math',
+                    formula: '정n각형 한 외각 = 360° ÷ n  |  한 내각 = 180° - 한 외각',
+                    question: `<b>${nameMap[n]}</b>의 <b>${askExt ? '한 외각' : '한 내각'}</b>의 크기는 몇 도(°)일까요?`,
+                    unit: '°',
+                    answer: askExt ? `${ext}° (360° ÷ ${n} = ${ext}°)` : `${180 - ext}° (180° - ${ext}° = ${180 - ext}°)`
+                };
+            },
+            // 47. 일차함수 기울기 (중2)
+            () => {
+                const dx = pick([2, 3, 4, 5]);
+                const slope = pick([2, 3, 4, 5]);
+                const dy = dx * slope;
+                return {
+                    cat: '함수 · 기울기',
+                    badgeClass: 'cat-math',
+                    formula: '기울기 = y의 증가량 ÷ x의 증가량',
+                    question: `어떤 직선에서 x의 값이 <b>${dx}</b>만큼 커질 때 y의 값이 <b>${dy}</b>만큼 커집니다. 이 직선의 기울기는 얼마일까요?`,
+                    unit: '',
+                    answer: `${slope} (${dy} ÷ ${dx} = ${slope})`
+                };
+            },
+            // 48. 확률 기초 (중2)
+            () => {
+                const q = pick([
+                    { text: '주사위 1개를 던질 때 <b>짝수</b> 눈이 나올 확률은?', ans: '1/2 (3/6 = 1/2)' },
+                    { text: '주사위 1개를 던질 때 <b>3의 배수</b> 눈이 나올 확률은?', ans: '1/3 (2/6 = 1/3)' },
+                    { text: '주사위 1개를 던질 때 <b>4 이하</b>의 눈이 나올 확률은?', ans: '2/3 (4/6 = 2/3)' },
+                    { text: '빨간 공 2개, 파란 공 3개가 든 주머니에서 <b>빨간 공</b>을 꺼낼 확률은?', ans: '2/5' },
+                    { text: '1부터 10까지 적힌 카드 중 <b>소수(2,3,5,7)</b>를 뽑을 확률은?', ans: '2/5 (4/10 = 2/5)' }
+                ]);
+                return {
+                    cat: '확률 · 기초 확률',
+                    badgeClass: 'cat-math',
+                    formula: '확률 = 해당 경우의 수 ÷ 전체 경우의 수',
+                    question: q.text,
+                    unit: '(분수)',
+                    answer: q.ans
+                };
             }
         ]
     };
@@ -4253,12 +4624,12 @@ function generateElem3FormulaProblems() {
         activePools.push(pools.physics, pools.electric, pools.earthchem, pools.mathformula);
     }
 
-    // Pick 3 distinct problems, spreading across selected categories first
+    // Pick 2 distinct problems, spreading across selected categories first
     const shuffledPools = [...activePools].sort(() => 0.5 - Math.random());
     const chosenQuestions = new Set();
     const results = [];
 
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
         const pool = shuffledPools[i % shuffledPools.length];
         const shuffledGen = [...pool].sort(() => 0.5 - Math.random());
         let picked = null;

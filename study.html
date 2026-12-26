@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>학습지 제작소 - 스마트 교육 솔루션</title>
-    <link rel="stylesheet" href="styles.css?v=34">
+    <link rel="stylesheet" href="styles.css?v=38">
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -354,16 +354,16 @@
                         <button class="btn btn-outline w-100" onclick="refreshContent()" style="margin-bottom: 12px; font-weight: 700;"><i class="fas fa-sync"></i> 1·2페이지 문제 새로고침</button>
                         <h4>1페이지 범위 설정</h4>
                         <div class="sidebar-item" style="margin-bottom: 10px;">
-                            <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">연산 2번 요일별 퍼즐</label>
+                            <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">연산 2번 퍼즐 유형</label>
                             <select id="daily-math2-type" class="form-select" onchange="refreshContent()">
-                                <option value="auto" selected>요일 자동 (오늘 요일)</option>
-                                <option value="mon">월요일 · 숫자·기호 조합</option>
-                                <option value="tue">화요일 · 달력 맞추기</option>
-                                <option value="wed">수요일 · 3×3 마방진</option>
-                                <option value="thu">목요일 · 숫자 피라미드</option>
-                                <option value="fri">금요일 · 그림 방정식</option>
-                                <option value="sat">토요일 · 비밀 번호 풀기</option>
-                                <option value="sun">일요일 · 거꾸로 계산 터널</option>
+                                <option value="auto" selected>랜덤 (7종 중 무작위)</option>
+                                <option value="mon">숫자·기호 조합</option>
+                                <option value="tue">달력 맞추기</option>
+                                <option value="wed">켄켄 (연산 스도쿠)</option>
+                                <option value="thu">숫자 피라미드</option>
+                                <option value="fri">그림 연립방정식</option>
+                                <option value="sat">비밀 번호 풀기</option>
+                                <option value="sun">거꾸로 계산 터널</option>
                             </select>
                         </div>
                         <div class="sidebar-item" style="margin-bottom: 10px;">
@@ -436,16 +436,16 @@
                         <button class="btn btn-outline w-100" onclick="refreshContent()" style="margin-bottom: 12px; font-weight: 700;"><i class="fas fa-sync"></i> 1·2페이지 문제 새로고침</button>
                         <h4>1페이지 범위 설정</h4>
                         <div class="sidebar-item" style="margin-bottom: 10px;">
-                            <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">연산 2번 요일별 퍼즐</label>
+                            <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">연산 2번 퍼즐 유형</label>
                             <select id="elem3-math2-type" class="form-select" onchange="refreshContent()">
-                                <option value="auto" selected>요일 자동 (오늘 요일)</option>
-                                <option value="mon">월요일 · 숫자·기호 조합</option>
-                                <option value="tue">화요일 · 달력 맞추기</option>
-                                <option value="wed">수요일 · 3×3 마방진</option>
-                                <option value="thu">목요일 · 숫자 피라미드</option>
-                                <option value="fri">금요일 · 그림 방정식</option>
-                                <option value="sat">토요일 · 비밀 번호 풀기</option>
-                                <option value="sun">일요일 · 거꾸로 계산 터널</option>
+                                <option value="auto" selected>랜덤 (7종 중 무작위)</option>
+                                <option value="mon">숫자·기호 조합</option>
+                                <option value="tue">달력 맞추기</option>
+                                <option value="wed">켄켄 (연산 스도쿠)</option>
+                                <option value="thu">숫자 피라미드</option>
+                                <option value="fri">그림 연립방정식</option>
+                                <option value="sat">비밀 번호 풀기</option>
+                                <option value="sun">거꾸로 계산 터널</option>
                             </select>
                         </div>
                         <div class="sidebar-item" style="margin-bottom: 10px;">
@@ -1034,6 +1034,6 @@
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="app.js?v=37"></script>
+    <script src="app.js?v=43"></script>
 </body>
 </html>

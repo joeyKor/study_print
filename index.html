@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>학습지 제작소 - 스마트 교육 솔루션</title>
-    <link rel="stylesheet" href="styles.css?v=34">
+    <link rel="stylesheet" href="styles.css?v=40">
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -22,7 +22,7 @@
 
         <main>
             <!-- Dashboard View -->
-            <div id="dashboard">
+            <div id="dashboard" class="compact-dashboard">
                 <!-- Search & Filter Hero -->
                 <div class="dashboard-hero">
                     <div class="search-wrap">
@@ -113,7 +113,7 @@
                                     <h3>초등3 일일학습 (2P 양면)</h3>
                                 </div>
                             </div>
-                            <p>1P(한자 + 사자성어 + 두뇌 수학) + 2P(필수 영단어·예문 + 과학·수학 공식 탐구 3문제) 양면 패키지입니다.</p>
+                            <p>1P(한자 + 사자성어 + 두뇌 수학) + 2P(필수 영단어·예문 + 과학·수학 공식 탐구 2문제) 양면 패키지입니다.</p>
                             <div class="card-tags">
                                 <span class="card-tag">#초등3학년·양면2P</span>
                                 <span class="card-tag">#영단어축소</span>
@@ -162,6 +162,13 @@
                         </div>
                     </div>
                 </section>
+
+                <!-- Individual Worksheets Toggle (Option A: collapsed by default) -->
+                <div id="toggle-individual-wrap" class="toggle-individual-wrap">
+                    <button id="toggle-individual-btn" type="button" class="toggle-individual-btn" onclick="toggleIndividualSections()">
+                        <i class="fas fa-chevron-down"></i> 개별 학습지 15개 전체 보기
+                    </button>
+                </div>
 
                 <!-- Section 2: Language & Writing -->
                 <section class="menu-section" data-section-category="language">
@@ -670,7 +677,7 @@
         </div>
     </div>
 
-    <script src="scripts/dashboard.js?v=1"></script>
-    <script src="app.js?v=37"></script>
+    <script src="scripts/dashboard.js?v=4"></script>
+    <script src="app.js?v=43"></script>
 </body>
 </html>

@@ -5,7 +5,24 @@
 (function() {
     let activeCategory = 'all';
     let searchQuery = '';
+    let individualExpanded = false;
     const FAVORITES_KEY = 'study_worksheet_favorites';
+
+    window.toggleIndividualSections = function() {
+        individualExpanded = !individualExpanded;
+        applyFilters();
+    };
+
+    function syncTabBadges() {
+        const allCards = document.querySelectorAll('.menu-section[data-section-category] .category-card').length;
+        const allBadge = document.querySelector('.filter-tab[data-filter="all"] .tab-badge');
+        if (allBadge) allBadge.textContent = allCards;
+        ['daily', 'language', 'math', 'creative', 'tools'].forEach(cat => {
+            const count = document.querySelectorAll(`.menu-section[data-section-category="${cat}"] .category-card`).length;
+            const badge = document.querySelector(`.filter-tab[data-filter="${cat}"] .tab-badge`);
+            if (badge) badge.textContent = count;
+        });
+    }
 
     function getFavorites() {
         try {
@@ -38,6 +55,7 @@
         saveFavorites(favs);
         updateFavoriteButtons();
         renderFavoritesSection();
+        applyFilters();
     };
 
     function updateFavoriteButtons() {
@@ -64,16 +82,18 @@
         if (!favContainer || !favGrid) return;
 
         const favs = getFavorites();
-        if (favs.length === 0 || searchQuery !== '' || activeCategory !== 'all') {
+        if (favs.length === 0) {
+            favGrid.innerHTML = '';
             favContainer.style.display = 'none';
             return;
         }
 
         favGrid.innerHTML = '';
         favs.forEach(cardId => {
-            const originalCard = document.querySelector(`.category-card[data-card-id="${cardId}"]`);
+            const originalCard = document.querySelector(`.menu-section[data-section-category] .category-card[data-card-id="${cardId}"]`);
             if (originalCard) {
                 const clone = originalCard.cloneNode(true);
+                clone.style.display = '';
                 // Ensure click handler on clone
                 const clickAttr = originalCard.getAttribute('onclick');
                 if (clickAttr) clone.setAttribute('onclick', clickAttr);
@@ -89,7 +109,7 @@
             }
         });
 
-        favContainer.style.display = favGrid.children.length > 0 ? 'block' : 'none';
+        favContainer.style.display = (searchQuery === '' && activeCategory === 'all' && favGrid.children.length > 0) ? 'block' : 'none';
         updateFavoriteButtons();
     };
 
@@ -100,6 +120,7 @@
             tab.classList.toggle('active', tab.getAttribute('data-filter') === cat);
         });
 
+        renderFavoritesSection();
         applyFilters();
     };
 
@@ -127,10 +148,31 @@
         const isSearching = searchQuery.length > 0;
         let totalVisibleCards = 0;
 
+        const favCount = getFavorites().length;
+        const hasFavs = favCount > 0;
+        const shouldShowOnlyFavs = (!isSearching && activeCategory === 'all' && !individualExpanded && hasFavs);
+        const shouldCollapseIndividuals = (!isSearching && activeCategory === 'all' && !individualExpanded);
+
         // Toggle Favorites Section
         const favContainer = document.getElementById('favorites-section');
         if (favContainer) {
-            favContainer.style.display = (!isSearching && activeCategory === 'all' && getFavorites().length > 0) ? 'block' : 'none';
+            favContainer.style.display = (!isSearching && activeCategory === 'all' && hasFavs) ? 'block' : 'none';
+            favContainer.classList.toggle('fav-only-hero', shouldShowOnlyFavs);
+        }
+
+        const toggleWrap = document.getElementById('toggle-individual-wrap');
+        const toggleBtn = document.getElementById('toggle-individual-btn');
+        if (toggleWrap) {
+            toggleWrap.style.display = (!isSearching && activeCategory === 'all') ? 'flex' : 'none';
+        }
+        if (toggleBtn) {
+            if (individualExpanded) {
+                toggleBtn.innerHTML = '<i class="fas fa-chevron-up"></i> 전체 학습지 접기';
+            } else if (hasFavs) {
+                toggleBtn.innerHTML = '<i class="fas fa-chevron-down"></i> 전체 학습지 19개 보기';
+            } else {
+                toggleBtn.innerHTML = '<i class="fas fa-chevron-down"></i> 개별 학습지 15개 전체 보기';
+            }
         }
 
         sections.forEach(section => {
@@ -138,6 +180,14 @@
 
             const sectionCat = section.getAttribute('data-section-category');
             const categoryMatch = (activeCategory === 'all' || activeCategory === sectionCat);
+            if (shouldShowOnlyFavs) {
+                section.style.display = 'none';
+                return;
+            }
+            if (shouldCollapseIndividuals && sectionCat !== 'daily') {
+                section.style.display = 'none';
+                return;
+            }
 
             const cards = section.querySelectorAll('.category-card');
             let visibleCardsInSection = 0;
@@ -180,8 +230,10 @@
     }
 
     function init() {
+        syncTabBadges();
         updateFavoriteButtons();
         renderFavoritesSection();
+        applyFilters();
 
         const input = document.getElementById('menu-search-input');
         if (input) {
