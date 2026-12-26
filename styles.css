@@ -2626,14 +2626,14 @@ body.landscape-mode #sheet-content {
 }
 
 .child-alpha-cell {
-    height: 64px;
+    height: 76px;
     border: 1.5px solid #cbd5e1;
     border-radius: 8px;
     background: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 2.2rem;
+    font-size: 2.5rem;
     font-weight: 700;
     font-family: var(--font-english-trace, 'ABeeZee', sans-serif);
     color: #cbd5e1;
@@ -2643,7 +2643,8 @@ body.landscape-mode #sheet-content {
 }
 
 .child-alpha-cell.is-mixed {
-    font-size: 1.55rem;
+    font-size: 1.7rem;
+    letter-spacing: 1px;
 }
 
 .child-alpha-cell.praise-cell {
@@ -6136,4 +6137,1175 @@ body.show-answers-bottom .worksheet-answer-strip {
 .zombie-page-2 .zombie-phonics-trace {
     font-size: 1.45rem;
     line-height: 27px;
+}
+
+/* ==========================================================================
+   Kindergarten Age 6 (유치6세 일일학습 2P) Styles
+   ========================================================================== */
+.k6-num-given {
+    background: #f0f9ff !important;
+    color: #0369a1 !important;
+    border-color: #7dd3fc !important;
+}
+
+.k6-num-blank {
+    background: #ffffff !important;
+    border: 2px solid #334155 !important;
+}
+
+.k6-clock-grid .child-clock-svg-wrap svg {
+    width: 96px;
+    height: 96px;
+}
+
+.k6-math-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px 14px;
+    width: 100%;
+}
+
+.k6-math-card {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    background: #ffffff;
+    padding: 13px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.k6-math-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 0.8rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.k6-math-expr {
+    font-size: 1.52rem;
+    font-weight: 800;
+    color: #1e293b;
+}
+
+.k6-op-add { color: #2563eb; }
+.k6-op-sub { color: #dc2626; }
+
+.k6-math-box {
+    width: 52px;
+    height: 42px;
+    border: 2px solid #334155;
+    border-radius: 8px;
+    background: #ffffff;
+    display: inline-block;
+}
+
+/* Kinder 6 Page 2 */
+.k6-hangeul-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.k6-hangeul-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    width: 100%;
+}
+
+.k6-info-cell {
+    width: 72px;
+    height: 68px;
+    min-width: 72px;
+    padding: 4px;
+    flex-shrink: 0;
+}
+
+.k6-kor-cell {
+    flex: 1 !important;
+    width: auto !important;
+    min-width: 0;
+    height: 68px !important;
+    font-size: 2.35rem !important;
+}
+
+.k6-sentence-card {
+    border: 1.5px solid #fbcfe8;
+    background: #fdf2f8;
+    border-radius: 10px;
+    padding: 7px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.k6-sentence-model {
+    font-size: 0.88rem;
+    color: #831843;
+}
+
+.k6-sentence-boxes {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.k6-sent-box {
+    flex: 1;
+    height: 46px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 7px;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.65rem;
+    font-weight: 700;
+    font-family: var(--font-hangeul-trace, 'NanumBarunpen', sans-serif);
+    color: #cbd5e1;
+    position: relative;
+}
+
+.k6-sent-box span {
+    position: relative;
+    z-index: 2;
+    line-height: 1;
+}
+
+.k6-eng-sent-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.k6-eng-sent-card {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    background: #ffffff;
+    padding: 6px 10px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.k6-eng-sent-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.92rem;
+}
+
+.k6-eng-emoji { font-size: 1.2rem; }
+.k6-eng-en {
+    font-weight: 800;
+    color: #1e293b;
+    font-family: var(--font-english-trace, 'ABeeZee', sans-serif);
+}
+.k6-eng-ko {
+    font-size: 0.8rem;
+    color: #64748b;
+    font-weight: 600;
+}
+
+.k6-4line {
+    height: 30px !important;
+    background-position:
+        0 0,
+        0 10px,
+        0 21px,
+        0 29px !important;
+}
+
+.k6-4line .daily-news-trace-text {
+    font-size: 1.15rem !important;
+    line-height: 23px !important;
+}
+
+.k6-bottom-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    align-items: stretch;
+}
+
+.k6-bond-card {
+    padding: 7px 6px 9px !important;
+}
+
+.k6-bond-card .bond-top-node {
+    width: 40px;
+    height: 34px;
+    font-size: 1.2rem;
+}
+
+.k6-bond-card .bond-child-node {
+    width: 36px;
+    height: 34px;
+    font-size: 1.15rem;
+}
+
+.k6-compare-card {
+    border: 1.5px solid #bae6fd;
+    background: #f0f9ff;
+    border-radius: 14px;
+    padding: 8px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-around;
+}
+
+.k6-compare-title {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #0369a1;
+}
+
+.k6-compare-pair {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.k6-cmp-num {
+    min-width: 32px;
+    height: 32px;
+    background: #ffffff;
+    border: 1.5px solid #7dd3fc;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #0f172a;
+}
+
+.k6-cmp-vs {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    font-weight: 800;
+}
+
+.kinder6-page-2 .child-section-title {
+    margin-top: 3px;
+    margin-bottom: 3px;
+    font-size: 0.9rem;
+}
+
+.kinder6-page-2 .zombie-phonics-card {
+    padding: 10px 14px 12px;
+    gap: 8px;
+}
+
+.kinder6-page-2 .zombie-phonics-4line {
+    height: 48px;
+    background-position: 0 0, 0 16px, 0 33px, 0 47px;
+}
+
+.kinder6-page-2 .zombie-phonics-trace {
+    font-size: 1.85rem;
+    line-height: 36px;
+}
+
+/* Kinder 6 Page 2 Advanced Pattern & Number Sequence */
+.k6-adv-pattern-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    width: 100%;
+}
+
+.k6-adv-card {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 12px;
+    background: #ffffff;
+    padding: 9px 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.k6-adv-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.k6-adv-seq {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 6px 8px;
+    gap: 2px;
+}
+
+.k6-adv-emoji {
+    font-size: 1.3rem;
+    line-height: 1;
+}
+
+.k6-adv-blank-box {
+    width: 26px;
+    height: 26px;
+    border: 2px dashed #10b981;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #059669;
+    font-size: 0.95rem;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.k6-adv-choices {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.k6-adv-hint-pill {
+    font-size: 1.05rem;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    padding: 1px 8px;
+}
+
+.k6-num-seq-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 9px;
+    padding: 7px 8px;
+    gap: 2px;
+}
+
+.k6-num-seq-item {
+    min-width: 26px;
+    height: 28px;
+    background: #ffffff;
+    border: 1.5px solid #f59e0b;
+    border-radius: 7px;
+    color: #b45309;
+    font-size: 0.95rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 3px;
+}
+
+.k6-num-seq-blank {
+    width: 30px;
+    height: 28px;
+    background: #ffffff;
+    border: 2px solid #334155;
+    border-radius: 7px;
+    display: inline-block;
+}
+
+.k6-seq-arrow {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    font-weight: 800;
+}
+
+.k6-num-seq-tip {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #64748b;
+    text-align: center;
+}
+
+/* ==========================================================================
+   초등3 일일학습 Page 2 (Compact English + Science & Math Formula Exploration)
+   ========================================================================== */
+.elem3-sec-header {
+    font-size: 0.95rem;
+    font-weight: 800;
+    color: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 7px;
+    padding-bottom: 4px;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.elem3-eng-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px 10px;
+    margin-bottom: 6px;
+}
+
+.elem3-eng-card {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 5px 10px 6px;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.elem3-eng-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.elem3-eng-word {
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: #312e81;
+}
+
+.elem3-eng-meaning {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #475569;
+}
+
+.elem3-eng-trace-line {
+    height: 28px;
+    position: relative;
+    background-image:
+        linear-gradient(#cbd5e1 1px, transparent 1px),
+        linear-gradient(to right, #93c5fd 50%, transparent 50%),
+        linear-gradient(#f87171 1px, transparent 1px),
+        linear-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 100% 1px, 6px 1px, 100% 1px, 100% 1px;
+    background-repeat: no-repeat, repeat-x, no-repeat, no-repeat;
+    background-position: 0 0, 0 9px, 0 19px, 0 27px;
+}
+
+.elem3-eng-trace-text {
+    font-family: var(--english-font, 'ABeeZee', sans-serif);
+    font-size: 1.15rem;
+    line-height: 21px;
+    color: #cbd5e1;
+    letter-spacing: 1px;
+    padding-left: 4px;
+}
+
+.elem3-sent-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 8px;
+}
+
+.elem3-sent-card {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 4px 9px 5px;
+    background: #f8fafc;
+}
+
+.elem3-sent-model {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.79rem;
+    margin-bottom: 3px;
+    flex-wrap: wrap;
+}
+
+.elem3-sent-num {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #4f46e5;
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.elem3-sent-en {
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.elem3-sent-ko {
+    font-size: 0.76rem;
+    color: #64748b;
+}
+
+.elem3-sent-4line {
+    height: 28px;
+    background-image:
+        linear-gradient(#cbd5e1 1px, transparent 1px),
+        linear-gradient(to right, #93c5fd 50%, transparent 50%),
+        linear-gradient(#f87171 1px, transparent 1px),
+        linear-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 100% 1px, 6px 1px, 100% 1px, 100% 1px;
+    background-repeat: no-repeat, repeat-x, no-repeat, no-repeat;
+    background-position: 0 0, 0 9px, 0 19px, 0 27px;
+}
+
+.elem3-sent-trace {
+    font-family: var(--english-font, 'ABeeZee', sans-serif);
+    font-size: 1.05rem;
+    line-height: 21px;
+    color: #cbd5e1;
+    padding-left: 4px;
+}
+
+.elem3-sci-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.elem3-sci-card {
+    border: 1.5px solid #cbd5e1;
+    border-radius: 11px;
+    background: #ffffff;
+    padding: 7px 11px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.elem3-sci-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.elem3-sci-num {
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+    background: #0284c7;
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.elem3-sci-cat {
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+}
+
+.elem3-sci-cat.cat-physics { background: #e0e7ff; color: #3730a3; }
+.elem3-sci-cat.cat-electric { background: #fef3c7; color: #92400e; }
+.elem3-sci-cat.cat-earthchem { background: #ccfbf1; color: #115e59; }
+.elem3-sci-cat.cat-math { background: #f3e8ff; color: #6b21a8; }
+
+.elem3-sci-formula {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #0369a1;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    padding: 2px 9px;
+    border-radius: 7px;
+}
+
+.elem3-sci-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.elem3-sci-qwrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.elem3-sci-question {
+    font-size: 0.88rem;
+    line-height: 1.45;
+    color: #1e293b;
+    font-weight: 600;
+}
+
+.elem3-sci-answer-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    padding-top: 8px;
+}
+
+.elem3-ans-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #475569;
+    white-space: nowrap;
+}
+
+.elem3-ans-line {
+    flex: 1;
+    border-bottom: 1.5px dashed #94a3b8;
+    height: 18px;
+}
+
+.elem3-ans-unit {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #334155;
+    white-space: nowrap;
+}
+
+.elem3-sci-diagram {
+    width: 105px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 4px;
+}
+
+.elem3-sci-svg {
+    width: 96px;
+    height: 62px;
+    display: block;
+}
+
+/* Elem3 Page 1 Brain Math expanded writing space */
+.elem3-brain-math > div:last-child {
+    gap: 16px !important;
+    padding: 16px 18px 20px !important;
+}
+
+.elem3-brain-math .daily-math-row1 {
+    padding: 10px 0 18px;
+    font-size: 1.6rem;
+}
+
+.elem3-brain-math .daily-math-row2 {
+    gap: 14px;
+    padding-top: 10px;
+}
+
+.elem3-brain-math .bm5-answer-row {
+    margin-top: 10px;
+    padding-bottom: 6px;
+    align-items: flex-end;
+}
+
+.elem3-brain-math .bm5-write-line {
+    height: 54px;
+    min-height: 54px;
+}
+
+/* Elem3 Answer Toggle Button & Answer Key (Screen-only, hidden on print) */
+.elem3-ans-toggle-btn {
+    padding: 3px 10px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #0369a1;
+    background: #e0f2fe;
+    border: 1.5px solid #7dd3fc;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.elem3-ans-toggle-btn:hover {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #0284c7;
+}
+
+.elem3-sci-section.show-answers .elem3-ans-toggle-btn {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #0284c7;
+}
+
+.elem3-sci-answer-key {
+    display: none;
+    margin-top: 2px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    color: #065f46;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.elem3-sci-section.show-answers .elem3-sci-answer-key {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+@media print {
+    .elem3-ans-toggle-btn,
+    .elem3-sci-answer-key,
+    .elem3-sci-section.show-answers .elem3-sci-answer-key {
+        display: none !important;
+    }
+}
+
+/* ==========================================================================
+   Rotating Weekday Brain Math Quiz #2 (Tue ~ Sun)
+   ========================================================================== */
+.bm-puzzle-badge {
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+.bm-puzzle-badge.cal { background: #dbeafe; color: #1d4ed8; }
+.bm-puzzle-badge.magic { background: #ede9fe; color: #6d28d9; }
+.bm-puzzle-badge.pyr { background: #fef3c7; color: #b45309; }
+.bm-puzzle-badge.sym { background: #fce7f3; color: #be185d; }
+.bm-puzzle-badge.code { background: #dcfce7; color: #15803d; }
+.bm-puzzle-badge.tunnel { background: #e0f2fe; color: #0369a1; }
+
+.bm-puzzle-desc {
+    font-size: 0.8rem;
+    color: #475569;
+    font-weight: 600;
+}
+
+.bm-inline-ans {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.bm-blank-box {
+    display: inline-block;
+    min-width: 44px;
+    height: 28px;
+    border: 2px solid #334155;
+    border-radius: 7px;
+    background: #ffffff;
+    vertical-align: middle;
+}
+
+.bm-blank-box.wide {
+    min-width: 68px;
+}
+
+/* Calendar Cross & Day Puzzle */
+.bm-cal-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 4px 0;
+}
+
+.bm-cal-cross {
+    display: grid;
+    grid-template-columns: repeat(3, 40px);
+    grid-template-rows: repeat(3, 36px);
+    gap: 4px;
+}
+
+.bm-cal-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: #1e3a8a;
+    background: #eff6ff;
+    border: 2px solid #3b82f6;
+    border-radius: 8px;
+}
+
+.bm-cal-cell.blank {
+    background: #ffffff;
+    border: 2px dashed #60a5fa;
+}
+
+.bm-cal-qbox {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: #334155;
+}
+
+.bm-cal-wordq {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 0;
+}
+
+.bm-cal-text {
+    font-size: 1rem;
+    color: #1e293b;
+    text-align: center;
+}
+
+.bm-cal-week-strip {
+    display: flex;
+    gap: 5px;
+}
+
+.bm-dow-pill {
+    width: 28px;
+    height: 24px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #334155;
+}
+
+.bm-dow-pill.sun { color: #dc2626; background: #fef2f2; border-color: #fecaca; }
+.bm-dow-pill.sat { color: #2563eb; background: #eff6ff; border-color: #bfdbfe; }
+
+/* 3x3 Magic Square */
+.bm-magic-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    padding: 4px 0;
+}
+
+.bm-magic-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 44px);
+    grid-template-rows: repeat(3, 38px);
+    gap: 4px;
+}
+
+.bm-magic-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #4c1d95;
+    background: #f5f3ff;
+    border: 2px solid #8b5cf6;
+    border-radius: 8px;
+}
+
+.bm-magic-cell.blank {
+    background: #ffffff;
+    border: 2px dashed #a78bfa;
+}
+
+.bm-magic-tip {
+    font-size: 0.9rem;
+    color: #334155;
+    line-height: 1.45;
+}
+
+/* Number Pyramid */
+.bm-pyr-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 0;
+}
+
+.bm-pyr-row {
+    display: flex;
+    gap: 6px;
+}
+
+.bm-pyr-cell {
+    width: 48px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: #92400e;
+    background: #fef3c7;
+    border: 2px solid #f59e0b;
+    border-radius: 7px;
+}
+
+.bm-pyr-cell.blank {
+    background: #ffffff;
+    border: 2px dashed #fbbf24;
+}
+
+/* Symbol Equations */
+.bm-sym-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    padding: 8px 0;
+}
+
+.bm-sym-eqs {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 1.1rem;
+    color: #1e293b;
+}
+
+.bm-sym-eq {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.bm-sym-eq > span:first-child {
+    color: #be185d;
+    font-weight: 800;
+}
+
+.bm-sym-res {
+    color: #be185d;
+    font-weight: 800;
+    font-size: 1.2rem;
+}
+
+.bm-sym-ans {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Code Breaker (Crack the Code) */
+.bm-code-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 4px 8px;
+}
+
+.bm-code-hints {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+}
+
+.bm-code-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.bm-code-digits {
+    display: inline-flex;
+    gap: 3px;
+}
+
+.bm-code-digits span {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: #1e293b;
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bm-code-text {
+    font-size: 0.8rem;
+    color: #334155;
+}
+
+.bm-code-ans {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: #f0fdf4;
+    border: 1.5px solid #86efac;
+}
+
+.bm-code-lock {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #15803d;
+}
+
+.bm-code-boxes {
+    display: flex;
+    gap: 5px;
+}
+
+.bm-code-boxes span {
+    width: 30px;
+    height: 32px;
+    border: 2px solid #16a34a;
+    border-radius: 7px;
+    background: #ffffff;
+}
+
+/* Reverse Calculation Tunnel */
+.bm-tunnel-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 0;
+}
+
+.bm-tunnel-box {
+    width: 52px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.bm-tunnel-box.start {
+    background: #fef9c3;
+    border: 2.5px dashed #eab308;
+    color: #a16207;
+}
+
+.bm-tunnel-box.mid {
+    background: #ffffff;
+    border: 2px dashed #94a3b8;
+}
+
+.bm-tunnel-box.end {
+    background: #e0f2fe;
+    border: 2.5px solid #0284c7;
+    color: #0369a1;
+}
+
+.bm-tunnel-op {
+    font-size: 0.92rem;
+    color: #475569;
+    font-weight: 700;
+}
+
+/* Brain Math screen-only answer key */
+.bm-answer-key {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 4px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: #ecfdf5;
+    border: 1px solid #6ee7b7;
+    color: #065f46;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.daily-brain-math-wrap.show-answers .bm-answer-key {
+    display: flex;
+}
+
+.daily-brain-math-wrap.show-answers .elem3-ans-toggle-btn {
+    background: #0284c7;
+    color: #ffffff;
+    border-color: #0284c7;
+}
+
+/* Compact corner Answer QR Badge (visible on paper for mobile scanning later) */
+.paper {
+    position: relative;
+}
+
+.ws-answer-qr-badge {
+    position: absolute;
+    right: 10mm;
+    bottom: 6mm;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    background: #ffffff;
+    border: 1.5px solid #94a3b8;
+    border-radius: 8px;
+    padding: 7px 7px 5px;
+    z-index: 5;
+}
+
+.ws-qr-canvas img,
+.ws-qr-canvas canvas {
+    display: block;
+    width: 84px !important;
+    height: 84px !important;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+
+.ws-qr-label {
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: #334155;
+    letter-spacing: -0.2px;
+    line-height: 1;
+}
+
+@media print {
+    .bm-answer-key,
+    .daily-brain-math-wrap.show-answers .bm-answer-key {
+        display: none !important;
+    }
+    .ws-answer-qr-badge {
+        right: 7mm;
+        bottom: 4mm;
+        border-color: #64748b;
+    }
 }

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>학습지 제작소 - 스마트 교육 솔루션</title>
-    <link rel="stylesheet" href="styles.css?v=22">
+    <link rel="stylesheet" href="styles.css?v=34">
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -34,10 +34,10 @@
                     <!-- Category Filter Tabs -->
                     <div class="filter-tabs-container">
                         <button class="filter-tab active" data-filter="all" onclick="setMenuCategory('all', this)">
-                            <i class="fas fa-th-large"></i> 전체 <span class="tab-badge">17</span>
+                            <i class="fas fa-th-large"></i> 전체 <span class="tab-badge">18</span>
                         </button>
                         <button class="filter-tab" data-filter="daily" onclick="setMenuCategory('daily', this)">
-                            <i class="fas fa-star" style="color: #f59e0b;"></i> 일일 패키지 <span class="tab-badge">2</span>
+                            <i class="fas fa-star" style="color: #f59e0b;"></i> 일일 패키지 <span class="tab-badge">3</span>
                         </button>
                         <button class="filter-tab" data-filter="language" onclick="setMenuCategory('language', this)">
                             <i class="fas fa-pen-fancy" style="color: #ec4899;"></i> 언어·글씨 <span class="tab-badge">6</span>
@@ -78,7 +78,7 @@
                             <h2 class="section-title">일일 학습 패키지</h2>
                             <span class="section-desc">매일매일 균형 잡힌 필수 종합 학습 패키지</span>
                         </div>
-                        <span class="section-count">2개</span>
+                        <span class="section-count">4개</span>
                     </div>
                     <div class="menu-grid">
                         <div class="category-card featured-card" data-card-id="daily-elementary" data-keywords="초등2 일일학습 초등학교 한자 영단어 필수 패키지 오늘의공부" onclick="openDailyStudy()" style="background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);">
@@ -93,11 +93,31 @@
                                     <h3>초등2 일일학습 (2P 양면)</h3>
                                 </div>
                             </div>
-                            <p>1P(한자 4자 + 사자성어 2개 + 영단어 4개) + 2P(두뇌 수학 2문제 + AI 어린이 영어 뉴스 문장 따라쓰기) 양면 패키지입니다.</p>
+                            <p>1P(한자 4자 + 사자성어 2개 + 두뇌 수학 2문제) + 2P(필수 영단어 4개 + 예문 따라쓰기) 양면 패키지입니다.</p>
                             <div class="card-tags">
                                 <span class="card-tag">#초등2학년·양면2P</span>
                                 <span class="card-tag">#사자성어2개+수학2문제</span>
-                                <span class="card-tag">#AI영어뉴스따라쓰기</span>
+                                <span class="card-tag">#영단어예문따라쓰기</span>
+                            </div>
+                        </div>
+
+                        <div class="category-card featured-card" data-card-id="daily-elem3" data-keywords="초등3 일일학습 초등학교 3학년 한자 영단어 과학 수학 공식 탐구 양면 오늘의공부" onclick="openElem3Study()" style="background: linear-gradient(135deg, #4f46e5 0%, #0284c7 100%);">
+                            <button class="favorite-btn" data-fav-id="daily-elem3" onclick="toggleFavorite(event, 'daily-elem3')">
+                                <i class="far fa-star"></i>
+                            </button>
+                            <div class="card-header-row">
+                                <div class="card-icon-box" style="background: rgba(255,255,255,0.2); color: #fde047;">
+                                    <i class="fas fa-flask"></i>
+                                </div>
+                                <div>
+                                    <h3>초등3 일일학습 (2P 양면)</h3>
+                                </div>
+                            </div>
+                            <p>1P(한자 + 사자성어 + 두뇌 수학) + 2P(필수 영단어·예문 + 과학·수학 공식 탐구 3문제) 양면 패키지입니다.</p>
+                            <div class="card-tags">
+                                <span class="card-tag">#초등3학년·양면2P</span>
+                                <span class="card-tag">#영단어축소</span>
+                                <span class="card-tag">#과학·수학공식탐구</span>
                             </div>
                         </div>
 
@@ -118,6 +138,26 @@
                                 <span class="card-tag">#유치5세·양면2P</span>
                                 <span class="card-tag">#시계5분단위+한글강화</span>
                                 <span class="card-tag">#그림파닉스120단어</span>
+                            </div>
+                        </div>
+
+                        <div class="category-card featured-card" data-card-id="daily-kinder6" data-keywords="유치6세 일일학습 유치원 6세 덧셈 뺄셈 10만들기 받침한글 영어문장 시계 오늘의공부" onclick="openKinder6Study()" style="background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);">
+                            <button class="favorite-btn" data-fav-id="daily-kinder6" onclick="toggleFavorite(event, 'daily-kinder6')">
+                                <i class="far fa-star"></i>
+                            </button>
+                            <div class="card-header-row">
+                                <div class="card-icon-box" style="background: rgba(255,255,255,0.2); color: #fef08a;">
+                                    <i class="fas fa-child"></i>
+                                </div>
+                                <div>
+                                    <h3>유치6세 일일학습 (2P 양면)</h3>
+                                </div>
+                            </div>
+                            <p>1P(빈칸수순서+Aa~Zz+시계·바늘+기초덧셈뺄셈) + 2P(받침한글+그림영단어+10가르기) 양면 패키지입니다.</p>
+                            <div class="card-tags">
+                                <span class="card-tag">#유치6세·예비초등</span>
+                                <span class="card-tag">#덧셈뺄셈+10가르기</span>
+                                <span class="card-tag">#받침한글+그림영단어</span>
                             </div>
                         </div>
                     </div>
@@ -363,7 +403,7 @@
                             <h2 class="section-title">창의 놀이 · 소근육 발달</h2>
                             <span class="section-desc">운필력과 집중력, 공간지각력을 키우는 흥미로운 놀이 학습</span>
                         </div>
-                        <span class="section-count">3개</span>
+                        <span class="section-count">4개</span>
                     </div>
                     <div class="menu-grid">
                         <div class="category-card" data-card-id="creative-drawing" data-keywords="그리기 색칠 창의력 연산색칠 대칭 모눈 드로잉교실 미술" onclick="openDrawingConfig()">
@@ -619,24 +659,6 @@
                         </div>
                     </div>
                 </div>
-
-                <!-- Gemini AI API Key 설정 -->
-                <div class="settings-group" style="margin-top: 20px; padding-top: 16px; border-top: 1.5px dashed #e2e8f0;">
-                    <label class="settings-label"><i class="fas fa-robot" style="color: #7c3aed;"></i> Google Gemini AI API 키 설정</label>
-                    <p style="font-size: 0.8rem; color: #64748b; margin-bottom: 8px;">
-                        AI 맞춤 학습지(동화 독해, 서술형 수학, 테마 영단어, 맞춤 문장)를 실시간 생성하기 위한 API 키입니다. 브라우저에만 안전하게 저장됩니다.
-                    </p>
-                    <div style="display: flex; gap: 8px; align-items: center;">
-                        <input type="password" id="setting-gemini-api-key" class="form-select" style="flex: 1; font-family: monospace;" placeholder="Gemini API Key 입력 (예: AIzaSy... 또는 AQ...)">
-                        <button type="button" class="btn btn-outline" style="padding: 0.5rem 0.85rem; font-size: 0.85rem; white-space: nowrap;" onclick="const el=document.getElementById('setting-gemini-api-key'); el.type = el.type==='password'?'text':'password';">
-                            <i class="fas fa-eye"></i> 보기
-                        </button>
-                        <button type="button" class="btn btn-primary" style="padding: 0.5rem 0.95rem; font-size: 0.85rem; white-space: nowrap;" onclick="testGeminiApiKeyConnection()">
-                            <i class="fas fa-plug"></i> 연결 테스트
-                        </button>
-                    </div>
-                    <div id="gemini-key-test-status" style="font-size: 0.82rem; font-weight: 600; margin-top: 6px;"></div>
-                </div>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-outline" onclick="resetStudySettings()">기본값 복원</button>
@@ -648,8 +670,7 @@
         </div>
     </div>
 
-    <script src="scripts/ai_worksheet.js?v=3"></script>
     <script src="scripts/dashboard.js?v=1"></script>
-    <script src="app.js?v=25"></script>
+    <script src="app.js?v=37"></script>
 </body>
 </html>

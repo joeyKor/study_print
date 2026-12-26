@@ -147,6 +147,15 @@ function openDailyStudy() {
     generateWorksheet('daily');
 }
 
+function openElem3Study() {
+    if (!document.getElementById('worksheet-container')) {
+        location.href = 'study.html?type=elem3';
+        return;
+    }
+    currentSubCategory = 'all';
+    generateWorksheet('elem3');
+}
+
 function openZombieStudy() {
     if (!document.getElementById('worksheet-container')) {
         location.href = 'study.html?type=zombie';
@@ -163,6 +172,15 @@ function openWunStudy() {
     }
     currentSubCategory = 'all';
     generateWorksheet('wun');
+}
+
+function openKinder6Study() {
+    if (!document.getElementById('worksheet-container')) {
+        location.href = 'study.html?type=kinder6';
+        return;
+    }
+    currentSubCategory = 'all';
+    generateWorksheet('kinder6');
 }
 
 function openClockConfig() {
@@ -199,16 +217,6 @@ function openCustomTextConfig() {
     }
     currentSubCategory = 'sentence';
     generateWorksheet('customtext');
-}
-
-function openAIWorksheetConfig() {
-    if (!document.getElementById('worksheet-container')) {
-        location.href = 'study.html?type=ai_worksheet';
-        return;
-    }
-    const urlParams = new URLSearchParams(window.location.search);
-    currentSubCategory = urlParams.get('sub') || 'reading';
-    setSubCategory('ai_worksheet', currentSubCategory);
 }
 
 function applyCustomPreset() {
@@ -300,11 +308,11 @@ function generateWorksheet(type) {
     const multiplicationSidebar = document.getElementById('sidebar-multiplication');
     const mazeSidebar = document.getElementById('sidebar-maze');
     const customTextSidebar = document.getElementById('sidebar-customtext');
-    const aiWorksheetSidebar = document.getElementById('sidebar-ai-worksheet');
     
     content.innerHTML = ''; 
     const oldPage2 = document.getElementById('printable-area-page2');
     if (oldPage2) oldPage2.remove();
+    document.querySelectorAll('.ws-answer-qr-badge').forEach(el => el.remove());
     
     // Show correct sidebar section
     mathSidebar.style.display = type === 'math' ? 'block' : 'none';
@@ -322,18 +330,23 @@ function generateWorksheet(type) {
     if (multiplicationSidebar) multiplicationSidebar.style.display = type === 'multiplication' ? 'block' : 'none';
     if (mazeSidebar) mazeSidebar.style.display = type === 'maze' ? 'block' : 'none';
     if (customTextSidebar) customTextSidebar.style.display = type === 'customtext' ? 'block' : 'none';
-    if (aiWorksheetSidebar) aiWorksheetSidebar.style.display = type === 'ai_worksheet' ? 'block' : 'none';
     
     // Daily Study doesn't need a specific sidebar section for now
     const dailySidebar = document.getElementById('sidebar-daily');
     if (dailySidebar) dailySidebar.style.display = type === 'daily' ? 'block' : 'none';
 
+    const elem3Sidebar = document.getElementById('sidebar-elem3');
+    if (elem3Sidebar) elem3Sidebar.style.display = type === 'elem3' ? 'block' : 'none';
+
     const zombieSidebar = document.getElementById('sidebar-zombie');
     if (zombieSidebar) zombieSidebar.style.display = (type === 'zombie' || type === 'wun') ? 'block' : 'none';
 
+    const kinder6Sidebar = document.getElementById('sidebar-kinder6');
+    if (kinder6Sidebar) kinder6Sidebar.style.display = type === 'kinder6' ? 'block' : 'none';
+
     const sidebarFooter = document.querySelector('.sidebar-footer');
     if (sidebarFooter) {
-        sidebarFooter.style.display = (type === 'daily' || type === 'zombie' || type === 'wun') ? 'none' : 'block';
+        sidebarFooter.style.display = (type === 'daily' || type === 'elem3' || type === 'zombie' || type === 'wun' || type === 'kinder6') ? 'none' : 'block';
     }
 
 
@@ -513,6 +526,11 @@ function generateWorksheet(type) {
             title.innerText = '초등2 오늘의 일일학습';
             createDailyStudySection(content);
             break;
+
+        case 'elem3':
+            title.innerText = '초등3 오늘의 일일학습';
+            createElem3StudySection(content);
+            break;
  
         case 'zombie':
             title.innerText = '유치5세 오늘의 일일학습';
@@ -522,6 +540,11 @@ function generateWorksheet(type) {
         case 'wun':
             title.innerText = '유치5세 오늘의 일일학습';
             createZombieStudySection(content);
+            break;
+
+        case 'kinder6':
+            title.innerText = '유치6세 오늘의 일일학습';
+            createKinder6StudySection(content);
             break;
 
         case 'hanja_practice':
@@ -605,34 +628,20 @@ function generateWorksheet(type) {
                 content.appendChild(createCustomTextSection(currentSubCategory, customText, guideStyle));
             }
             break;
-
-        case 'ai_worksheet':
-            const aiSubNames = {
-                reading: '✨ AI 문해력 동화 & 독해 퀴즈',
-                math_story: '✨ AI 스토리텔링 서술형 수학 문장제',
-                eng_theme: '✨ AI 테마별 맞춤 영단어 학습지',
-                dictation: '✨ AI 맞춤 받아쓰기 10칸 깍두기'
-            };
-            title.innerText = aiSubNames[currentSubCategory] || '✨ AI 맞춤 학습지';
-            const engViewItem = document.getElementById('ai-eng-view-item');
-            if (engViewItem) {
-                engViewItem.style.display = (currentSubCategory === 'eng_theme') ? 'block' : 'none';
-            }
-            if (typeof createAIWorksheetSection === 'function') {
-                content.appendChild(createAIWorksheetSection(currentSubCategory));
-            }
-            break;
     }
 }
 
 function refreshContent() {
     if (currentType === 'daily') {
         saveDailyRangeSettings();
+    } else if (currentType === 'elem3') {
+        saveElem3RangeSettings();
     }
     if (currentType) generateWorksheet(currentType);
 }
 
 const DAILY_RANGE_STORAGE_KEY = 'study_daily_range_settings';
+const ELEM3_RANGE_STORAGE_KEY = 'study_elem3_range_settings';
 
 function saveDailyRangeSettings() {
     const sidebar = document.getElementById('sidebar-daily');
@@ -641,12 +650,10 @@ function saveDailyRangeSettings() {
     sidebar.querySelectorAll('input[type="checkbox"]').forEach(chk => {
         if (chk.id) checks[chk.id] = chk.checked;
     });
-    const newsTopic = document.getElementById('daily-news-topic')?.value || '';
-    const autoTopicEl = document.getElementById('daily-news-auto-topic');
-    const newsAutoTopic = autoTopicEl ? autoTopicEl.checked : true;
     const math2Diff = document.getElementById('daily-math2-diff')?.value || '2';
+    const math2Type = document.getElementById('daily-math2-type')?.value || 'auto';
     try {
-        localStorage.setItem(DAILY_RANGE_STORAGE_KEY, JSON.stringify({ checks, newsTopic, newsAutoTopic, math2Diff }));
+        localStorage.setItem(DAILY_RANGE_STORAGE_KEY, JSON.stringify({ checks, math2Diff, math2Type }));
     } catch (e) {}
 }
 
@@ -664,17 +671,52 @@ function loadDailyRangeSettings() {
                 }
             });
         }
-        const autoTopicEl = document.getElementById('daily-news-auto-topic');
-        if (autoTopicEl && typeof saved.newsAutoTopic === 'boolean') {
-            autoTopicEl.checked = saved.newsAutoTopic;
-        }
-        const topicEl = document.getElementById('daily-news-topic');
-        if (topicEl && typeof saved.newsTopic === 'string' && saved.newsTopic.trim() !== '') {
-            topicEl.value = saved.newsTopic;
-        }
         const math2DiffEl = document.getElementById('daily-math2-diff');
         if (math2DiffEl && saved.math2Diff) {
             math2DiffEl.value = saved.math2Diff;
+        }
+        const math2TypeEl = document.getElementById('daily-math2-type');
+        if (math2TypeEl && saved.math2Type) {
+            math2TypeEl.value = saved.math2Type;
+        }
+    } catch (e) {}
+}
+
+function saveElem3RangeSettings() {
+    const sidebar = document.getElementById('sidebar-elem3');
+    if (!sidebar) return;
+    const checks = {};
+    sidebar.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+        if (chk.id) checks[chk.id] = chk.checked;
+    });
+    const math2Diff = document.getElementById('elem3-math2-diff')?.value || '2';
+    const math2Type = document.getElementById('elem3-math2-type')?.value || 'auto';
+    try {
+        localStorage.setItem(ELEM3_RANGE_STORAGE_KEY, JSON.stringify({ checks, math2Diff, math2Type }));
+    } catch (e) {}
+}
+
+function loadElem3RangeSettings() {
+    const sidebar = document.getElementById('sidebar-elem3');
+    if (!sidebar) return;
+    try {
+        const raw = localStorage.getItem(ELEM3_RANGE_STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved && saved.checks) {
+            sidebar.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+                if (chk.id && Object.prototype.hasOwnProperty.call(saved.checks, chk.id)) {
+                    chk.checked = !!saved.checks[chk.id];
+                }
+            });
+        }
+        const math2DiffEl = document.getElementById('elem3-math2-diff');
+        if (math2DiffEl && saved.math2Diff) {
+            math2DiffEl.value = saved.math2Diff;
+        }
+        const math2TypeEl = document.getElementById('elem3-math2-type');
+        if (math2TypeEl && saved.math2Type) {
+            math2TypeEl.value = saved.math2Type;
         }
     } catch (e) {}
 }
@@ -746,6 +788,10 @@ function applyStudySettings(settings) {
     if (sbZombieKor) sbZombieKor.value = settings.hangeulFont;
     const sbZombieEng = document.getElementById('select-sidebar-zombie-eng-font');
     if (sbZombieEng) sbZombieEng.value = settings.englishFont;
+    const sbK6Kor = document.getElementById('select-sidebar-k6-kor-font');
+    if (sbK6Kor) sbK6Kor.value = settings.hangeulFont;
+    const sbK6Eng = document.getElementById('select-sidebar-k6-eng-font');
+    if (sbK6Eng) sbK6Eng.value = settings.englishFont;
 }
 
 // Apply immediately on load
@@ -766,13 +812,6 @@ function openSettingsModal() {
     
     const sRadio = modal.querySelector(`input[name="setting-trace-style"][value="${settings.traceStyle}"]`);
     if (sRadio) sRadio.checked = true;
-
-    const apiKeyInput = document.getElementById('setting-gemini-api-key');
-    if (apiKeyInput && typeof getGeminiApiKey === 'function') {
-        apiKeyInput.value = getGeminiApiKey();
-    }
-    const statusEl = document.getElementById('gemini-key-test-status');
-    if (statusEl) statusEl.innerHTML = '';
     
     updateSettingsPreview();
     modal.style.display = 'flex';
@@ -841,11 +880,6 @@ function submitStudySettings() {
         englishFont: eFontKey,
         traceStyle: traceStyle
     };
-
-    const apiKeyInput = document.getElementById('setting-gemini-api-key');
-    if (apiKeyInput && typeof saveGeminiApiKey === 'function') {
-        saveGeminiApiKey(apiKeyInput.value);
-    }
     
     saveStudySettings(newSettings);
     closeSettingsModal();
@@ -900,6 +934,7 @@ function onSidebarEngFontChange(fontKey) {
 window.onload = () => {
     applyStudySettings();
     loadDailyRangeSettings();
+    loadElem3RangeSettings();
     const isStudyPage = !!document.getElementById('worksheet-container');
     if (isStudyPage) {
         const urlParams = new URLSearchParams(window.location.search);
@@ -922,10 +957,11 @@ window.onload = () => {
             case 'multiplication': openMultiplicationConfig(); break;
             case 'maze': openMazeConfig(); break;
             case 'customtext': openCustomTextConfig(); break;
-            case 'ai_worksheet': openAIWorksheetConfig(); break;
             case 'daily': openDailyStudy(); break;
+            case 'elem3': openElem3Study(); break;
             case 'zombie': openZombieStudy(); break;
             case 'wun': openWunStudy(); break;
+            case 'kinder6': openKinder6Study(); break;
             default: openMathConfig(); break;
         }
     } else {
@@ -934,42 +970,16 @@ window.onload = () => {
 };
 /**
  * Combined Daily Study Section (2-Page Duplex Printing Layout)
- * Page 1 (앞면): 한자 4글자 + 고사성어 2개 + 필수 영단어 4개
- * Page 2 (뒷면): 두뇌 연산 수학 2문제 + Gemini AI 최신 어린이 영어 뉴스(Article) 문장 따라쓰기
+ * Page 1 (앞면): 한자 4글자 + 고사성어 2개 + 두뇌 연산 수학 2문제
+ * Page 2 (뒷면): 필수 영단어 4개 + 해당 영단어 예문 따라쓰기 (4선 노트)
  */
-let DAILY_KIDS_NEWS_CACHE = {
-    headline: "Tiny Robot Explorer Discovers Sparkling Ice on the Moon!",
-    topicBadge: "SPACE & SCIENCE NEWS",
-    sentences: [
-        {
-            en: "A small robot landed on the south pole of the Moon.",
-            ko: "작은 로봇 한 대가 달의 남극에 착륙했습니다."
-        },
-        {
-            en: "It found clean ice hiding inside a dark crater.",
-            ko: "로봇은 어두운 분화구 안에 숨어 있는 깨끗한 얼음을 발견했어요."
-        },
-        {
-            en: "Scientists say astronauts can use this water in the future.",
-            ko: "과학자들은 미래에 우주비행사들이 이 물을 사용할 수 있다고 말합니다."
-        },
-        {
-            en: "Space exploration helps us learn new secrets every day.",
-            ko: "우주 탐사는 우리가 매일 새로운 비밀을 배울 수 있게 도와줍니다."
-        }
-    ]
-};
-
-let CURRENT_DAILY_ENG_WORDS = [];
-let lastDailyNewsWordsKey = '';
-let dailyNewsAutoFetchedOnce = false;
-
 function createDailyStudySection(container) {
     container.innerHTML = '';
 
     // Remove existing Page 2 if any
     const oldPage2 = document.getElementById('printable-area-page2');
     if (oldPage2) oldPage2.remove();
+    document.querySelectorAll('.ws-answer-qr-badge').forEach(el => el.remove());
 
     // ====================================================
     // PAGE 1 (앞면): 한자 4자 + 사자성어 2개 + 두뇌 연산 수학 2문제
@@ -1066,7 +1076,17 @@ function createDailyStudySection(container) {
     });
 
     // 3. Brain Math Section (2 Problems on Page 1)
-    createBrainMathSection(container, 2);
+    createBrainMathSection(container, 2, 'daily-math2-diff', 'daily-math2-type');
+
+    // Attach compact Answer QR Code (for grading from printed A4 paper later)
+    const p1Paper = document.getElementById('printable-area');
+    const bmWrap = container.querySelector('.daily-brain-math-wrap');
+    if (p1Paper && bmWrap && Array.isArray(bmWrap._bmAnswers)) {
+        attachWorksheetAnswerQR(p1Paper, {
+            t: '2',
+            s: [['두뇌 수학', bmWrap._bmAnswers.map((x, idx) => [`${idx + 1}`, compactQrAnswer(x.a)])]]
+        });
+    }
 
     // ====================================================
     // PAGE 2 (뒷면): 필수 영단어 4개 + 위 4단어를 활용한 AI 어린이 영어 뉴스 기사
@@ -1090,7 +1110,6 @@ function createDailyStudySection(container) {
     }
 
     const randomEnglish = allEnglishData.sort(() => 0.5 - Math.random()).slice(0, 4);
-    CURRENT_DAILY_ENG_WORDS = randomEnglish;
 
     const previewArea = document.querySelector('.preview-area');
     if (previewArea) {
@@ -1146,44 +1165,30 @@ function createDailyStudySection(container) {
         });
         page2Content.appendChild(engContainer);
 
-        // 2) AI Kids English Newspaper Article Section (using the 4 words above)
-        const newsContainer = document.createElement('div');
-        newsContainer.id = 'daily-page2-news-container';
-        page2Content.appendChild(newsContainer);
+        // 2) Example Sentences 4-Line Tracing Section (using the 4 words above)
+        const sentencesContainer = document.createElement('div');
+        sentencesContainer.id = 'daily-page2-sentences-container';
+        page2Content.appendChild(sentencesContainer);
 
-        renderDailyKidsNewsSection(newsContainer, DAILY_KIDS_NEWS_CACHE, CURRENT_DAILY_ENG_WORDS);
-
-        // Auto-fetch fresh newspaper article using these 4 words when words change
-        const wordsKey = CURRENT_DAILY_ENG_WORDS.map(w => w.word).join('|');
-        if (typeof callGeminiJSON === 'function' && (!dailyNewsAutoFetchedOnce || wordsKey !== lastDailyNewsWordsKey)) {
-            dailyNewsAutoFetchedOnce = true;
-            lastDailyNewsWordsKey = wordsKey;
-            fetchDailyKidsNewsWithAI(true);
-        }
+        renderDailyEnglishSentencesSection(sentencesContainer, randomEnglish);
     }
 }
 
 /**
- * Highlights the 4 target vocabulary words inside the English news sentence
+ * Highlights the target vocabulary word inside its example sentence
  */
-function highlightNewsKeyWords(sentence, wordsList) {
-    if (!sentence || !Array.isArray(wordsList) || wordsList.length === 0) return sentence;
-    let html = sentence;
-    wordsList.forEach(item => {
-        if (!item.word) return;
-        const clean = item.word.trim();
-        const escaped = clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const regex = new RegExp(`\\b(${escaped}[a-z]*)\\b`, 'gi');
-        html = html.replace(regex, '<span class="news-keyword-highlight">$1</span>');
-    });
-    return html;
+function highlightWordInExampleSentence(sentence, word) {
+    if (!sentence || !word) return sentence || '';
+    const clean = word.trim();
+    const escaped = clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(`\\b(${escaped}[a-z]*)\\b`, 'gi');
+    return sentence.replace(regex, '<span class="news-keyword-highlight">$1</span>');
 }
 
 /**
- * Renders the Kids English Newspaper Sentences & 4-Line Sentence Tracing on Page 2
- * (Masthead removed to give generous vertical writing space)
+ * Renders the 4 Example Sentences of the selected English words with 4-line tracing & blank writing rows
  */
-function renderDailyKidsNewsSection(target, newsData, keyWords = CURRENT_DAILY_ENG_WORDS) {
+function renderDailyEnglishSentencesSection(target, wordsList) {
     if (!target) return;
     target.innerHTML = '';
 
@@ -1193,21 +1198,23 @@ function renderDailyKidsNewsSection(target, newsData, keyWords = CURRENT_DAILY_E
     const list = document.createElement('div');
     list.className = 'daily-news-sentences-list';
 
-    (newsData.sentences || []).slice(0, 4).forEach((item, idx) => {
+    (wordsList || []).slice(0, 4).forEach((item, idx) => {
+        const sentenceText = (item.sentence && item.sentence.trim()) ? item.sentence.trim() : `${item.word}`;
+        const highlightedEn = highlightWordInExampleSentence(sentenceText, item.word);
+
         const block = document.createElement('div');
         block.className = 'daily-news-sentence-card';
-        const highlightedEn = highlightNewsKeyWords(item.en, keyWords);
 
         block.innerHTML = `
             <div class="daily-news-model-row">
                 <span class="daily-news-qnum">${idx + 1}</span>
                 <div class="daily-news-text-group">
                     <div class="daily-news-en">${highlightedEn}</div>
-                    <div class="daily-news-ko">${item.ko}</div>
+                    <div class="daily-news-ko">${item.word} (${item.meaning})</div>
                 </div>
             </div>
             <div class="daily-news-4line trace-row">
-                <span class="daily-news-trace-text">${item.en}</span>
+                <span class="daily-news-trace-text">${sentenceText}</span>
             </div>
             <div class="daily-news-4line blank-row"></div>
         `;
@@ -1216,203 +1223,6 @@ function renderDailyKidsNewsSection(target, newsData, keyWords = CURRENT_DAILY_E
 
     wrap.appendChild(list);
     target.appendChild(wrap);
-}
-
-let aiProgressTimer = null;
-
-/**
- * Shows a centered loading popup with an animated progress bar while AI generates sentences
- */
-function showAILoadingModal(titleText, subText) {
-    let modal = document.getElementById('ai-loading-modal');
-    if (!modal) {
-        modal = document.createElement('div');
-        modal.id = 'ai-loading-modal';
-        modal.className = 'ai-loading-overlay';
-        modal.innerHTML = `
-            <div class="ai-loading-card">
-                <div class="ai-loading-icon"><i class="fas fa-robot fa-bounce"></i></div>
-                <h3 id="ai-loading-title" class="ai-loading-title"></h3>
-                <p id="ai-loading-sub" class="ai-loading-sub"></p>
-                <div class="ai-progress-track">
-                    <div id="ai-progress-bar" class="ai-progress-fill" style="width: 8%;"></div>
-                </div>
-                <div class="ai-loading-foot">
-                    <span id="ai-progress-percent">8%</span>
-                    <span>인쇄 전 잠시만 기다려 주세요...</span>
-                </div>
-            </div>
-        `;
-        document.body.appendChild(modal);
-    }
-
-    const titleEl = document.getElementById('ai-loading-title');
-    const subEl = document.getElementById('ai-loading-sub');
-    const barEl = document.getElementById('ai-progress-bar');
-    const pctEl = document.getElementById('ai-progress-percent');
-
-    if (titleEl) titleEl.innerText = titleText || '✨ AI가 영어 뉴스를 만들고 있어요!';
-    if (subEl) subEl.innerText = subText || '잠시만 기다려 주세요...';
-    if (barEl) barEl.style.width = '8%';
-    if (pctEl) pctEl.innerText = '8%';
-
-    modal.style.display = 'flex';
-
-    // Temporarily disable print button while AI is generating
-    const printBtn = document.querySelector('.nav-menu .btn-primary');
-    if (printBtn) printBtn.disabled = true;
-
-    if (aiProgressTimer) clearInterval(aiProgressTimer);
-    let pct = 8;
-    aiProgressTimer = setInterval(() => {
-        if (pct < 88) {
-            pct += Math.max(1, Math.round((90 - pct) * 0.14));
-            if (pct > 88) pct = 88;
-            if (barEl) barEl.style.width = `${pct}%`;
-            if (pctEl) pctEl.innerText = `${pct}%`;
-        }
-    }, 220);
-}
-
-/**
- * Completes progress bar to 100% and hides the AI loading popup
- */
-function hideAILoadingModal() {
-    if (aiProgressTimer) {
-        clearInterval(aiProgressTimer);
-        aiProgressTimer = null;
-    }
-    const modal = document.getElementById('ai-loading-modal');
-    const barEl = document.getElementById('ai-progress-bar');
-    const pctEl = document.getElementById('ai-progress-percent');
-
-    if (barEl) barEl.style.width = '100%';
-    if (pctEl) pctEl.innerText = '100%';
-
-    const printBtn = document.querySelector('.nav-menu .btn-primary');
-    if (printBtn) printBtn.disabled = false;
-
-    if (modal) {
-        setTimeout(() => {
-            modal.style.display = 'none';
-        }, 260);
-    }
-}
-
-const DAILY_NEWS_AUTO_TOPICS = [
-    '우주 탐사와 화성·달 탐험',
-    '신기한 바다 생물과 산호초',
-    '공룡 화석과 고대 생물 발견',
-    '미래 로봇과 인공지능 발명품',
-    '지구 환경 보호와 재활용 아이디어',
-    '기발한 어린이 과학 실험과 발명',
-    '귀여운 야생 동물과 숲속 친구들',
-    '신비한 곤충과 나비의 세계',
-    '세계 여러 나라의 음식과 축제',
-    '신나는 스포츠와 올림픽 이야기',
-    '사계절 날씨와 무지개·구름의 비밀',
-    '건강한 식습관과 우리 몸의 신비',
-    '미래의 친환경 자동차와 기차',
-    '아름다운 음악·미술과 악기 이야기',
-    '도서관과 책 읽기의 즐거움',
-    '반려동물 강아지·고양이와 함께 살기'
-];
-
-/**
- * Picks a new topic different from the current one
- */
-function pickNextDailyNewsTopic() {
-    const topicEl = document.getElementById('daily-news-topic');
-    const current = topicEl?.value?.trim() || '';
-    const candidates = DAILY_NEWS_AUTO_TOPICS.filter(t => t !== current);
-    const picked = candidates[Math.floor(Math.random() * candidates.length)] || DAILY_NEWS_AUTO_TOPICS[0];
-    if (topicEl) {
-        topicEl.value = picked;
-    }
-    return picked;
-}
-
-/**
- * Uses Gemini API to generate a fresh, kid-friendly English news article (4 sentences)
- */
-async function fetchDailyKidsNewsWithAI(isSilent = false) {
-    if (typeof callGeminiJSON !== 'function') return;
-
-    const autoTopicChecked = document.getElementById('daily-news-auto-topic')?.checked ?? true;
-    const topicInput = autoTopicChecked
-        ? pickNextDailyNewsTopic()
-        : (document.getElementById('daily-news-topic')?.value?.trim() || pickNextDailyNewsTopic());
-
-    const btn = document.getElementById('btn-daily-news-ai');
-    const statusEl = document.getElementById('daily-news-status');
-
-    if (btn) {
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> AI 영어뉴스 가져오는 중...';
-    }
-    if (statusEl) {
-        statusEl.style.display = 'block';
-        statusEl.style.color = '#4f46e5';
-        statusEl.innerText = `✨ [${topicInput}] 주제로 AI 영어 뉴스를 작성 중입니다...`;
-    }
-
-    showAILoadingModal(
-        '✨ AI가 영어 뉴스 문장을 만들고 있어요!',
-        `주제: ${topicInput} · 위 영단어 4개를 활용해 기사를 작성 중입니다.`
-    );
-
-    const prevHeadline = DAILY_KIDS_NEWS_CACHE?.headline || '';
-    const wordsListText = (CURRENT_DAILY_ENG_WORDS || []).map((w, idx) => `${idx + 1}. "${w.word}" (${w.meaning})`).join(', ');
-    const prompt = `
-당신은 초등학교 저학년(초등 2~3학년) 어린이를 위한 영자신문(KIDS DAILY TIMES) 에디터입니다.
-주제 분야: ${topicInput}
-필수 포함 영단어 4개: ${wordsListText || 'robot, ice, future, secret'}
-참고: 이전 기사("${prevHeadline}")와는 완전히 다른 새로운 내용으로 작성해 주세요.
-
-위 [필수 포함 영단어 4개]를 **모두** 자연스럽게 문장 속에 녹여 넣어서, 실제 어린이 신문 기사처럼 흥미롭고 교육적인 영어 뉴스 기사 1편을 작성해 주세요.
-(단, 4개의 단어를 4개의 문장에 골고루 1개씩 이상 배치해 주세요. 단어가 숙어/동사구라면 자연스러운 문맥으로 사용해 주세요.)
-기사는 이어지는 4개의 영어 문장으로 구성하며, 각 문장은 A4 4선 노트에 한 줄로 따라 쓰기 좋게 7~10단어(공백 포함 42~58자 이내)로 작성해 주세요.
-반드시 아래 JSON 스키마로만 응답해 주세요:
-{
-  "topicBadge": "영문 카테고리 (예: SPACE & SCIENCE NEWS)",
-  "headline": "흥미로운 영문 뉴스 헤드라인 제목",
-  "sentences": [
-    {"en": "첫 번째 영어 뉴스 문장 (42~58자 이내).", "ko": "자연스러운 한국어 해석"},
-    {"en": "두 번째 영어 뉴스 문장 (42~58자 이내).", "ko": "자연스러운 한국어 해석"},
-    {"en": "세 번째 영어 뉴스 문장 (42~58자 이내).", "ko": "자연스러운 한국어 해석"},
-    {"en": "네 번째 영어 뉴스 문장 (42~58자 이내).", "ko": "자연스러운 한국어 해석"}
-  ]
-}`;
-
-    try {
-        saveDailyRangeSettings();
-        const result = await callGeminiJSON(prompt);
-        if (result && Array.isArray(result.sentences) && result.sentences.length > 0) {
-            DAILY_KIDS_NEWS_CACHE = result;
-            const newsContainer = document.getElementById('daily-page2-news-container');
-            if (newsContainer) {
-                renderDailyKidsNewsSection(newsContainer, DAILY_KIDS_NEWS_CACHE, CURRENT_DAILY_ENG_WORDS);
-            }
-            if (statusEl) {
-                statusEl.style.color = '#059669';
-                statusEl.innerText = '✅ 최신 AI 어린이 영어 뉴스가 2페이지에 적용되었습니다!';
-            }
-            if (!isSilent && typeof showSettingsToast === 'function') {
-                showSettingsToast('✨ 2페이지에 새로운 AI 어린이 영어 뉴스가 반영되었습니다!');
-            }
-        }
-    } catch (err) {
-        if (statusEl) {
-            statusEl.style.color = '#dc2626';
-            statusEl.innerText = '⚠️ 뉴스 생성 오류: ' + (err.message || 'API 확인 필요');
-        }
-    } finally {
-        hideAILoadingModal();
-        if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-magic"></i> ✨ AI 최신 영어뉴스 새로 받기';
-        }
-    }
 }
 
 function toggleAllDailyEng(selectAll) {
@@ -1607,22 +1417,285 @@ function buildBrainMath5Puzzle(difficulty = 2) {
     };
 }
 
+function resolveBrainMath2Key(typeSelectId = 'daily-math2-type') {
+    const val = document.getElementById(typeSelectId)?.value || 'auto';
+    if (val !== 'auto') return val;
+    const dayMap = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+    return dayMap[new Date().getDay()];
+}
+
+const BRAIN_MATH2_META = {
+    mon: { day: '월요일', title: '숫자·기호 조합' },
+    tue: { day: '화요일', title: '달력 맞추기' },
+    wed: { day: '수요일', title: '3×3 마방진' },
+    thu: { day: '목요일', title: '숫자 피라미드' },
+    fri: { day: '금요일', title: '그림 방정식' },
+    sat: { day: '토요일', title: '비밀 번호 풀기' },
+    sun: { day: '일요일', title: '거꾸로 계산 터널' }
+};
+
+function buildRotatingBrainMath2Element(puzzleKey, isElem3) {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const row2 = document.createElement('div');
+    row2.className = 'daily-math-row2';
+
+    // 화요일: 달력 맞추기
+    if (puzzleKey === 'tue') {
+        const useCross = Math.random() < 0.5;
+        if (useCross) {
+            const center = Math.floor(Math.random() * 14) + 9; // 9..22
+            const top = center - 7, bot = center + 7, left = center - 1, right = center + 1;
+            const hideMode = pick(['outer', 'mixed']);
+            const cell = (v, blank) => `<div class="bm-cal-cell ${blank ? 'blank' : ''}">${blank ? '' : v}</div>`;
+            row2.innerHTML = `
+                <div class="bm5-top-row">
+                    <span class="daily-math-qbadge">2</span>
+                    <span class="bm-puzzle-badge cal">📅 화요일 · 달력 십자(+) 퍼즐</span>
+                    <span class="bm-puzzle-desc">달력의 <b>위·아래는 7 차이, 양옆은 1 차이</b>! 빈칸을 채우고 다섯 수의 합을 구해 보세요.</span>
+                </div>
+                <div class="bm-cal-wrap">
+                    <div class="bm-cal-cross">
+                        <div class="bm-cal-empty"></div>${cell(top, true)}<div class="bm-cal-empty"></div>
+                        ${cell(left, hideMode === 'outer')}${cell(center, false)}${cell(right, hideMode === 'mixed')}
+                        <div class="bm-cal-empty"></div>${cell(bot, true)}<div class="bm-cal-empty"></div>
+                    </div>
+                    <div class="bm-cal-qbox">
+                        <div>💡 힌트: 가운데 수 <b>${center}</b></div>
+                        <div class="bm-inline-ans">다섯 칸의 합 = <span class="bm-blank-box wide"></span></div>
+                    </div>
+                </div>
+            `;
+            row2._answerLabel = '2번 · 달력 십자(+) 퍼즐';
+            row2._answerText = `위 ${top}, 왼쪽 ${left}, 가운데 ${center}, 오른쪽 ${right}, 아래 ${bot} / 합 = ${center * 5}`;
+            return row2;
+        }
+        const days = ['일', '월', '화', '수', '목', '금', '토'];
+        const startDay = Math.floor(Math.random() * 20) + 1;
+        const startDowIdx = Math.floor(Math.random() * 7);
+        const offset = isElem3 ? (Math.floor(Math.random() * 16) + 10) : (Math.floor(Math.random() * 12) + 6);
+        const targetDay = Math.min(31, startDay + offset);
+        const diffDays = targetDay - startDay;
+        const targetDow = days[(startDowIdx + diffDays) % 7];
+        row2.innerHTML = `
+            <div class="bm5-top-row">
+                <span class="daily-math-qbadge">2</span>
+                <span class="bm-puzzle-badge cal">📅 화요일 · 달력 요일 맞추기</span>
+            </div>
+            <div class="bm-cal-wordq">
+                <div class="bm-cal-text">
+                    이번 달 <b>${startDay}일</b>이 <b>${days[startDowIdx]}요일</b>입니다. 같은 달 <b>${targetDay}일</b>은 무슨 요일일까요?
+                </div>
+                <div class="bm-cal-week-strip">
+                    ${days.map(d => `<span class="bm-dow-pill ${d === '일' ? 'sun' : d === '토' ? 'sat' : ''}">${d}</span>`).join('')}
+                </div>
+                <div class="bm-inline-ans" style="margin-top:4px;">정답: <span class="bm-blank-box"></span> 요일 &nbsp;&nbsp;<span style="font-size:0.78rem; color:#64748b;">(풀이: ${targetDay} - ${startDay} = ______일을 7로 나누기)</span></div>
+            </div>
+        `;
+        row2._answerLabel = '2번 · 달력 요일 맞추기';
+        row2._answerText = `${targetDow}요일 (${diffDays}일 차이, 7로 나눈 나머지 ${diffDays % 7})`;
+        return row2;
+    }
+
+    // 수요일: 3x3 마방진
+    if (puzzleKey === 'wed') {
+        let base = [[8, 1, 6], [3, 5, 7], [4, 9, 2]];
+        if (Math.random() < 0.5) base = base.map(r => [...r].reverse());
+        if (Math.random() < 0.5) base = [...base].reverse();
+        const offset = isElem3 ? Math.floor(Math.random() * 6) + 1 : pick([0, 0, 1, 2]);
+        const grid = base.map(r => r.map(v => v + offset));
+        const magicSum = (5 + offset) * 3;
+        const hideIndices = [0, 1, 2, 3, 4, 5, 6, 7, 8].sort(() => 0.5 - Math.random()).slice(0, isElem3 ? 4 : 3);
+        const cellsHtml = grid.flat().map((v, i) => {
+            const isBlank = hideIndices.includes(i);
+            return `<div class="bm-magic-cell ${isBlank ? 'blank' : ''}">${isBlank ? '' : v}</div>`;
+        }).join('');
+        row2.innerHTML = `
+            <div class="bm5-top-row">
+                <span class="daily-math-qbadge">2</span>
+                <span class="bm-puzzle-badge magic">🔢 수요일 · 3×3 마방진</span>
+                <span class="bm-puzzle-desc">가로 · 세로 · 대각선 세 수의 합이 모두 <b>${magicSum}</b>이 되도록 빈칸을 채우세요!</span>
+            </div>
+            <div class="bm-magic-wrap">
+                <div class="bm-magic-grid">${cellsHtml}</div>
+                <div class="bm-magic-tip">
+                    <div><b>한 줄의 합 = ${magicSum}</b></div>
+                    <div style="font-size:0.78rem; color:#64748b; margin-top:4px;">숫자가 2개 채워진 줄부터<br>먼저 찾아 빈칸을 구해 보세요!</div>
+                </div>
+            </div>
+        `;
+        row2._answerLabel = '2번 · 3×3 마방진';
+        row2._answerText = grid.map(r => `[${r.join(', ')}]`).join(' / ');
+        return row2;
+    }
+
+    // 목요일: 4층 숫자 피라미드
+    if (puzzleKey === 'thu') {
+        const maxBase = isElem3 ? 9 : 6;
+        const b = Array.from({ length: 4 }, () => Math.floor(Math.random() * maxBase) + 1);
+        const r2 = [b[0] + b[1], b[1] + b[2], b[2] + b[3]];
+        const r1 = [r2[0] + r2[1], r2[1] + r2[2]];
+        const r0 = [r1[0] + r1[1]];
+        const rows = [r0, r1, r2, b];
+        // Keep enough clues to solve uniquely & cleanly
+        const showSet = new Set(pick([
+            ['0-0', '2-0', '2-2', '3-1'],
+            ['1-0', '2-1', '3-0', '3-3'],
+            ['0-0', '1-1', '3-0', '3-2'],
+            ['1-0', '1-1', '2-0', '3-3']
+        ]));
+        const pyrHtml = rows.map((row, ri) =>
+            `<div class="bm-pyr-row">${row.map((val, ci) => {
+                const shown = showSet.has(`${ri}-${ci}`);
+                return `<div class="bm-pyr-cell ${shown ? '' : 'blank'}">${shown ? val : ''}</div>`;
+            }).join('')}</div>`
+        ).join('');
+        row2.innerHTML = `
+            <div class="bm5-top-row">
+                <span class="daily-math-qbadge">2</span>
+                <span class="bm-puzzle-badge pyr">🔺 목요일 · 숫자 피라미드</span>
+                <span class="bm-puzzle-desc">아래 <b>두 칸의 합</b>이 바로 위 칸의 수가 됩니다. 빈칸을 모두 채우세요!</span>
+            </div>
+            <div class="bm-pyr-wrap">${pyrHtml}</div>
+        `;
+        row2._answerLabel = '2번 · 숫자 피라미드';
+        row2._answerText = rows.map((r, i) => `${i + 1}층: ${r.join(', ')}`).join(' / ');
+        return row2;
+    }
+
+    // 금요일: 그림 방정식 (복면산)
+    if (puzzleKey === 'fri') {
+        const symPairs = [
+            ['★', '▲', '●'],
+            ['🍎', '🍌', '🍇'],
+            ['◆', '♥', '■']
+        ];
+        const [s1, s2] = pick(symPairs);
+        const a = Math.floor(Math.random() * (isElem3 ? 8 : 6)) + 3; // s1
+        let b = Math.floor(Math.random() * (isElem3 ? 7 : 5)) + 2;   // s2
+        if (b === a) b += 1;
+        row2.innerHTML = `
+            <div class="bm5-top-row">
+                <span class="daily-math-qbadge">2</span>
+                <span class="bm-puzzle-badge sym">🔷 금요일 · 그림 방정식</span>
+                <span class="bm-puzzle-desc">같은 그림은 같은 숫자를 나타냅니다. 각 그림이 얼마인지 찾아보세요!</span>
+            </div>
+            <div class="bm-sym-wrap">
+                <div class="bm-sym-eqs">
+                    <div class="bm-sym-eq"><span>①</span> <b>${s1} + ${s1} + ${s2}</b> = <span class="bm-sym-res">${a + a + b}</span></div>
+                    <div class="bm-sym-eq"><span>②</span> <b>${s1} + ${s2}</b> = <span class="bm-sym-res">${a + b}</span></div>
+                </div>
+                <div class="bm-sym-ans">
+                    <div class="bm-inline-ans"><b>${s1}</b> = <span class="bm-blank-box"></span></div>
+                    <div class="bm-inline-ans"><b>${s2}</b> = <span class="bm-blank-box"></span></div>
+                </div>
+            </div>
+        `;
+        row2._answerLabel = '2번 · 그림 방정식';
+        row2._answerText = `${s1} = ${a}, ${s2} = ${b} (① - ② = ${a})`;
+        return row2;
+    }
+
+    // 토요일: 비밀 번호 풀기 (Crack the Code 3자리)
+    if (puzzleKey === 'sat') {
+        const digitsPool = [1, 2, 3, 4, 5, 6, 7, 8, 9].sort(() => 0.5 - Math.random());
+        const [A, B, C, W1, W2, W3] = digitsPool; // secret is [A, B, C]
+        const hints = [
+            { nums: [A, W1, W2], text: '숫자 1개가 맞고, <b>자리도 맞음</b>' },
+            { nums: [W1, C, W3], text: '숫자 1개가 맞지만, <b>자리는 다름</b>' },
+            { nums: [C, A, W2], text: '숫자 2개가 맞지만, <b>자리는 모두 다름</b>' },
+            { nums: [W1, W2, W3], text: '맞는 숫자가 <b>하나도 없음</b>' }
+        ];
+        row2.innerHTML = `
+            <div class="bm5-top-row">
+                <span class="daily-math-qbadge">2</span>
+                <span class="bm-puzzle-badge code">🔐 토요일 · 비밀 번호 풀기</span>
+                <span class="bm-puzzle-desc">힌트를 보고 <b>세 자리 비밀 번호</b>(서로 다른 숫자)를 찾아 자물쇠를 열어 보세요!</span>
+            </div>
+            <div class="bm-code-wrap">
+                <div class="bm-code-hints">
+                    ${hints.map(h => `
+                        <div class="bm-code-row">
+                            <span class="bm-code-digits">${h.nums.map(n => `<span>${n}</span>`).join('')}</span>
+                            <span class="bm-code-text">${h.text}</span>
+                        </div>
+                    `).join('')}
+                </div>
+                <div class="bm-code-ans">
+                    <span class="bm-code-lock">🔒 암호</span>
+                    <div class="bm-code-boxes"><span></span><span></span><span></span></div>
+                </div>
+            </div>
+        `;
+        row2._answerLabel = '2번 · 비밀 번호 풀기';
+        row2._answerText = `${A} ${B} ${C} (1번째 자리 ${A}, 2번째 ${B}, 3번째 ${C})`;
+        return row2;
+    }
+
+    // 일요일: 거꾸로 계산 터널 (역산)
+    if (puzzleKey === 'sun') {
+        const start = Math.floor(Math.random() * (isElem3 ? 9 : 6)) + 3;
+        const mul = pick([2, 3, 4]);
+        const add = Math.floor(Math.random() * 8) + 2;
+        const sub = Math.floor(Math.random() * 5) + 1;
+        const step1 = start * mul;
+        const step2 = step1 + add;
+        const end = step2 - sub;
+        row2.innerHTML = `
+            <div class="bm5-top-row">
+                <span class="daily-math-qbadge">2</span>
+                <span class="bm-puzzle-badge tunnel">↩️ 일요일 · 거꾸로 계산 터널</span>
+                <span class="bm-puzzle-desc">오른쪽 끝 결과에서 <b>반대로 계산</b>하며 처음 수(□)를 찾아보세요!</span>
+            </div>
+            <div class="bm-tunnel-wrap">
+                <div class="bm-tunnel-box start">?</div>
+                <span class="bm-tunnel-op">→ <b>×${mul}</b> →</span>
+                <div class="bm-tunnel-box mid"></div>
+                <span class="bm-tunnel-op">→ <b>+${add}</b> →</span>
+                <div class="bm-tunnel-box mid"></div>
+                <span class="bm-tunnel-op">→ <b>-${sub}</b> →</span>
+                <div class="bm-tunnel-box end">${end}</div>
+            </div>
+        `;
+        row2._answerLabel = '2번 · 거꾸로 계산 터널';
+        row2._answerText = `처음 수 ${start} (거꾸로: ${end} + ${sub} = ${step2} → ${step2} - ${add} = ${step1} → ${step1} ÷ ${mul} = ${start})`;
+        return row2;
+    }
+
+    return null;
+}
+
 /**
  * Brain Math Section for Daily Study
  * Problem 1: 4 numbers, fill in +, -, ×, ÷ in circles to match target
- * Problem 2: 4 or 5 numbers + used operators (+, -, ×, ÷, √, ^, !) + parentheses allowed -> build expression for target
+ * Problem 2: Rotating daily puzzle (Mon=5-number combo, Tue=Calendar, Wed=Magic square, Thu=Pyramid, Fri=Symbol eq, Sat=Code breaker, Sun=Reverse tunnel)
  */
-function createBrainMathSection(container, problemCount = 2) {
-    const math2Diff = parseInt(document.getElementById('daily-math2-diff')?.value || '2', 10);
+function createBrainMathSection(container, problemCount = 2, diffSelectId = 'daily-math2-diff', typeSelectId = 'daily-math2-type') {
+    const math2Diff = parseInt(document.getElementById(diffSelectId)?.value || '2', 10);
+    const puzzleKey = resolveBrainMath2Key(typeSelectId);
+    const meta = BRAIN_MATH2_META[puzzleKey] || BRAIN_MATH2_META.mon;
+    const isElem3 = typeSelectId.startsWith('elem3');
     const numCount = (math2Diff === 1) ? 4 : 5;
     const orderText = (math2Diff === 2) ? '순서대로' : '순서 자유';
 
     const sectionWrap = document.createElement('div');
     sectionWrap.className = 'daily-brain-math-wrap';
 
+    const subtitle = puzzleKey === 'mon'
+        ? `(1번: 기호 넣기 / 2번 ${meta.day}·${meta.title}: 난이도 ${math2Diff}, 숫자 ${numCount}개 ${orderText})`
+        : `(1번: 기호 넣기 / 2번 ${meta.day} · ${meta.title})`;
+
     const header = document.createElement('div');
     header.className = 'daily-sec-header';
-    header.innerHTML = `<i class="fas fa-calculator" style="color:#2563eb;"></i> 두뇌 회전 연산 퀴즈 <span style="font-size:0.78rem; font-weight:600; color:#64748b; margin-left:6px;">(1번: 기호 넣기 / 2번 난이도 ${math2Diff}: 숫자 ${numCount}개 ${orderText} + 기호·괄호로 목표 수 만들기)</span>`;
+    header.innerHTML = `
+        <div style="display:flex; align-items:center; gap:6px; flex:1; min-width:0; flex-wrap:wrap;">
+            <i class="fas fa-calculator" style="color:#2563eb;"></i>
+            <span>두뇌 회전 연산 퀴즈</span>
+            <span style="font-size:0.78rem; font-weight:600; color:#64748b;">${subtitle}</span>
+        </div>
+        <button type="button" class="elem3-ans-toggle-btn no-print" onclick="toggleBrainMathAnswers(this)">
+            <i class="fas fa-eye"></i> 정답 보기
+        </button>
+    `;
     sectionWrap.appendChild(header);
 
     const problemsContainer = document.createElement('div');
@@ -1670,45 +1743,127 @@ function createBrainMathSection(container, problemCount = 2) {
     `;
     problemsContainer.appendChild(row1);
 
-    // --- Problem 2: 4 or 5 numbers + used operators (+, -, ×, ÷, √, ^, !) + parentheses ---
+    // --- Problem 2: Rotating weekday brain teaser ---
+    const bmAnswers = [
+        { l: '1번 · 기호 넣기', a: `${puzzle1.answerStr} = ${puzzle1.result}` }
+    ];
     if (problemCount >= 2) {
-        const puzzle2 = buildBrainMath5Puzzle(math2Diff);
-        const opLabels = {
-            '^': '^ (거듭제곱)',
-            '√': '√ (루트)',
-            '!': '! (팩토리얼)'
-        };
+        const rotatingRow2 = (puzzleKey !== 'mon') ? buildRotatingBrainMath2Element(puzzleKey, isElem3) : null;
+        if (rotatingRow2) {
+            problemsContainer.appendChild(rotatingRow2);
+            bmAnswers.push({ l: rotatingRow2._answerLabel || '2번 퍼즐', a: rotatingRow2._answerText || '' });
+        } else {
+            const puzzle2 = buildBrainMath5Puzzle(math2Diff);
+            const opLabels = {
+                '^': '^ (거듭제곱)',
+                '√': '√ (루트)',
+                '!': '! (팩토리얼)'
+            };
 
-        const numChips = puzzle2.numbers.map(n => `<span class="bm5-num-chip">${n}</span>`).join(math2Diff === 2 ? '<span style="color:#94a3b8; font-weight:800; font-size:0.75rem;">→</span>' : '');
-        const opChips = puzzle2.operators.map(o => `<span class="bm5-op-chip">${opLabels[o] || o}</span>`).join('');
-        const numPoolLabel = (math2Diff === 1) ? '숫자 4개(섞임)' : (math2Diff === 2) ? '숫자 5개(순서고정)' : '숫자 5개(섞임)';
+            const numChips = puzzle2.numbers.map(n => `<span class="bm5-num-chip">${n}</span>`).join(math2Diff === 2 ? '<span style="color:#94a3b8; font-weight:800; font-size:0.75rem;">→</span>' : '');
+            const opChips = puzzle2.operators.map(o => `<span class="bm5-op-chip">${opLabels[o] || o}</span>`).join('');
+            const numPoolLabel = (math2Diff === 1) ? '숫자 4개(섞임)' : (math2Diff === 2) ? '숫자 5개(순서고정)' : '숫자 5개(섞임)';
 
-        const row2 = document.createElement('div');
-        row2.className = 'daily-math-row2';
-        row2.innerHTML = `
-            <div class="bm5-top-row">
-                <span class="daily-math-qbadge">2</span>
-                <div class="bm5-pool-group">
-                    <span class="bm5-label">${numPoolLabel}</span>
-                    <div class="bm5-chips">${numChips}</div>
+            const row2 = document.createElement('div');
+            row2.className = 'daily-math-row2';
+            row2.innerHTML = `
+                <div class="bm5-top-row">
+                    <span class="daily-math-qbadge">2</span>
+                    <div class="bm5-pool-group">
+                        <span class="bm5-label">${numPoolLabel}</span>
+                        <div class="bm5-chips">${numChips}</div>
+                    </div>
+                    <div class="bm5-pool-group">
+                        <span class="bm5-label">사용 기호(섞임)</span>
+                        <div class="bm5-chips">${opChips}<span class="bm5-paren-chip">( ) 괄호 자유</span></div>
+                    </div>
                 </div>
-                <div class="bm5-pool-group">
-                    <span class="bm5-label">사용 기호(섞임)</span>
-                    <div class="bm5-chips">${opChips}<span class="bm5-paren-chip">( ) 괄호 자유</span></div>
+                <div class="bm5-answer-row">
+                    <span class="bm5-eq-label">식:</span>
+                    <div class="bm5-write-line"></div>
+                    <span class="bm5-eq-sign">=</span>
+                    <span class="bm5-target-badge">${puzzle2.target}</span>
                 </div>
-            </div>
-            <div class="bm5-answer-row">
-                <span class="bm5-eq-label">식:</span>
-                <div class="bm5-write-line"></div>
-                <span class="bm5-eq-sign">=</span>
-                <span class="bm5-target-badge">${puzzle2.target}</span>
-            </div>
-        `;
-        problemsContainer.appendChild(row2);
+            `;
+            problemsContainer.appendChild(row2);
+            bmAnswers.push({ l: '2번 · 숫자·기호 조합', a: `${puzzle2.answerStr} = ${puzzle2.target}` });
+        }
     }
 
+    const ansKeyBox = document.createElement('div');
+    ansKeyBox.className = 'bm-answer-key no-print';
+    ansKeyBox.innerHTML = bmAnswers.map(it =>
+        `<div><i class="fas fa-check-circle"></i> <b>${it.l}:</b> ${it.a}</div>`
+    ).join('');
+    problemsContainer.appendChild(ansKeyBox);
+
+    sectionWrap._bmAnswers = bmAnswers;
     sectionWrap.appendChild(problemsContainer);
     container.appendChild(sectionWrap);
+}
+
+function toggleBrainMathAnswers(btn) {
+    const wrap = btn.closest('.daily-brain-math-wrap');
+    if (!wrap) return;
+    const isShown = wrap.classList.toggle('show-answers');
+    btn.innerHTML = isShown
+        ? '<i class="fas fa-eye-slash"></i> 정답 숨기기'
+        : '<i class="fas fa-eye"></i> 정답 보기';
+}
+
+function encodeAnswerPayload(payload) {
+    const jsonStr = JSON.stringify(payload);
+    const bytes = new TextEncoder().encode(jsonStr);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function getAnswerViewerBaseUrl() {
+    if (location.protocol === 'http:' || location.protocol === 'https:') {
+        return location.origin + location.pathname.replace(/[^/]*$/, '') + 'answer.html';
+    }
+    return 'https://joeykor.github.io/study_print/answer.html';
+}
+
+function compactQrAnswer(str) {
+    // Keep QR URL ultra-short by dropping verbose parenthetical explanations
+    return String(str || '').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function attachWorksheetAnswerQR(paperEl, payload) {
+    if (!paperEl || !payload) return;
+    const oldQr = paperEl.querySelector('.ws-answer-qr-badge');
+    if (oldQr) oldQr.remove();
+
+    const encoded = encodeAnswerPayload(payload);
+    const url = `${getAnswerViewerBaseUrl()}?d=${encoded}`;
+
+    const badge = document.createElement('div');
+    badge.className = 'ws-answer-qr-badge';
+    badge.title = '스마트폰으로 스캔하면 이 학습지의 정답지가 열립니다';
+    badge.innerHTML = `<div class="ws-qr-canvas"></div><div class="ws-qr-label">정답 QR</div>`;
+    paperEl.appendChild(badge);
+
+    const qrTarget = badge.querySelector('.ws-qr-canvas');
+    if (typeof QRCode !== 'undefined' && qrTarget) {
+        try {
+            new QRCode(qrTarget, {
+                text: url,
+                width: 168,
+                height: 168,
+                colorDark: '#000000',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.L
+            });
+        } catch (e) {
+            badge.style.display = 'none';
+        }
+    } else {
+        badge.style.display = 'none';
+    }
 }
 
 /**
@@ -1967,7 +2122,7 @@ function createZombieStudySection(container) {
         if (alphaMode === 'lower') {
             charText = letter.toLowerCase();
         } else if (alphaMode === 'mixed') {
-            charText = `${letter}${letter.toLowerCase()}`;
+            charText = `${letter} ${letter.toLowerCase()}`;
             cell.classList.add('is-mixed');
         }
         
@@ -2684,4 +2839,1508 @@ function renderZombieNumberBondSection(container) {
     }
 
     container.appendChild(grid);
+}
+
+
+/* ==========================================================================
+   Kindergarten Age 6 (유치6세 일일학습 2P 양면) Section
+   ========================================================================== */
+const KINDER6_BATCHIM_WORDS = [
+    { word: '가방', emoji: '🎒' },
+    { word: '수박', emoji: '🍉' },
+    { word: '연필', emoji: '✏️' },
+    { word: '우산', emoji: '☂️' },
+    { word: '책상', emoji: '🛋️' },
+    { word: '풍선', emoji: '🎈' },
+    { word: '로봇', emoji: '🤖' },
+    { word: '선물', emoji: '🎁' },
+    { word: '안경', emoji: '👓' },
+    { word: '신발', emoji: '👟' },
+    { word: '사탕', emoji: '🍬' },
+    { word: '별빛', emoji: '⭐' },
+    { word: '구름', emoji: '☁️' },
+    { word: '햇님', emoji: '☀️' },
+    { word: '달님', emoji: '🌙' },
+    { word: '장갑', emoji: '🧤' },
+    { word: '양말', emoji: '🧦' },
+    { word: '공책', emoji: '📓' },
+    { word: '당근', emoji: '🥕' },
+    { word: '버섯', emoji: '🍄' },
+    { word: '김밥', emoji: '🍙' },
+    { word: '식빵', emoji: '🍞' },
+    { word: '트럭', emoji: '🚚' },
+    { word: '물범', emoji: '🦭' },
+    { word: '참새', emoji: '🐦' }
+];
+
+const KINDER6_SHORT_SENTENCES = [
+    '아기 토끼가 깡충 뛰어요.',
+    '파란 하늘에 구름이 떠요.',
+    '나는 달콤한 사과가 좋아요.',
+    '친구와 사이좋게 놀아요.',
+    '노란 병아리가 삐약 울어요.',
+    '시원한 수박을 맛있게 먹어요.',
+    '우산을 쓰고 학교에 가요.',
+    '연필을 바르게 잡고 써요.'
+];
+
+const KINDER6_ENGLISH_SENTENCES = [
+    { en: 'I see a cute cat.', ko: '나는 귀여운 고양이를 봐요.', word: 'Cat', emoji: '🐱' },
+    { en: 'It is a red apple.', ko: '그것은 빨간 사과예요.', word: 'Apple', emoji: '🍎' },
+    { en: 'I like cold milk.', ko: '나는 시원한 우유가 좋아요.', word: 'Milk', emoji: '🥛' },
+    { en: 'Look at the bright star.', ko: '반짝이는 별을 보세요.', word: 'Star', emoji: '⭐' },
+    { en: 'The dog can run fast.', ko: '강아지는 빠르게 달릴 수 있어요.', word: 'Dog', emoji: '🐶' },
+    { en: 'I have a blue hat.', ko: '나는 파란 모자를 가지고 있어요.', word: 'Hat', emoji: '🧢' },
+    { en: 'This is a big bear.', ko: '이것은 큰 곰이에요.', word: 'Bear', emoji: '🐻' },
+    { en: 'We ride a yellow bus.', ko: '우리는 노란 버스를 타요.', word: 'Bus', emoji: '🚌' },
+    { en: 'The frog jumps high.', ko: '개구리가 높이 점프해요.', word: 'Frog', emoji: '🐸' },
+    { en: 'I love my sweet cake.', ko: '나는 달콤한 케이크가 좋아요.', word: 'Cake', emoji: '🍰' }
+];
+
+function createKinder6StudySection(container) {
+    container.innerHTML = '';
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'child-study-wrapper k6-wrapper';
+
+    // =========================================================================
+    // PAGE 1 (앞면): 빈칸 수 순서 + Aa~Zz + 시계(읽기2+그리기1) + 기초 덧셈뺄셈 6문제
+    // =========================================================================
+
+    // 1. 빈칸 수 순서 채우기 (20칸 중 일부 빈칸)
+    const numRangeVal = document.getElementById('kinder6-number-range')?.value || '1_20';
+    let startNum = 1;
+    let endNum = 20;
+    if (numRangeVal === '11_30') { startNum = 11; endNum = 30; }
+    else if (numRangeVal === '31_50') { startNum = 31; endNum = 50; }
+
+    const numTitle = document.createElement('div');
+    numTitle.className = 'child-section-title title-num';
+    numTitle.innerHTML = `<i class="fas fa-sort-numeric-up" style="color: #0284c7;"></i> 오늘의 수 순서 익히기 (${startNum} ~ ${endNum} 빈칸 채우기)`;
+    wrapper.appendChild(numTitle);
+
+    const numGrid = document.createElement('div');
+    numGrid.className = 'child-number-grid';
+
+    for (let n = startNum; n <= endNum; n++) {
+        const cell = document.createElement('div');
+        // Keep first and last filled, randomly blank out ~45% of middle numbers
+        const isBlank = (n !== startNum && n !== endNum) && (Math.random() < 0.45);
+        cell.className = `child-number-cell has-crosshair ${isBlank ? 'k6-num-blank' : 'k6-num-given'}`;
+        cell.innerHTML = isBlank ? '' : `<span>${n}</span>`;
+        numGrid.appendChild(cell);
+    }
+    wrapper.appendChild(numGrid);
+
+    // 2. 알파벳 쓰기 (기본: 대소문자 함께 Aa~Zz)
+    const alphaMode = document.getElementById('kinder6-alphabet-mode')?.value || 'mixed';
+    const alphaTitleText = alphaMode === 'upper' ? 'A~Z 대문자 따라쓰기' : alphaMode === 'lower' ? 'a~z 소문자 따라쓰기' : 'Aa~Zz 대소문자 함께 쓰기';
+
+    const alphaTitle = document.createElement('div');
+    alphaTitle.className = 'child-section-title title-alpha';
+    alphaTitle.innerHTML = `<i class="fas fa-font" style="color: #8b5cf6;"></i> 오늘의 알파벳 쓰기 (${alphaTitleText})`;
+    wrapper.appendChild(alphaTitle);
+
+    const alphaGrid = document.createElement('div');
+    alphaGrid.className = 'child-alpha-grid';
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(letter => {
+        const cell = document.createElement('div');
+        cell.className = 'child-alpha-cell has-ruling';
+        let charText = letter;
+        if (alphaMode === 'lower') {
+            charText = letter.toLowerCase();
+        } else if (alphaMode === 'mixed') {
+            charText = `${letter} ${letter.toLowerCase()}`;
+            cell.classList.add('is-mixed');
+        }
+        cell.innerHTML = `<span>${charText}</span>`;
+        alphaGrid.appendChild(cell);
+    });
+
+    const praiseCell = document.createElement('div');
+    praiseCell.className = 'child-alpha-cell praise-cell';
+    praiseCell.innerHTML = `
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1;">
+            <span style="font-size: 1.35rem;">⭐</span>
+            <span style="font-size: 0.65rem; font-weight: 800; color: #b45309; margin-top: 2px;">참 잘했어요!</span>
+        </div>
+    `;
+    alphaGrid.appendChild(praiseCell);
+    wrapper.appendChild(alphaGrid);
+
+    // 3. 시계 공부 (읽기 2문제 + 바늘 그리기 1문제)
+    const clockType = document.getElementById('kinder6-clock-type')?.value || 'five_min';
+    const clockTitle = document.createElement('div');
+    clockTitle.className = 'child-section-title title-clock';
+    clockTitle.innerHTML = `<i class="fas fa-clock" style="color: #f59e0b;"></i> 오늘의 시계 공부 (1·2번: 시간 읽기 / 3번: 시계바늘 직접 그리기)`;
+    wrapper.appendChild(clockTitle);
+
+    const clockGrid = document.createElement('div');
+    clockGrid.className = 'child-clock-grid k6-clock-grid';
+
+    const clockQuestions = [];
+    const usedClocks = new Set();
+    while (clockQuestions.length < 3) {
+        const h = Math.floor(Math.random() * 12) + 1;
+        let m = 0;
+        if (clockType === 'five_min') {
+            m = (clockQuestions.length < 2) ? (Math.floor(Math.random() * 11) + 1) * 5 : Math.floor(Math.random() * 12) * 5;
+        } else if (clockType === 'half') {
+            m = Math.random() < 0.5 ? 30 : 0;
+        }
+        const key = `${h}:${m}`;
+        if (!usedClocks.has(key)) {
+            usedClocks.add(key);
+            clockQuestions.push({ h, m });
+        }
+    }
+
+    clockQuestions.forEach((cq, idx) => {
+        const isDraw = (idx === 2);
+        const clockCard = document.createElement('div');
+        clockCard.className = 'child-clock-card';
+        clockCard.innerHTML = `
+            <div class="child-clock-qnum">${idx + 1}</div>
+            <div class="child-clock-svg-wrap">
+                ${typeof generateClockSVG === 'function' ? generateClockSVG(cq.h, cq.m, !isDraw) : ''}
+            </div>
+            <div class="child-clock-answer">
+                ${isDraw
+                    ? `<span class="child-clock-target">${cq.h}시 ${cq.m === 0 ? '정각' : cq.m + '분'}</span>`
+                    : (clockType === 'hour'
+                        ? `<span class="child-clock-box"></span><span class="child-clock-unit">시</span>`
+                        : `<span class="child-clock-box"></span><span class="child-clock-unit">시</span><span class="child-clock-box"></span><span class="child-clock-unit">분</span>`)
+                }
+            </div>
+        `;
+        clockGrid.appendChild(clockCard);
+    });
+    wrapper.appendChild(clockGrid);
+
+    // 4. 기초 덧셈 · 뺄셈 (6문제: 가로식 3x2 그리드)
+    const mathLv = document.getElementById('kinder6-math-level')?.value || '10';
+    const mathTitle = document.createElement('div');
+    mathTitle.className = 'child-section-title';
+    mathTitle.style.borderColor = '#2563eb';
+    mathTitle.innerHTML = `<i class="fas fa-plus-minus" style="color: #2563eb;"></i> 오늘의 기초 덧셈 · 뺄셈 (알맞은 답을 네모 칸에 써 보세요)`;
+    wrapper.appendChild(mathTitle);
+
+    const mathGrid = document.createElement('div');
+    mathGrid.className = 'k6-math-grid';
+
+    for (let i = 0; i < 6; i++) {
+        const isAdd = (i % 2 === 0);
+        let a, b;
+        if (mathLv === '18') {
+            if (isAdd) {
+                a = Math.floor(Math.random() * 8) + 2;
+                b = Math.floor(Math.random() * 9) + 1;
+            } else {
+                a = Math.floor(Math.random() * 9) + 10; // 10~18
+                b = Math.floor(Math.random() * 8) + 2;
+            }
+        } else {
+            if (isAdd) {
+                a = Math.floor(Math.random() * 6) + 1;
+                b = Math.floor(Math.random() * (9 - a)) + 1;
+            } else {
+                a = Math.floor(Math.random() * 6) + 4; // 4~9
+                b = Math.floor(Math.random() * (a - 1)) + 1;
+            }
+        }
+
+        const card = document.createElement('div');
+        card.className = 'k6-math-card';
+        card.innerHTML = `
+            <span class="k6-math-num">${i + 1}</span>
+            <span class="k6-math-expr">${a} <span class="${isAdd ? 'k6-op-add' : 'k6-op-sub'}">${isAdd ? '+' : '-'}</span> ${b} =</span>
+            <span class="k6-math-box"></span>
+        `;
+        mathGrid.appendChild(card);
+    }
+    wrapper.appendChild(mathGrid);
+
+    container.appendChild(wrapper);
+
+    // =========================================================================
+    // PAGE 2 (뒷면): 받침 한글·짧은 문장 + 그림 영단어·기초 영어문장 + 10 만들기 & 규칙/비교
+    // =========================================================================
+    const previewArea = document.querySelector('.preview-area');
+    if (previewArea) {
+        const page2Paper = document.createElement('div');
+        page2Paper.className = 'paper daily-page-2 kinder6-page-2';
+        page2Paper.id = 'printable-area-page2';
+
+        const dateText = document.getElementById('sheet-date')?.innerText || '';
+        page2Paper.innerHTML = `
+            <div class="worksheet-header">
+                <div class="worksheet-title">유치6세 오늘의 일일학습</div>
+                <div class="user-info-area">
+                    <div class="info-item" style="font-size: 0.95rem; font-weight: 700; white-space: nowrap;">
+                        <span>날짜:</span>
+                        <div class="info-line date-trace-line">
+                            <span class="trace-date-text">${dateText}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div id="sheet-content-page2" class="child-study-wrapper"></div>
+        `;
+        previewArea.appendChild(page2Paper);
+
+        const p2 = page2Paper.querySelector('#sheet-content-page2');
+
+        // 1) 받침 있는 한글 낱말 2개 (큼직한 정사각 칸으로 끝까지 꽉 채움)
+        const korTitle = document.createElement('div');
+        korTitle.className = 'child-section-title title-hangeul';
+        korTitle.innerHTML = `<i class="fas fa-pencil-alt" style="color: #ec4899;"></i> 오늘의 받침 한글 단어 쓰기 (그림을 보고 끝까지 따라 써 보아요)`;
+        p2.appendChild(korTitle);
+
+        const pickedBatchim = [...KINDER6_BATCHIM_WORDS].sort(() => 0.5 - Math.random()).slice(0, 2);
+        const batchimWrap = document.createElement('div');
+        batchimWrap.className = 'k6-hangeul-wrap';
+
+        pickedBatchim.forEach(item => {
+            const row = document.createElement('div');
+            row.className = 'child-study-row k6-hangeul-row';
+
+            const info = document.createElement('div');
+            info.className = 'child-info-cell k6-info-cell';
+            info.innerHTML = `
+                <div style="font-size: 2rem; line-height: 1;">${item.emoji}</div>
+                <div style="font-size: 0.85rem; font-weight: 800; color: #be185d; margin-top: 3px;">${item.word}</div>
+            `;
+            row.appendChild(info);
+
+            const chars = item.word.split('');
+            // 1 set model + 2 sets trace + 1 set blank = 8 large square cells filling 100% width
+            chars.forEach(ch => {
+                const c = document.createElement('div');
+                c.className = 'child-model-cell k6-kor-cell has-crosshair';
+                c.innerHTML = `<span>${ch}</span>`;
+                row.appendChild(c);
+            });
+            for (let rep = 0; rep < 2; rep++) {
+                chars.forEach(ch => {
+                    const c = document.createElement('div');
+                    c.className = 'child-trace-cell k6-kor-cell has-crosshair';
+                    c.innerHTML = `<span>${ch}</span>`;
+                    row.appendChild(c);
+                });
+            }
+            chars.forEach(() => {
+                const c = document.createElement('div');
+                c.className = 'child-blank-cell k6-kor-cell has-crosshair';
+                row.appendChild(c);
+            });
+            batchimWrap.appendChild(row);
+        });
+        p2.appendChild(batchimWrap);
+
+        // 2) 그림 영단어 (4개 · 2x2)
+        const engTitle = document.createElement('div');
+        engTitle.className = 'child-section-title title-alpha';
+        engTitle.innerHTML = `<i class="fas fa-book-open" style="color: #8b5cf6;"></i> 오늘의 그림 영단어 파닉스 (그림을 보고 영단어를 따라 써요)`;
+        p2.appendChild(engTitle);
+
+        const pickedPhonics = [...CHILD_PHONICS_POOL].sort(() => 0.5 - Math.random()).slice(0, 4);
+        const phonicsGrid = document.createElement('div');
+        phonicsGrid.className = 'zombie-phonics-grid';
+        pickedPhonics.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'zombie-phonics-card';
+            card.innerHTML = `
+                <div class="zombie-phonics-info">
+                    <span class="zombie-phonics-emoji">${item.emoji}</span>
+                    <div class="zombie-phonics-meta">
+                        <span class="zombie-phonics-word">${item.word}</span>
+                        <span class="zombie-phonics-ko">${item.ko}</span>
+                    </div>
+                </div>
+                <div class="zombie-phonics-4line">
+                    <span class="zombie-phonics-trace">${item.word}</span>
+                    <span class="zombie-phonics-trace">${item.word}</span>
+                </div>
+            `;
+            phonicsGrid.appendChild(card);
+        });
+        p2.appendChild(phonicsGrid);
+
+        // 3) 10 가르기 (4문제)
+        const bondTitle = document.createElement('div');
+        bondTitle.className = 'child-section-title';
+        bondTitle.style.borderColor = '#0ea5e9';
+        bondTitle.innerHTML = `<i class="fas fa-code-branch" style="color: #0ea5e9;"></i> 오늘의 10 가르기 (10을 두 수로 나누어 빈칸을 채워 보세요)`;
+        p2.appendChild(bondTitle);
+
+        const bottomGrid = document.createElement('div');
+        bottomGrid.className = 'k6-bottom-grid';
+
+        const usedA = new Set();
+        for (let i = 0; i < 4; i++) {
+            let a;
+            do {
+                a = Math.floor(Math.random() * 9) + 1; // 1 ~ 9
+            } while (usedA.has(a));
+            usedA.add(a);
+            const b = 10 - a;
+            const leftBlank = (i % 2 === 1);
+
+            const card = document.createElement('div');
+            card.className = 'zombie-bond-card k6-bond-card';
+            card.innerHTML = `
+                <div class="bond-type-badge is-split">10 가르기</div>
+                <div class="bond-diagram">
+                    <div class="bond-top-node is-filled">10</div>
+                    <svg class="bond-lines-svg" viewBox="0 0 110 26" width="110" height="26">
+                        <line x1="55" y1="2" x2="25" y2="24" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round"/>
+                        <line x1="55" y1="2" x2="85" y2="24" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round"/>
+                    </svg>
+                    <div class="bond-bottom-row">
+                        <div class="bond-child-node ${leftBlank ? 'is-blank' : 'is-filled'}">${leftBlank ? '' : a}</div>
+                        <div class="bond-child-node ${leftBlank ? 'is-filled' : 'is-blank'}">${leftBlank ? b : ''}</div>
+                    </div>
+                </div>
+            `;
+            bottomGrid.appendChild(card);
+        }
+        p2.appendChild(bottomGrid);
+
+        // 4) 심화 규칙 찾기 (긴 그림 패턴 빈칸 2개 + 숫자 뛰어세기 규칙)
+        const patternTitle = document.createElement('div');
+        patternTitle.className = 'child-section-title';
+        patternTitle.style.borderColor = '#10b981';
+        patternTitle.innerHTML = `<i class="fas fa-puzzle-piece" style="color: #10b981;"></i> 오늘의 생각 쑥쑥 규칙 찾기 (규칙을 찾아 빈칸을 채워 보세요)`;
+        p2.appendChild(patternTitle);
+
+        const advGrid = document.createElement('div');
+        advGrid.className = 'k6-adv-pattern-grid';
+
+        // Card 1: Complex Picture Pattern (AABBAABB or ABBCABBC with 2 blanks)
+        const advSets = [
+            ['🍎', '🍌', '🍇'],
+            ['⭐', '🌙', '☀️'],
+            ['🐶', '🐱', '🐰'],
+            ['🚗', '🚌', '🚀'],
+            ['🌸', '🍀', '🌷'],
+            ['🍓', '🍊', '🍉']
+        ];
+        const chosenSet = advSets[Math.floor(Math.random() * advSets.length)];
+        const [pa, pb, pc] = chosenSet;
+        const patternType = Math.floor(Math.random() * 2);
+        let fullSeq = [];
+        let blankIndices = [];
+        if (patternType === 0) {
+            // A A B A A B A A [?] -> index 4, 8 blank (A, B)
+            fullSeq = [pa, pa, pb, pa, pa, pb, pa, pa, pb];
+            blankIndices = [4, 8];
+        } else {
+            // A B C C A B C C [?] -> index 5, 7 blank (B, C)
+            fullSeq = [pa, pb, pc, pc, pa, pb, pc, pc];
+            blankIndices = [2, 5];
+        }
+
+        const card1 = document.createElement('div');
+        card1.className = 'k6-adv-card';
+        card1.innerHTML = `
+            <div class="k6-adv-header">
+                <span class="zombie-think-badge pattern">1. 그림 규칙 찾기</span>
+                <span class="zombie-think-hint">빈칸 2곳에 알맞은 그림을 그려 넣어요!</span>
+            </div>
+            <div class="k6-adv-seq">
+                ${fullSeq.map((em, idx) => blankIndices.includes(idx)
+                    ? `<span class="k6-adv-blank-box">?</span>`
+                    : `<span class="k6-adv-emoji">${em}</span>`).join('')}
+            </div>
+            <div class="k6-adv-choices">
+                <span class="choice-label">힌트 그림:</span>
+                ${chosenSet.slice(0, patternType === 0 ? 2 : 3).map(em => `<span class="k6-adv-hint-pill">${em}</span>`).join('')}
+            </div>
+        `;
+        advGrid.appendChild(card1);
+
+        // Card 2: Number Sequence Pattern (+2, +3, +5, or -2 skip counting with 2 blanks)
+        const numPatterns = [
+            { desc: '몇씩 커지는지 찾아보세요 (+2)', seq: [2, 4, 6, 8, 10, 12], blanks: [2, 5] },
+            { desc: '몇씩 커지는지 찾아보세요 (+3)', seq: [3, 6, 9, 12, 15, 18], blanks: [2, 4] },
+            { desc: '몇씩 커지는지 찾아보세요 (+5)', seq: [5, 10, 15, 20, 25, 30], blanks: [3, 5] },
+            { desc: '몇씩 작아지는지 찾아보세요 (-2)', seq: [14, 12, 10, 8, 6, 4], blanks: [2, 4] },
+            { desc: '홀수 뛰어세기 규칙 (+2)', seq: [1, 3, 5, 7, 9, 11], blanks: [3, 5] },
+            { desc: '10씩 커지는 규칙 (+10)', seq: [10, 20, 30, 40, 50, 60], blanks: [2, 4] }
+        ];
+        const np = numPatterns[Math.floor(Math.random() * numPatterns.length)];
+
+        const card2 = document.createElement('div');
+        card2.className = 'k6-adv-card';
+        card2.innerHTML = `
+            <div class="k6-adv-header">
+                <span class="zombie-think-badge count">2. 수 규칙 찾기</span>
+                <span class="zombie-think-hint">어떻게 변하는지 빈칸을 채워요!</span>
+            </div>
+            <div class="k6-num-seq-row">
+                ${np.seq.map((val, idx) => np.blanks.includes(idx)
+                    ? `<span class="k6-num-seq-blank"></span>`
+                    : `<span class="k6-num-seq-item">${val}</span>`).join('<span class="k6-seq-arrow">→</span>')}
+            </div>
+            <div class="k6-num-seq-tip">💡 앞뒤 숫자의 차이를 먼저 살펴보세요!</div>
+        `;
+        advGrid.appendChild(card2);
+
+        p2.appendChild(advGrid);
+    }
+}
+
+// ============================================================================
+// 초등3 일일학습 (2P 양면):
+//   1P: 한자 4자 + 사자성어 2개 + 두뇌 연산 수학 2문제 (초등2와 동일 구조)
+//   2P: 필수 영단어 4개(축소) + 예문 2줄 + 과학·수학 공식 탐구 3문제
+// ============================================================================
+function toggleAllElem3Eng(selectAll) {
+    for (let i = 123; i <= 145; i++) {
+        const chk = document.getElementById(`elem3-eng-${i}`);
+        if (chk) chk.checked = selectAll;
+    }
+    refreshContent();
+}
+
+function createElem3StudySection(container) {
+    container.innerHTML = '';
+
+    const oldPage2 = document.getElementById('printable-area-page2');
+    if (oldPage2) oldPage2.remove();
+    document.querySelectorAll('.ws-answer-qr-badge').forEach(el => el.remove());
+
+    // PAGE 1: Hanja (4) + Sajaseongeo (2) + Brain Math (2)
+    let allHanjaData = [];
+    if (document.getElementById('elem3-hanja-8')?.checked && typeof HANJA_8_DATA !== 'undefined') allHanjaData.push(...HANJA_8_DATA);
+    if (document.getElementById('elem3-hanja-7')?.checked && typeof HANJA_7_DATA !== 'undefined') allHanjaData.push(...HANJA_7_DATA);
+    if (document.getElementById('elem3-hanja-6')?.checked && typeof HANJA_6_DATA !== 'undefined') allHanjaData.push(...HANJA_6_DATA);
+    if (document.getElementById('elem3-hanja-jun5')?.checked && typeof HANJA_JUN5_DATA !== 'undefined') allHanjaData.push(...HANJA_JUN5_DATA);
+    if (document.getElementById('elem3-hanja-5')?.checked && typeof HANJA_5_DATA !== 'undefined') allHanjaData.push(...HANJA_5_DATA);
+    if (document.getElementById('elem3-hanja-jun4')?.checked && typeof HANJA_JUN4_DATA !== 'undefined') allHanjaData.push(...HANJA_JUN4_DATA);
+    if (document.getElementById('elem3-hanja-4')?.checked && typeof HANJA_4_DATA !== 'undefined') allHanjaData.push(...HANJA_4_DATA);
+    if (document.getElementById('elem3-hanja-jun3')?.checked && typeof HANJA_JUN3_DATA !== 'undefined') allHanjaData.push(...HANJA_JUN3_DATA);
+    if (document.getElementById('elem3-hanja-3')?.checked && typeof HANJA_3_DATA !== 'undefined') allHanjaData.push(...HANJA_3_DATA);
+
+    if (allHanjaData.length === 0) {
+        allHanjaData = [...(typeof HANJA_JUN5_DATA !== 'undefined' ? HANJA_JUN5_DATA : (typeof HANJA_8_DATA !== 'undefined' ? HANJA_8_DATA : []))];
+    }
+
+    const randomHanja = allHanjaData.sort(() => 0.5 - Math.random()).slice(0, 4);
+    createHanjaLevelSection(container, randomHanja, 4);
+
+    let allGosaData = [];
+    if (document.getElementById('elem3-gosa-jun4')?.checked && typeof GOSA_JUN4_DATA !== 'undefined') allGosaData.push(...GOSA_JUN4_DATA);
+    if (document.getElementById('elem3-gosa-4')?.checked && typeof GOSA_4_DATA !== 'undefined') allGosaData.push(...GOSA_4_DATA);
+
+    if (allGosaData.length === 0) {
+        if (typeof GOSA_JUN4_DATA !== 'undefined') allGosaData.push(...GOSA_JUN4_DATA);
+        else if (typeof GOSA_4_DATA !== 'undefined') allGosaData.push(...GOSA_4_DATA);
+        else if (typeof GOSA_DATA !== 'undefined') allGosaData.push(...GOSA_DATA);
+    }
+
+    const selectedGosaList = [...allGosaData].sort(() => 0.5 - Math.random()).slice(0, 2);
+    selectedGosaList.forEach(gosaItem => {
+        if (!gosaItem || !gosaItem.hanja) return;
+        const card = document.createElement('div');
+        card.className = 'daily-gosa-card';
+        card.style.marginTop = '6px';
+        card.style.marginBottom = '6px';
+        card.style.padding = '7px 12px 9px';
+
+        const info = document.createElement('div');
+        info.className = 'daily-gosa-info';
+        info.style.paddingBottom = '5px';
+        info.style.marginBottom = '6px';
+        info.innerHTML = `
+            <div class="daily-gosa-header">
+                <span class="daily-gosa-hanja">${gosaItem.hanja}</span>
+                <span class="daily-gosa-korean">(${gosaItem.korean})</span>
+            </div>
+            <div class="daily-gosa-meaning">${gosaItem.meaning}</div>
+        `;
+        card.appendChild(info);
+
+        const boxesWrap = document.createElement('div');
+        boxesWrap.className = 'daily-gosa-boxes-wrap';
+
+        const traceGroup = document.createElement('div');
+        traceGroup.className = 'daily-gosa-box-group';
+        for (let i = 0; i < 4; i++) {
+            const ch = gosaItem.hanja[i] || '';
+            const cell = document.createElement('div');
+            cell.className = 'daily-gosa-cell stroke-guide';
+            cell.style.width = '58px';
+            cell.style.height = '58px';
+            cell.innerHTML = `<span>${ch}</span>`;
+            traceGroup.appendChild(cell);
+        }
+        boxesWrap.appendChild(traceGroup);
+
+        const divider = document.createElement('div');
+        divider.className = 'daily-gosa-divider';
+        divider.innerHTML = '<i class="fas fa-arrow-right"></i>';
+        boxesWrap.appendChild(divider);
+
+        const blankGroup = document.createElement('div');
+        blankGroup.className = 'daily-gosa-box-group';
+        for (let i = 0; i < 4; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'daily-gosa-cell blank';
+            cell.style.width = '58px';
+            cell.style.height = '58px';
+            blankGroup.appendChild(cell);
+        }
+        boxesWrap.appendChild(blankGroup);
+
+        card.appendChild(boxesWrap);
+        container.appendChild(card);
+    });
+
+    createBrainMathSection(container, 2, 'elem3-math2-diff', 'elem3-math2-type');
+    const elem3BrainMath = container.querySelector('.daily-brain-math-wrap');
+    if (elem3BrainMath) elem3BrainMath.classList.add('elem3-brain-math');
+
+    // PAGE 2: Compact English (4 words + 2 sentences) + Science & Math Formula Exploration (3 problems)
+    let allEnglishData = [];
+    for (let i = 123; i <= 145; i++) {
+        const chk = document.getElementById(`elem3-eng-${i}`);
+        const dataVar = window[`ENGLISH_JUNIOR${i}_DATA`];
+        if (chk?.checked && Array.isArray(dataVar)) {
+            allEnglishData.push(...dataVar);
+        }
+    }
+    if (allEnglishData.length === 0) {
+        for (let i = 123; i <= 145; i++) {
+            const dataVar = window[`ENGLISH_JUNIOR${i}_DATA`];
+            if (Array.isArray(dataVar) && dataVar.length > 0) allEnglishData.push(...dataVar);
+        }
+    }
+    const randomEnglish = allEnglishData.sort(() => 0.5 - Math.random()).slice(0, 4);
+
+    const previewArea = document.querySelector('.preview-area');
+    if (previewArea) {
+        const page2Paper = document.createElement('div');
+        page2Paper.className = 'paper elem3-page-2';
+        page2Paper.id = 'printable-area-page2';
+
+        page2Paper.innerHTML = `
+            <div class="worksheet-header">
+                <div class="worksheet-title">초등3 오늘의 일일학습</div>
+                <div class="user-info-area">
+                    <div class="info-item" style="font-size: 0.95rem; font-weight: 700; white-space: nowrap;">
+                        <span>날짜:</span>
+                        <div class="info-line" style="min-width: 150px;"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="sheet-content-page2"></div>
+        `;
+        previewArea.appendChild(page2Paper);
+
+        const page2Content = page2Paper.querySelector('#sheet-content-page2');
+
+        // 1) Compact English Words (4 words in 2x2 grid)
+        const engWrap = document.createElement('div');
+        engWrap.className = 'elem3-eng-section';
+        const engHeader = document.createElement('div');
+        engHeader.className = 'elem3-sec-header';
+        engHeader.innerHTML = `<i class="fas fa-book-open" style="color:#4f46e5;"></i> 오늘의 필수 영단어 &amp; 핵심 문장`;
+        engWrap.appendChild(engHeader);
+
+        const engGrid = document.createElement('div');
+        engGrid.className = 'elem3-eng-grid';
+        randomEnglish.forEach(item => {
+            const card = document.createElement('div');
+            card.className = 'elem3-eng-card';
+            card.innerHTML = `
+                <div class="elem3-eng-top">
+                    <span class="elem3-eng-word">${item.word}</span>
+                    <span class="elem3-eng-meaning">${item.meaning}</span>
+                </div>
+                <div class="elem3-eng-trace-line"></div>
+            `;
+            engGrid.appendChild(card);
+        });
+        engWrap.appendChild(engGrid);
+
+        // 4 example sentences (blank 4-line row, no gray trace text)
+        const sentList = document.createElement('div');
+        sentList.className = 'elem3-sent-list';
+        randomEnglish.slice(0, 4).forEach((item, idx) => {
+            const sentenceText = (item.sentence && item.sentence.trim()) ? item.sentence.trim() : `${item.word}`;
+            const highlightedEn = highlightWordInExampleSentence(sentenceText, item.word);
+            const row = document.createElement('div');
+            row.className = 'elem3-sent-card';
+            row.innerHTML = `
+                <div class="elem3-sent-model">
+                    <span class="elem3-sent-num">${idx + 1}</span>
+                    <span class="elem3-sent-en">${highlightedEn}</span>
+                    <span class="elem3-sent-ko">(${item.word}: ${item.meaning})</span>
+                </div>
+                <div class="elem3-sent-4line"></div>
+            `;
+            sentList.appendChild(row);
+        });
+        engWrap.appendChild(sentList);
+        page2Content.appendChild(engWrap);
+
+        // 2) Science & Math Formula Exploration (3 problems)
+        const sciContainer = document.createElement('div');
+        sciContainer.className = 'elem3-sci-section';
+        page2Content.appendChild(sciContainer);
+        renderElem3ScienceSection(sciContainer);
+
+        // Attach compact per-page Answer QR Codes (much shorter URL -> larger dots -> fast phone scan!)
+        const bmWrap3 = container.querySelector('.daily-brain-math-wrap');
+        const p1Paper3 = document.getElementById('printable-area');
+        if (p1Paper3 && bmWrap3 && Array.isArray(bmWrap3._bmAnswers)) {
+            attachWorksheetAnswerQR(p1Paper3, {
+                t: '3',
+                s: [['1P 두뇌 수학', bmWrap3._bmAnswers.map((x, idx) => [`${idx + 1}`, compactQrAnswer(x.a)])]]
+            });
+        }
+        if (Array.isArray(sciContainer._sciAnswers)) {
+            attachWorksheetAnswerQR(page2Paper, {
+                t: '3',
+                s: [['2P 공식 탐구', sciContainer._sciAnswers.map((x, idx) => [`${idx + 1}`, compactQrAnswer(x.a)])]]
+            });
+        }
+    }
+}
+
+function generateElem3FormulaProblems() {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+    const usePhysics = document.getElementById('elem3-sci-physics')?.checked ?? true;
+    const useElectric = document.getElementById('elem3-sci-electric')?.checked ?? true;
+    const useEarthChem = document.getElementById('elem3-sci-earthchem')?.checked ?? true;
+    const useMathFormula = document.getElementById('elem3-sci-mathformula')?.checked ?? true;
+
+    const pools = {
+        physics: [
+            // 1. 밀도
+            () => {
+                const vol = pick([10, 20, 25, 30, 40, 50]);
+                const den = pick([2, 3, 4, 5, 8]);
+                const mass = vol * den;
+                return {
+                    cat: '물리 · 밀도',
+                    badgeClass: 'cat-physics',
+                    formula: '밀도 = 무게(g) ÷ 부피(cm³)  |  물의 밀도 = 1 g/cm³',
+                    question: `부피가 <b>${vol}cm³</b>이고 무게가 <b>${mass}g</b>인 블록이 있습니다. 이 블록의 밀도는 몇 g/cm³일까요? 또, 물에 넣으면 <b>뜰까요, 가라앉을까요?</b>`,
+                    unit: 'g/cm³ / (뜨기·가라앉기)',
+                    answer: `${den} g/cm³, 가라앉음 (${mass} ÷ ${vol} = ${den} > 1)`,
+                    svg: `<svg viewBox="0 0 90 66" class="elem3-sci-svg">
+                        <rect x="20" y="10" width="50" height="48" rx="4" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+                        <path d="M21 32 Q35 28 45 32 T69 32 L69 57 L21 57 Z" fill="#bfdbfe"/>
+                        <rect x="36" y="37" width="18" height="16" rx="2" fill="#475569" stroke="#1e293b" stroke-width="1.5"/>
+                        <text x="45" y="23" font-size="8" font-weight="700" text-anchor="middle" fill="#1d4ed8">${vol}cm³ / ${mass}g</text>
+                    </svg>`
+                };
+            },
+            // 2. 속력·거리·시간 (역산 포함)
+            () => {
+                const mode = pick(['speed', 'dist', 'time']);
+                const speed = pick([40, 50, 60, 80, 90, 120]);
+                const hours = pick([2, 3, 4, 5]);
+                const dist = speed * hours;
+                if (mode === 'speed') {
+                    return {
+                        cat: '물리 · 속력',
+                        badgeClass: 'cat-physics',
+                        formula: '속력 = 거리 ÷ 시간',
+                        question: `고속열차가 <b>${hours}시간</b> 동안 쉬지 않고 <b>${dist}km</b>를 달렸습니다. 이 열차의 속력은 시속 몇 km일까요?`,
+                        unit: 'km/h',
+                        answer: `${speed} km/h (${dist} ÷ ${hours} = ${speed})`
+                    };
+                }
+                if (mode === 'time') {
+                    return {
+                        cat: '물리 · 시간(속력)',
+                        badgeClass: 'cat-physics',
+                        formula: '시간 = 거리 ÷ 속력',
+                        question: `시속 <b>${speed}km</b>로 달리는 자동차가 <b>${dist}km</b> 떨어진 곳에 가려면 몇 시간이 걸릴까요?`,
+                        unit: '시간',
+                        answer: `${hours}시간 (${dist} ÷ ${speed} = ${hours})`
+                    };
+                }
+                const s = pick([20, 25, 30]);
+                const t = pick([4, 5, 6, 8]);
+                return {
+                    cat: '물리 · 거리(속력)',
+                    badgeClass: 'cat-physics',
+                    formula: '거리 = 속력 × 시간',
+                    question: `치타가 1초에 <b>${s}m</b>의 빠르기로 <b>${t}초</b> 동안 달렸습니다. 치타가 이동한 거리는 총 몇 m일까요?`,
+                    unit: 'm',
+                    answer: `${s * t} m (${s} × ${t} = ${s * t})`
+                };
+            },
+            // 3. 지레(시소)
+            () => {
+                const pairs = [
+                    { w1: 10, d1: 4, d2: 2 },
+                    { w1: 15, d1: 4, d2: 3 },
+                    { w1: 20, d1: 3, d2: 2 },
+                    { w1: 12, d1: 5, d2: 3 },
+                    { w1: 18, d1: 2, d2: 3 },
+                    { w1: 24, d1: 2, d2: 4 }
+                ];
+                const p = pick(pairs);
+                const w2 = (p.w1 * p.d1) / p.d2;
+                return {
+                    cat: '물리 · 지레(시소)',
+                    badgeClass: 'cat-physics',
+                    formula: '왼쪽 무게 × 왼쪽 거리 = 오른쪽 무게 × 오른쪽 거리',
+                    question: `시소의 왼쪽 <b>${p.d1}칸</b> 위치에 <b>${p.w1}kg</b> 추를 놓았습니다. 오른쪽 <b>${p.d2}칸</b> 위치에 몇 kg 추를 놓아야 수평이 될까요?`,
+                    unit: 'kg',
+                    answer: `${w2} kg ((${p.w1} × ${p.d1}) ÷ ${p.d2} = ${w2})`,
+                    svg: `<svg viewBox="0 0 110 64" class="elem3-sci-svg">
+                        <polygon points="55,36 47,54 63,54" fill="#f59e0b" stroke="#b45309" stroke-width="1.5"/>
+                        <line x1="12" y1="35" x2="98" y2="35" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+                        <rect x="20" y="19" width="22" height="14" rx="2" fill="#6366f1"/>
+                        <text x="31" y="29" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">${p.w1}kg</text>
+                        <rect x="70" y="19" width="22" height="14" rx="2" fill="#ec4899"/>
+                        <text x="81" y="29" font-size="8" font-weight="700" text-anchor="middle" fill="#fff">? kg</text>
+                        <text x="31" y="47" font-size="7.5" text-anchor="middle" fill="#475569">${p.d1}칸</text>
+                        <text x="81" y="47" font-size="7.5" text-anchor="middle" fill="#475569">${p.d2}칸</text>
+                    </svg>`
+                };
+            },
+            // 4. 압력
+            () => {
+                const area = pick([2, 4, 5, 6, 8]);
+                const press = pick([3, 4, 5, 6, 10]);
+                const force = area * press;
+                return {
+                    cat: '물리 · 압력',
+                    badgeClass: 'cat-physics',
+                    formula: '압력 = 누르는 힘 ÷ 닿는 넓이',
+                    question: `바닥에 닿는 넓이가 <b>${area}cm²</b>인 상자를 <b>${force}N</b>의 힘으로 누르고 있습니다. 바닥이 받는 압력은 몇 N/cm²일까요?`,
+                    unit: 'N/cm²',
+                    answer: `${press} N/cm² (${force} ÷ ${area} = ${press})`
+                };
+            },
+            // 5. 부력
+            () => {
+                const airW = pick([400, 500, 600, 750, 800]);
+                const buoy = pick([120, 150, 180, 200, 250]);
+                const waterW = airW - buoy;
+                return {
+                    cat: '물리 · 부력',
+                    badgeClass: 'cat-physics',
+                    formula: '물속 무게 = 원래 무게 - 부력',
+                    question: `공기 중에서 무게가 <b>${airW}g</b>인 돌을 물속에 완전히 넣었더니 저울 눈금이 <b>${waterW}g</b>을 가리켰습니다. 물이 돌을 위로 떠받치는 힘(부력)은 몇 g일까요?`,
+                    unit: 'g',
+                    answer: `${buoy} g (${airW} - ${waterW} = ${buoy})`
+                };
+            },
+            // 6. 움직도르래 (추가)
+            () => {
+                const weight = pick([40, 60, 80, 100, 120, 160]);
+                const force = weight / 2;
+                return {
+                    cat: '물리 · 움직도르래',
+                    badgeClass: 'cat-physics',
+                    formula: '필요한 힘 = 물체 무게 ÷ 2',
+                    question: `무게가 <b>${weight}N</b>인 상자를 <b>움직도르래 1개</b>를 이용해 들어 올리려고 합니다. 줄을 잡아당기는 데 필요한 최소 힘은 몇 N일까요?`,
+                    unit: 'N',
+                    answer: `${force} N (${weight} ÷ 2 = ${force})`,
+                    svg: `<svg viewBox="0 0 92 64" class="elem3-sci-svg">
+                        <line x1="20" y1="8" x2="72" y2="8" stroke="#475569" stroke-width="3"/>
+                        <line x1="34" y1="8" x2="34" y2="34" stroke="#64748b" stroke-width="1.8"/>
+                        <line x1="58" y1="10" x2="58" y2="34" stroke="#0284c7" stroke-width="1.8"/>
+                        <polygon points="58,6 54,14 62,14" fill="#0284c7"/>
+                        <circle cx="46" cy="34" r="12" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+                        <line x1="46" y1="34" x2="46" y2="46" stroke="#334155" stroke-width="1.5"/>
+                        <rect x="31" y="46" width="30" height="14" rx="2" fill="#6366f1"/>
+                        <text x="46" y="56" font-size="7.5" font-weight="700" text-anchor="middle" fill="#fff">${weight}N</text>
+                    </svg>`
+                };
+            },
+            // 7. 용수철 탄성 - 후크의 법칙 기초 (추가)
+            () => {
+                const baseW = pick([10, 20]);
+                const baseLen = pick([2, 3, 4]);
+                const mult = pick([2, 3, 4, 5]);
+                const targetW = baseW * mult;
+                const stretched = baseLen * mult;
+                return {
+                    cat: '물리 · 용수철 탄성',
+                    badgeClass: 'cat-physics',
+                    formula: '늘어난 길이 = 기준 길이 × (추 무게 ÷ 기준 무게)',
+                    question: `<b>${baseW}g</b> 추를 달았을 때 <b>${baseLen}cm</b> 늘어나는 용수철이 있습니다. 이 용수철에 <b>${targetW}g</b> 추를 달면 몇 cm 늘어날까요?`,
+                    unit: 'cm',
+                    answer: `${stretched} cm (${baseLen} × (${targetW} ÷ ${baseW}) = ${stretched})`,
+                    svg: `<svg viewBox="0 0 92 64" class="elem3-sci-svg">
+                        <line x1="20" y1="8" x2="72" y2="8" stroke="#475569" stroke-width="3"/>
+                        <path d="M46 8 L46 14 L38 18 L54 22 L38 26 L54 30 L38 34 L54 38 L46 42 L46 46" fill="none" stroke="#64748b" stroke-width="2"/>
+                        <rect x="33" y="46" width="26" height="14" rx="2" fill="#f59e0b"/>
+                        <text x="46" y="56" font-size="7.5" font-weight="700" text-anchor="middle" fill="#fff">${targetW}g</text>
+                    </svg>`
+                };
+            },
+            // 8. 일(J)의 양 (추가)
+            () => {
+                const force = pick([10, 15, 20, 25, 30, 40]);
+                const dist = pick([3, 4, 5, 6, 8]);
+                const work = force * dist;
+                return {
+                    cat: '물리 · 일(에너지)',
+                    badgeClass: 'cat-physics',
+                    formula: '일의 양(J) = 힘(N) × 이동 거리(m)',
+                    question: `상자를 <b>${force}N</b>의 힘으로 힘의 방향으로 <b>${dist}m</b> 밀었습니다. 사람이 상자에 한 일의 양은 몇 J일까요?`,
+                    unit: 'J',
+                    answer: `${work} J (${force} × ${dist} = ${work})`
+                };
+            },
+            // 9. 톱니바퀴 회전 수 (추가)
+            () => {
+                const pairs = [
+                    { tA: 12, rA: 4, tB: 24 },
+                    { tA: 20, rA: 3, tB: 15 },
+                    { tA: 18, rA: 4, tB: 12 },
+                    { tA: 30, rA: 2, tB: 20 },
+                    { tA: 16, rA: 3, tB: 24 },
+                    { tA: 24, rA: 5, tB: 20 }
+                ];
+                const g = pick(pairs);
+                const rB = (g.tA * g.rA) / g.tB;
+                return {
+                    cat: '물리 · 톱니바퀴',
+                    badgeClass: 'cat-physics',
+                    formula: 'A 톱니 수 × A 회전 수 = B 톱니 수 × B 회전 수',
+                    question: `톱니가 <b>${g.tA}개</b>인 A 톱니바퀴가 <b>${g.rA}바퀴</b> 돌았습니다. 맞물려 도는 톱니 <b>${g.tB}개</b>짜리 B 톱니바퀴는 몇 바퀴 돌까요?`,
+                    unit: '바퀴',
+                    answer: `${rB}바퀴 ((${g.tA} × ${g.rA}) ÷ ${g.tB} = ${rB})`
+                };
+            }
+        ],
+        electric: [
+            // 10. 옴의 법칙 (정방향/역산)
+            () => {
+                const amp = pick([2, 3, 4, 5]);
+                const ohm = pick([3, 4, 5, 6, 8, 9]);
+                const volt = amp * ohm;
+                const findCurrent = Math.random() < 0.35;
+                if (findCurrent) {
+                    return {
+                        cat: '전기 · 옴의 법칙',
+                        badgeClass: 'cat-electric',
+                        formula: '전류(A) = 전압(V) ÷ 저항(Ω)',
+                        question: `전압이 <b>${volt}V</b>인 전지에 저항이 <b>${ohm}Ω</b>인 꼬마전구를 연결했습니다. 흐르는 전류는 몇 A일까요?`,
+                        unit: 'A',
+                        answer: `${amp} A (${volt} ÷ ${ohm} = ${amp})`,
+                        svg: `<svg viewBox="0 0 100 62" class="elem3-sci-svg">
+                            <rect x="14" y="14" width="72" height="36" rx="6" fill="none" stroke="#eab308" stroke-width="2"/>
+                            <circle cx="50" cy="14" r="9" fill="#fef08a" stroke="#ca8a04" stroke-width="1.8"/>
+                            <text x="50" y="17" font-size="8" font-weight="700" text-anchor="middle" fill="#854d0e">${ohm}Ω</text>
+                            <rect x="38" y="43" width="24" height="12" rx="2" fill="#334155"/>
+                            <text x="50" y="52" font-size="7.5" font-weight="700" text-anchor="middle" fill="#fde047">${volt}V</text>
+                        </svg>`
+                    };
+                }
+                return {
+                    cat: '전기 · 옴의 법칙',
+                    badgeClass: 'cat-electric',
+                    formula: '전압(V) = 전류(A) × 저항(Ω)',
+                    question: `저항이 <b>${ohm}Ω</b>인 꼬마전구에 <b>${amp}A</b>의 전류가 흐르고 있습니다. 이 회로에 걸린 전압은 몇 V일까요?`,
+                    unit: 'V',
+                    answer: `${volt} V (${amp} × ${ohm} = ${volt})`,
+                    svg: `<svg viewBox="0 0 100 62" class="elem3-sci-svg">
+                        <rect x="14" y="14" width="72" height="36" rx="6" fill="none" stroke="#eab308" stroke-width="2"/>
+                        <circle cx="50" cy="14" r="9" fill="#fef08a" stroke="#ca8a04" stroke-width="1.8"/>
+                        <text x="50" y="17" font-size="8" font-weight="700" text-anchor="middle" fill="#854d0e">${ohm}Ω</text>
+                        <rect x="38" y="43" width="24" height="12" rx="2" fill="#334155"/>
+                        <text x="50" y="52" font-size="7.5" font-weight="700" text-anchor="middle" fill="#fde047">? V</text>
+                    </svg>`
+                };
+            },
+            // 11. 전력량
+            () => {
+                const volt = pick([10, 12, 20, 24, 100]);
+                const amp = pick([2, 3, 4, 5]);
+                const hrs = pick([2, 3, 4]);
+                const wh = volt * amp * hrs;
+                return {
+                    cat: '전기 · 전력량',
+                    badgeClass: 'cat-electric',
+                    formula: '전력(W) = 전압(V) × 전류(A)  |  사용량(Wh) = 전력 × 시간',
+                    question: `전압 <b>${volt}V</b>에서 전류 <b>${amp}A</b>가 흐르는 소형 선풍기를 <b>${hrs}시간</b> 동안 사용했습니다. 소비한 전기 에너지(Wh)는 총 얼마일까요?`,
+                    unit: 'Wh',
+                    answer: `${wh} Wh (${volt} × ${amp} = ${volt * amp}W, ${volt * amp} × ${hrs} = ${wh}Wh)`
+                };
+            },
+            // 12. 건전지 직렬·병렬 연결 전압 (추가)
+            () => {
+                const count = pick([2, 3, 4, 5, 6]);
+                const isSeries = Math.random() < 0.65;
+                const totalV = isSeries ? (1.5 * count) : 1.5;
+                return {
+                    cat: '전기 · 건전지 연결',
+                    badgeClass: 'cat-electric',
+                    formula: '직렬 = 1.5V × 개수  |  병렬 = 1.5V 그대로',
+                    question: `1.5V 건전지 <b>${count}개</b>를 <b>${isSeries ? '직렬' : '병렬'}</b>로 연결했습니다. 꼬마전구에 걸리는 전체 전압은 몇 V일까요?`,
+                    unit: 'V',
+                    answer: isSeries ? `${totalV} V (1.5 × ${count} = ${totalV})` : `1.5 V (병렬은 개수와 상관없이 1.5V)`,
+                    svg: isSeries
+                        ? `<svg viewBox="0 0 104 54" class="elem3-sci-svg">
+                            <line x1="8" y1="27" x2="96" y2="27" stroke="#eab308" stroke-width="2"/>
+                            <rect x="20" y="18" width="24" height="18" rx="3" fill="#334155"/>
+                            <text x="32" y="30" font-size="7" font-weight="700" text-anchor="middle" fill="#fde047">1.5V</text>
+                            <rect x="52" y="18" width="24" height="18" rx="3" fill="#334155"/>
+                            <text x="64" y="30" font-size="7" font-weight="700" text-anchor="middle" fill="#fde047">1.5V</text>
+                            <text x="52" y="49" font-size="7.5" font-weight="700" text-anchor="middle" fill="#854d0e">직렬 ×${count}</text>
+                        </svg>`
+                        : `<svg viewBox="0 0 104 60" class="elem3-sci-svg">
+                            <path d="M16 18 L88 18 M16 42 L88 42 M16 18 L16 42 M88 18 L88 42" fill="none" stroke="#eab308" stroke-width="2"/>
+                            <rect x="38" y="10" width="28" height="15" rx="3" fill="#334155"/>
+                            <text x="52" y="20" font-size="7" font-weight="700" text-anchor="middle" fill="#fde047">1.5V</text>
+                            <rect x="38" y="34" width="28" height="15" rx="3" fill="#334155"/>
+                            <text x="52" y="44" font-size="7" font-weight="700" text-anchor="middle" fill="#fde047">1.5V</text>
+                            <text x="52" y="57" font-size="7" font-weight="700" text-anchor="middle" fill="#854d0e">병렬 ×${count}</text>
+                        </svg>`
+                };
+            },
+            // 13. 소리 · 번개·메아리
+            () => {
+                const isEcho = Math.random() < 0.5;
+                if (isEcho) {
+                    const sec = pick([2, 4, 6, 8]);
+                    const d = (340 * sec) / 2;
+                    return {
+                        cat: '소리 · 메아리',
+                        badgeClass: 'cat-electric',
+                        formula: '메아리 거리(m) = (340 × 왕복 시간) ÷ 2',
+                        question: `절벽을 향해 "야호!"라고 소리쳤더니 <b>${sec}초</b> 뒤에 메아리가 돌아왔습니다. 소리가 1초에 340m 이동할 때, 절벽까지의 거리는 몇 m일까요?`,
+                        unit: 'm',
+                        answer: `${d} m ((340 × ${sec}) ÷ 2 = ${d})`
+                    };
+                }
+                const sec = pick([2, 3, 4, 5]);
+                const d = 340 * sec;
+                return {
+                    cat: '소리 · 번개와 천둥',
+                    badgeClass: 'cat-electric',
+                    formula: '거리(m) = 340 × 걸린 시간(초)',
+                    question: `하늘에서 번개가 번쩍이고 <b>${sec}초</b> 뒤에 천둥소리가 들렸습니다. 소리가 1초에 340m 간다면 번개는 몇 m 떨어진 곳에서 쳤을까요?`,
+                    unit: 'm',
+                    answer: `${d} m (340 × ${sec} = ${d})`
+                };
+            },
+            // 14. 수중 음파 바다 깊이 (추가)
+            () => {
+                const sec = pick([2, 4, 6, 8]);
+                const depth = (1500 * sec) / 2;
+                return {
+                    cat: '소리 · 바다 깊이(소나)',
+                    badgeClass: 'cat-electric',
+                    formula: '바다 깊이(m) = (1500 × 왕복 시간) ÷ 2',
+                    question: `배에서 바닷속으로 보낸 초음파가 <b>${sec}초</b> 만에 되돌아왔습니다. 물속 소리의 속력이 1초에 1500m일 때, 이 바다의 깊이는 몇 m일까요?`,
+                    unit: 'm',
+                    answer: `${depth} m ((1500 × ${sec}) ÷ 2 = ${depth})`
+                };
+            },
+            // 15. 빛 · 거울 반사
+            () => {
+                const angle = pick([25, 30, 35, 40, 45, 50, 60]);
+                return {
+                    cat: '빛 · 거울 반사',
+                    badgeClass: 'cat-electric',
+                    formula: '입사각 = 반사각  (수직선 기준 각도)',
+                    question: `거울에 수직인 선과 <b>${angle}°</b> 각도로 빛을 비추었을 때, 반사되어 나가는 빛의 각도(반사각)와 입사각을 더하면 모두 몇 도일까요?`,
+                    unit: '°',
+                    answer: `${angle * 2}° (${angle}° + ${angle}° = ${angle * 2}°)`,
+                    svg: `<svg viewBox="0 0 96 62" class="elem3-sci-svg">
+                        <line x1="12" y1="50" x2="84" y2="50" stroke="#64748b" stroke-width="3"/>
+                        <line x1="48" y1="12" x2="48" y2="50" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,2"/>
+                        <line x1="20" y1="18" x2="48" y2="50" stroke="#ef4444" stroke-width="2"/>
+                        <line x1="48" y1="50" x2="76" y2="18" stroke="#f97316" stroke-width="2"/>
+                        <text x="38" y="34" font-size="7.5" font-weight="700" fill="#dc2626">${angle}°</text>
+                        <text x="58" y="34" font-size="7.5" font-weight="700" fill="#ea580c">?</text>
+                    </svg>`
+                };
+            },
+            // 16. 빛의 속도와 우주 거리 (추가)
+            () => {
+                const sec = pick([2, 3, 4, 5, 8, 10]);
+                const dist = 30 * sec;
+                return {
+                    cat: '빛 · 빛의 속도와 우주',
+                    badgeClass: 'cat-electric',
+                    formula: '거리(만 km) = 30만 km/s × 시간(초)',
+                    question: `빛은 1초에 약 <b>30만 km</b>를 이동합니다. 어떤 별빛이 우주선까지 <b>${sec}초</b> 걸려 도착했다면, 거리는 약 몇 만 km일까요?`,
+                    unit: '만 km',
+                    answer: `${dist}만 km (30 × ${sec} = ${dist})`
+                };
+            }
+        ],
+        earthchem: [
+            // 17. 소금물 농도 (정방향/역산)
+            () => {
+                const total = pick([100, 200, 400, 500]);
+                const pct = pick([5, 10, 15, 20, 25]);
+                const salt = (total * pct) / 100;
+                const water = total - salt;
+                const findSalt = Math.random() < 0.35;
+                if (findSalt) {
+                    return {
+                        cat: '화학 · 소금물(소금양)',
+                        badgeClass: 'cat-earthchem',
+                        formula: '소금 무게 = 소금물 전체 × 진하기(%) ÷ 100',
+                        question: `진하기가 <b>${pct}%</b>인 소금물 <b>${total}g</b> 속에는 소금이 몇 g 녹아 있을까요?`,
+                        unit: 'g',
+                        answer: `${salt} g (${total} × ${pct} ÷ 100 = ${salt})`,
+                        svg: `<svg viewBox="0 0 86 64" class="elem3-sci-svg">
+                            <path d="M22 12 L22 52 Q22 56 26 56 L60 56 Q64 56 64 52 L64 12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+                            <rect x="23" y="30" width="40" height="25" fill="#99f6e4"/>
+                            <text x="43" y="45" font-size="8" font-weight="700" text-anchor="middle" fill="#115e59">${pct}% / ${total}g</text>
+                        </svg>`
+                    };
+                }
+                return {
+                    cat: '화학 · 소금물 농도',
+                    badgeClass: 'cat-earthchem',
+                    formula: '진하기(%) = (소금 ÷ (물 + 소금)) × 100',
+                    question: `물 <b>${water}g</b>에 소금 <b>${salt}g</b>을 모두 녹여 소금물을 만들었습니다. 이 소금물의 진하기는 몇 %일까요?`,
+                    unit: '%',
+                    answer: `${pct}% ((${salt} ÷ ${total}) × 100 = ${pct})`,
+                    svg: `<svg viewBox="0 0 86 64" class="elem3-sci-svg">
+                        <path d="M22 12 L22 52 Q22 56 26 56 L60 56 Q64 56 64 52 L64 12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+                        <rect x="23" y="30" width="40" height="25" fill="#99f6e4"/>
+                        <text x="43" y="45" font-size="7.5" font-weight="700" text-anchor="middle" fill="#115e59">${water}g + ${salt}g</text>
+                    </svg>`
+                };
+            },
+            // 18. 산과 기온
+            () => {
+                const height = pick([500, 1000, 1500, 2000]);
+                const baseTemp = pick([20, 22, 24, 26, 28]);
+                const drop = (height / 100) * 0.6;
+                return {
+                    cat: '지구 · 산과 기온',
+                    badgeClass: 'cat-earthchem',
+                    formula: '내려가는 온도 = (높이 ÷ 100m) × 0.6℃',
+                    question: `산 아래 땅의 기온이 <b>${baseTemp}℃</b>일 때, 높이 <b>${height}m</b>인 산 정상에 올라가면 기온은 몇 ℃가 될까요?`,
+                    unit: '℃',
+                    answer: `${baseTemp - drop}℃ (${baseTemp} - ${drop} = ${baseTemp - drop})`
+                };
+            },
+            // 19. 달의 중력
+            () => {
+                const k = pick([4, 5, 6, 7, 8, 9, 10, 12]);
+                const earthW = k * 6;
+                return {
+                    cat: '우주 · 달의 중력',
+                    badgeClass: 'cat-earthchem',
+                    formula: '달에서의 무게 = 지구 무게 ÷ 6',
+                    question: `지구에서 몸무게가 <b>${earthW}kg</b>인 우주 비행사가 달에 도착해 저울에 올라갔습니다. 달에서의 무게는 몇 kg일까요?`,
+                    unit: 'kg',
+                    answer: `${k} kg (${earthW} ÷ 6 = ${k})`
+                };
+            },
+            // 20. 물 섞기 온도
+            () => {
+                const t1 = pick([10, 12, 14, 16, 18]);
+                const diff = pick([10, 12, 16, 20, 24]);
+                const t2 = t1 + diff;
+                const avg = (t1 + t2) / 2;
+                return {
+                    cat: '열 · 물 섞기 온도',
+                    badgeClass: 'cat-earthchem',
+                    formula: '혼합 온도 = (찬물 온도 + 뜨거운 물 온도) ÷ 2  (같은 양일 때)',
+                    question: `<b>${t1}℃</b>의 찬물 200mL와 <b>${t2}℃</b>의 뜨거운 물 200mL를 똑같은 양으로 섞었습니다. 섞은 물의 온도는 몇 ℃가 될까요?`,
+                    unit: '℃',
+                    answer: `${avg}℃ ((${t1} + ${t2}) ÷ 2 = ${avg})`
+                };
+            },
+            // 21. 섭씨(℃) → 화씨(℉) 변환 (추가)
+            () => {
+                const c = pick([0, 10, 15, 20, 25, 30, 35]);
+                const f = Math.round(c * 1.8 + 32);
+                return {
+                    cat: '열 · 섭씨→화씨 변환',
+                    badgeClass: 'cat-earthchem',
+                    formula: '화씨(℉) = 섭씨(℃) × 1.8 + 32',
+                    question: `오늘 우리나라의 기온이 섭씨 <b>${c}℃</b>입니다. 미국에서 쓰는 화씨(℉) 온도로 바꾸면 몇 ℉일까요?`,
+                    unit: '℉',
+                    answer: `${f}℉ (${c} × 1.8 + 32 = ${f})`
+                };
+            },
+            // 22. 지구 자전 각도 (추가)
+            () => {
+                const hours = pick([2, 3, 4, 5, 6, 8]);
+                const deg = hours * 15;
+                return {
+                    cat: '지구 · 자전 각도',
+                    badgeClass: 'cat-earthchem',
+                    formula: '자전 각도 = 15° × 지난 시간  (360° ÷ 24시간 = 15°)',
+                    question: `지구는 하루(24시간)에 한 바퀴(360°) 자전합니다. <b>${hours}시간</b>이 지났을 때 지구는 몇 도(°) 회전했을까요?`,
+                    unit: '°',
+                    answer: `${deg}° (15 × ${hours} = ${deg})`,
+                    svg: `<svg viewBox="0 0 86 64" class="elem3-sci-svg">
+                        <circle cx="43" cy="32" r="21" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+                        <path d="M27 25 Q35 20 42 26 T52 38" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M20 12 A28 28 0 0 1 66 12" fill="none" stroke="#f59e0b" stroke-width="2"/>
+                        <polygon points="66,12 60,8 61,15" fill="#f59e0b"/>
+                        <text x="43" y="61" font-size="7" font-weight="700" text-anchor="middle" fill="#1d4ed8">15°/시간</text>
+                    </svg>`
+                };
+            },
+            // 23. 생물 · 인체 맥박 수 (추가)
+            () => {
+                const bpm = pick([70, 75, 80, 90, 100]);
+                const mins = pick([3, 4, 5, 6, 10]);
+                const total = bpm * mins;
+                return {
+                    cat: '생물 · 심장 박동 수',
+                    badgeClass: 'cat-earthchem',
+                    formula: '총 박동 수 = 1분 맥박 수 × 시간(분)',
+                    question: `편안히 쉴 때 1분에 <b>${bpm}번</b> 뛰는 심장이 있습니다. <b>${mins}분</b> 동안 심장은 모두 몇 번 뛸까요?`,
+                    unit: '번',
+                    answer: `${total}번 (${bpm} × ${mins} = ${total})`
+                };
+            }
+        ],
+        mathformula: [
+            // 24. 삼각형 넓이
+            () => {
+                const base = pick([6, 8, 10, 12, 14]);
+                const height = pick([4, 5, 6, 8, 10]);
+                const area = (base * height) / 2;
+                return {
+                    cat: '도형 · 삼각형 넓이',
+                    badgeClass: 'cat-math',
+                    formula: '삼각형 넓이 = (밑변 × 높이) ÷ 2',
+                    question: `밑변의 길이가 <b>${base}cm</b>이고 높이가 <b>${height}cm</b>인 삼각형이 있습니다. 이 삼각형의 넓이는 몇 cm²일까요?`,
+                    unit: 'cm²',
+                    answer: `${area} cm² ((${base} × ${height}) ÷ 2 = ${area})`,
+                    svg: `<svg viewBox="0 0 96 62" class="elem3-sci-svg">
+                        <polygon points="18,50 82,50 54,14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+                        <line x1="54" y1="14" x2="54" y2="50" stroke="#7c3aed" stroke-width="1.2" stroke-dasharray="3,2"/>
+                        <text x="50" y="59" font-size="7.5" font-weight="700" text-anchor="middle" fill="#5b21b6">${base}cm</text>
+                        <text x="66" y="34" font-size="7.5" font-weight="700" fill="#5b21b6">${height}cm</text>
+                    </svg>`
+                };
+            },
+            // 25. 사다리꼴 / 평행사변형 / 마름모 넓이 (추가)
+            () => {
+                const shape = pick(['trapezoid', 'parallelogram', 'rhombus']);
+                if (shape === 'trapezoid') {
+                    const top = pick([4, 6, 8]);
+                    const bot = pick([10, 12, 14]);
+                    const h = pick([4, 5, 6, 8]);
+                    const area = ((top + bot) * h) / 2;
+                    return {
+                        cat: '도형 · 사다리꼴 넓이',
+                        badgeClass: 'cat-math',
+                        formula: '사다리꼴 넓이 = (윗변 + 아랫변) × 높이 ÷ 2',
+                        question: `윗변 <b>${top}cm</b>, 아랫변 <b>${bot}cm</b>, 높이 <b>${h}cm</b>인 사다리꼴의 넓이는 몇 cm²일까요?`,
+                        unit: 'cm²',
+                        answer: `${area} cm² ((${top} + ${bot}) × ${h} ÷ 2 = ${area})`,
+                        svg: `<svg viewBox="0 0 96 62" class="elem3-sci-svg">
+                            <polygon points="28,16 68,16 82,48 14,48" fill="#fae8ff" stroke="#a21caf" stroke-width="2"/>
+                            <text x="48" y="13" font-size="7" font-weight="700" text-anchor="middle" fill="#86198f">${top}cm</text>
+                            <text x="48" y="58" font-size="7" font-weight="700" text-anchor="middle" fill="#86198f">${bot}cm</text>
+                            <line x1="48" y1="16" x2="48" y2="48" stroke="#a21caf" stroke-width="1.2" stroke-dasharray="3,2"/>
+                            <text x="58" y="35" font-size="7" font-weight="700" fill="#86198f">${h}cm</text>
+                        </svg>`
+                    };
+                }
+                if (shape === 'rhombus') {
+                    const d1 = pick([6, 8, 10, 12]);
+                    const d2 = pick([4, 6, 8, 10]);
+                    const area = (d1 * d2) / 2;
+                    return {
+                        cat: '도형 · 마름모 넓이',
+                        badgeClass: 'cat-math',
+                        formula: '마름모 넓이 = (한 대각선 × 다른 대각선) ÷ 2',
+                        question: `두 대각선의 길이가 각각 <b>${d1}cm</b>, <b>${d2}cm</b>인 마름모의 넓이는 몇 cm²일까요?`,
+                        unit: 'cm²',
+                        answer: `${area} cm² ((${d1} × ${d2}) ÷ 2 = ${area})`,
+                        svg: `<svg viewBox="0 0 96 62" class="elem3-sci-svg">
+                            <polygon points="48,10 82,31 48,52 14,31" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+                            <line x1="48" y1="10" x2="48" y2="52" stroke="#db2777" stroke-width="1.2" stroke-dasharray="2,2"/>
+                            <line x1="14" y1="31" x2="82" y2="31" stroke="#db2777" stroke-width="1.2" stroke-dasharray="2,2"/>
+                            <text x="48" y="60" font-size="7" font-weight="700" text-anchor="middle" fill="#9d174d">${d1}cm × ${d2}cm</text>
+                        </svg>`
+                    };
+                }
+                const base = pick([6, 8, 9, 10, 12]);
+                const h = pick([4, 5, 6, 7, 8]);
+                return {
+                    cat: '도형 · 평행사변형 넓이',
+                    badgeClass: 'cat-math',
+                    formula: '평행사변형 넓이 = 밑변 × 높이',
+                    question: `밑변이 <b>${base}cm</b>이고 높이가 <b>${h}cm</b>인 평행사변형의 넓이는 몇 cm²일까요?`,
+                    unit: 'cm²',
+                    answer: `${base * h} cm² (${base} × ${h} = ${base * h})`,
+                    svg: `<svg viewBox="0 0 96 62" class="elem3-sci-svg">
+                        <polygon points="24,18 82,18 70,48 12,48" fill="#ede9fe" stroke="#6d28d9" stroke-width="2"/>
+                        <line x1="24" y1="18" x2="24" y2="48" stroke="#6d28d9" stroke-width="1.2" stroke-dasharray="3,2"/>
+                        <text x="41" y="58" font-size="7" font-weight="700" text-anchor="middle" fill="#5b21b6">${base}cm</text>
+                        <text x="34" y="36" font-size="7" font-weight="700" fill="#5b21b6">${h}cm</text>
+                    </svg>`
+                };
+            },
+            // 26. 직육면체 부피 (역산 포함)
+            () => {
+                const w = pick([3, 4, 5, 6]);
+                const d = pick([2, 3, 4, 5]);
+                const h = pick([4, 5, 6, 8]);
+                const vol = w * d * h;
+                if (Math.random() < 0.35) {
+                    return {
+                        cat: '도형 · 직육면체(높이)',
+                        badgeClass: 'cat-math',
+                        formula: '높이 = 부피 ÷ (가로 × 세로)',
+                        question: `부피가 <b>${vol}cm³</b>이고 가로 <b>${w}cm</b>, 세로 <b>${d}cm</b>인 직육면체 상자의 높이는 몇 cm일까요?`,
+                        unit: 'cm',
+                        answer: `${h} cm (${vol} ÷ (${w} × ${d}) = ${h})`,
+                        svg: `<svg viewBox="0 0 96 64" class="elem3-sci-svg">
+                            <rect x="18" y="22" width="44" height="30" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+                            <polygon points="18,22 34,10 78,10 62,22" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
+                            <polygon points="62,22 78,10 78,40 62,52" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.8"/>
+                            <text x="40" y="60" font-size="7" font-weight="700" text-anchor="middle" fill="#0369a1">${w}×${d}×?</text>
+                        </svg>`
+                    };
+                }
+                return {
+                    cat: '도형 · 직육면체 부피',
+                    badgeClass: 'cat-math',
+                    formula: '부피 = 가로 × 세로 × 높이',
+                    question: `가로 <b>${w}cm</b>, 세로 <b>${d}cm</b>, 높이 <b>${h}cm</b>인 직육면체 모양 상자의 부피는 몇 cm³일까요?`,
+                    unit: 'cm³',
+                    answer: `${vol} cm³ (${w} × ${d} × ${h} = ${vol})`,
+                    svg: `<svg viewBox="0 0 96 64" class="elem3-sci-svg">
+                        <rect x="18" y="22" width="44" height="30" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.8"/>
+                        <polygon points="18,22 34,10 78,10 62,22" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
+                        <polygon points="62,22 78,10 78,40 62,52" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.8"/>
+                        <text x="40" y="60" font-size="7" font-weight="700" text-anchor="middle" fill="#0369a1">${w}×${d}×${h}</text>
+                    </svg>`
+                };
+            },
+            // 27. 다각형 내각의 합 & 대각선 수 (추가)
+            () => {
+                const n = pick([5, 6, 7, 8, 9, 10]);
+                const nameMap = { 5: '오각형', 6: '육각형', 7: '칠각형', 8: '팔각형', 9: '구각형', 10: '십각형' };
+                const isDiag = Math.random() < 0.5;
+                if (isDiag) {
+                    const diag = (n * (n - 3)) / 2;
+                    return {
+                        cat: '도형 · 다각형 대각선',
+                        badgeClass: 'cat-math',
+                        formula: '대각선 수 = n × (n - 3) ÷ 2',
+                        question: `<b>${nameMap[n]}(${n}각형)</b>의 꼭짓점을 이어 그을 수 있는 대각선은 모두 몇 개일까요?`,
+                        unit: '개',
+                        answer: `${diag}개 (${n} × (${n} - 3) ÷ 2 = ${diag})`
+                    };
+                }
+                const angleSum = (n - 2) * 180;
+                return {
+                    cat: '도형 · 다각형 내각의 합',
+                    badgeClass: 'cat-math',
+                    formula: '내각의 합 = (꼭짓점 수 - 2) × 180°',
+                    question: `<b>${nameMap[n]}(${n}각형)</b>의 안쪽 각(내각)을 모두 더하면 몇 도(°)일까요?`,
+                    unit: '°',
+                    answer: `${angleSum}° ((${n} - 2) × 180 = ${angleSum})`
+                };
+            },
+            // 28. 가우스 덧셈
+            () => {
+                const n = pick([10, 12, 14, 16, 20, 24, 30]);
+                const sum = ((1 + n) * n) / 2;
+                return {
+                    cat: '규칙 · 가우스 덧셈',
+                    badgeClass: 'cat-math',
+                    formula: '연속된 수의 합 = (첫째 수 + 끝 수) × 개수 ÷ 2',
+                    question: `<b>1</b>부터 <b>${n}</b>까지 자연수를 빠짐없이 모두 더하면(1 + 2 + 3 + … + ${n}) 얼마가 될까요?`,
+                    unit: '',
+                    answer: `${sum} ((1 + ${n}) × ${n} ÷ 2 = ${sum})`
+                };
+            },
+            // 29. 나무 심기 (직선)
+            () => {
+                const gap = pick([5, 10, 12, 15, 20]);
+                const intervals = pick([6, 8, 9, 10, 12]);
+                const len = gap * intervals;
+                return {
+                    cat: '규칙 · 나무 심기(직선)',
+                    badgeClass: 'cat-math',
+                    formula: '나무 수 = (전체 길이 ÷ 간격) + 1  (처음과 끝 포함)',
+                    question: `길이가 <b>${len}m</b>인 곧은 도로 한쪽에 처음부터 끝까지 <b>${gap}m</b> 간격으로 나무를 심으려고 합니다. 나무는 모두 몇 그루 필요할까요?`,
+                    unit: '그루',
+                    answer: `${intervals + 1}그루 ((${len} ÷ ${gap}) + 1 = ${intervals + 1})`
+                };
+            },
+            // 30. 둥근 연못 나무 심기 (추가)
+            () => {
+                const gap = pick([4, 5, 6, 8, 10]);
+                const trees = pick([8, 10, 12, 15]);
+                const peri = gap * trees;
+                return {
+                    cat: '규칙 · 나무 심기(연못)',
+                    badgeClass: 'cat-math',
+                    formula: '둥근 둘레 나무 수 = 둘레 ÷ 간격  (+1 없음!)',
+                    question: `둘레가 <b>${peri}m</b>인 둥근 연못 주변에 <b>${gap}m</b> 간격으로 나무를 심으려고 합니다. 나무는 모두 몇 그루 필요할까요?`,
+                    unit: '그루',
+                    answer: `${trees}그루 (${peri} ÷ ${gap} = ${trees})`,
+                    svg: `<svg viewBox="0 0 86 64" class="elem3-sci-svg">
+                        <ellipse cx="43" cy="34" rx="26" ry="18" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+                        <circle cx="43" cy="14" r="4" fill="#22c55e"/>
+                        <circle cx="69" cy="34" r="4" fill="#22c55e"/>
+                        <circle cx="43" cy="54" r="4" fill="#22c55e"/>
+                        <circle cx="17" cy="34" r="4" fill="#22c55e"/>
+                        <text x="43" y="37" font-size="7" font-weight="700" text-anchor="middle" fill="#0369a1">${peri}m</text>
+                    </svg>`
+                };
+            },
+            // 31. 평균과 총합 역산 (추가)
+            () => {
+                const avg = pick([80, 82, 84, 85, 86, 88, 90]);
+                const s1 = avg - pick([4, 6, 8]);
+                const s2 = avg + pick([2, 4, 6]);
+                const s3 = avg - pick([2, 3, 5]);
+                const s4 = avg * 4 - (s1 + s2 + s3);
+                return {
+                    cat: '통계 · 평균과 총합 역산',
+                    badgeClass: 'cat-math',
+                    formula: '총합 = 평균 × 개수  →  남은 점수 = 총합 - 아는 점수 합',
+                    question: `네 과목 시험의 평균이 <b>${avg}점</b>입니다. 국어 <b>${s1}점</b>, 영어 <b>${s2}점</b>, 과학 <b>${s3}점</b>일 때, 수학 점수는 몇 점일까요?`,
+                    unit: '점',
+                    answer: `${s4}점 (${avg}×4 - (${s1}+${s2}+${s3}) = ${s4})`
+                };
+            },
+            // 32. 합과 차 공식 (추가)
+            () => {
+                const big = pick([18, 22, 24, 26, 28, 30, 34]);
+                const diff = pick([4, 6, 8, 10, 12]);
+                const small = big - diff;
+                const sum = big + small;
+                const askBig = Math.random() < 0.5;
+                return {
+                    cat: '규칙 · 합과 차 공식',
+                    badgeClass: 'cat-math',
+                    formula: '큰 수 = (합 + 차) ÷ 2  |  작은 수 = (합 - 차) ÷ 2',
+                    question: `두 수의 합이 <b>${sum}</b>이고, 두 수의 차가 <b>${diff}</b>입니다. 두 수 중 <b>${askBig ? '큰 수' : '작은 수'}</b>는 얼마일까요?`,
+                    unit: '',
+                    answer: askBig ? `${big} ((${sum} + ${diff}) ÷ 2 = ${big})` : `${small} ((${sum} - ${diff}) ÷ 2 = ${small})`
+                };
+            },
+            // 33. 악수 공식
+            () => {
+                const people = pick([5, 6, 7, 8, 9, 10]);
+                const count = (people * (people - 1)) / 2;
+                return {
+                    cat: '경우의 수 · 악수 공식',
+                    badgeClass: 'cat-math',
+                    formula: '악수 횟수 = 사람 수 × (사람 수 - 1) ÷ 2',
+                    question: `모임에 친구 <b>${people}명</b>이 모였습니다. 모든 친구가 서로 한 번씩만 악수를 한다면 악수는 총 몇 번 하게 될까요?`,
+                    unit: '번',
+                    answer: `${count}번 (${people} × ${people - 1} ÷ 2 = ${count})`
+                };
+            }
+        ]
+    };
+
+    const activePools = [];
+    if (usePhysics) activePools.push(pools.physics);
+    if (useElectric) activePools.push(pools.electric);
+    if (useEarthChem) activePools.push(pools.earthchem);
+    if (useMathFormula) activePools.push(pools.mathformula);
+
+    if (activePools.length === 0) {
+        activePools.push(pools.physics, pools.electric, pools.earthchem, pools.mathformula);
+    }
+
+    // Pick 3 distinct problems, spreading across selected categories first
+    const shuffledPools = [...activePools].sort(() => 0.5 - Math.random());
+    const chosenQuestions = new Set();
+    const results = [];
+
+    for (let i = 0; i < 3; i++) {
+        const pool = shuffledPools[i % shuffledPools.length];
+        const shuffledGen = [...pool].sort(() => 0.5 - Math.random());
+        let picked = null;
+        for (const gen of shuffledGen) {
+            const candidate = gen();
+            if (!chosenQuestions.has(candidate.cat)) {
+                picked = candidate;
+                chosenQuestions.add(candidate.cat);
+                break;
+            }
+        }
+        if (!picked) {
+            picked = shuffledGen[0]();
+        }
+        results.push(picked);
+    }
+    return results;
+}
+
+function toggleElem3Answers(btn) {
+    const section = btn.closest('.elem3-sci-section');
+    if (!section) return;
+    const isShown = section.classList.toggle('show-answers');
+    btn.innerHTML = isShown
+        ? '<i class="fas fa-eye-slash"></i> 정답 숨기기'
+        : '<i class="fas fa-eye"></i> 정답 보기';
+}
+
+function renderElem3ScienceSection(target) {
+    if (!target) return;
+    target.innerHTML = '';
+    target.classList.remove('show-answers');
+
+    const header = document.createElement('div');
+    header.className = 'elem3-sec-header';
+    header.style.marginTop = '8px';
+    header.innerHTML = `
+        <div style="display:flex; align-items:center; gap:7px; flex:1; min-width:0;">
+            <i class="fas fa-flask" style="color:#0284c7;"></i>
+            <span>오늘의 과학·수학 공식 탐구</span>
+            <span style="font-size:0.75rem; font-weight:600; color:#64748b;">(위 공식을 보고 식을 세워 답을 구해 보세요!)</span>
+        </div>
+        <button type="button" class="elem3-ans-toggle-btn no-print" onclick="toggleElem3Answers(this)">
+            <i class="fas fa-eye"></i> 정답 보기
+        </button>
+    `;
+    target.appendChild(header);
+
+    const problems = generateElem3FormulaProblems();
+    const list = document.createElement('div');
+    list.className = 'elem3-sci-list';
+
+    problems.forEach((p, idx) => {
+        const card = document.createElement('div');
+        card.className = 'elem3-sci-card';
+        card.innerHTML = `
+            <div class="elem3-sci-top">
+                <span class="elem3-sci-num">${idx + 1}</span>
+                <span class="elem3-sci-cat ${p.badgeClass}">${p.cat}</span>
+                <span class="elem3-sci-formula"><i class="fas fa-lightbulb"></i> 공식: ${p.formula}</span>
+            </div>
+            <div class="elem3-sci-body">
+                <div class="elem3-sci-qwrap">
+                    <div class="elem3-sci-question">${p.question}</div>
+                    <div class="elem3-sci-answer-row">
+                        <span class="elem3-ans-label">식 &amp; 답:</span>
+                        <span class="elem3-ans-line"></span>
+                        ${p.unit ? `<span class="elem3-ans-unit">${p.unit}</span>` : ''}
+                    </div>
+                </div>
+                ${p.svg ? `<div class="elem3-sci-diagram">${p.svg}</div>` : ''}
+            </div>
+            <div class="elem3-sci-answer-key no-print">
+                <i class="fas fa-check-circle"></i> <b>정답:</b> ${p.answer || ''}
+            </div>
+        `;
+        list.appendChild(card);
+    });
+
+    target._sciAnswers = problems.map((p, idx) => ({
+        l: `${idx + 1}번 · ${p.cat}`,
+        a: p.answer || ''
+    }));
+    target.appendChild(list);
 }
