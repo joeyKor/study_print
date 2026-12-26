@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>학습지 제작소 - 스마트 교육 솔루션</title>
-    <link rel="stylesheet" href="styles.css?v=38">
+    <link rel="stylesheet" href="styles.css?v=41">
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -523,6 +523,67 @@
                         </div>
                     </div>
 
+                    <!-- Standalone Puzzle Pack Settings -->
+                    <div id="sidebar-puzzle" class="sidebar-section" style="display:none;">
+                        <button class="btn btn-outline w-100" onclick="refreshContent()" style="margin-bottom: 12px; font-weight: 700;"><i class="fas fa-sync"></i> 퍼즐 새로고침</button>
+                        <h4>퍼즐 설정</h4>
+                        <div class="sidebar-item" style="margin-bottom: 10px;">
+                            <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">퍼즐 유형</label>
+                            <select id="puzzle-type-select" class="form-select" onchange="refreshContent()">
+                                <option value="mixed" selected>종합 랜덤 (4종 혼합)</option>
+                                <option value="wed">켄켄 (연산 스도쿠)</option>
+                                <option value="sudoku">스도쿠 (4×4 / 6×6)</option>
+                                <option value="thu">숫자 피라미드</option>
+                                <option value="fri">그림 연립방정식</option>
+                                <option value="sat">비밀 번호 풀기</option>
+                                <option value="sun">거꾸로 계산 터널</option>
+                            </select>
+                        </div>
+                        <div class="sidebar-item">
+                            <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">난이도</label>
+                            <select id="puzzle-diff-select" class="form-select" onchange="refreshContent()">
+                                <option value="elem2">초등2 기초 (3×3 켄켄 · 4×4 스도쿠)</option>
+                                <option value="elem3" selected>초등3 심화 (4×4 켄켄 · 6×6 스도쿠)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Standalone Formula Sheet Settings -->
+                    <div id="sidebar-formula" class="sidebar-section" style="display:none;">
+                        <button class="btn btn-outline w-100" onclick="refreshContent()" style="margin-bottom: 12px; font-weight: 700;"><i class="fas fa-sync"></i> 문제 새로고침</button>
+                        <h4>공식 탐구 설정</h4>
+                        <div class="sidebar-item" style="margin-bottom: 10px;">
+                            <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">출제 문제 수</label>
+                            <select id="formula-count-select" class="form-select" onchange="refreshContent()">
+                                <option value="3">3문제 (여유로운 풀이 공간)</option>
+                                <option value="4" selected>4문제 (표준 A4)</option>
+                                <option value="5">5문제 (집중 연습)</option>
+                            </select>
+                        </div>
+                        <div class="sidebar-item">
+                            <label style="font-size: 0.9em; margin-bottom: 5px; display: block; font-weight: 600;">출제 영역</label>
+                            <div style="display: flex; flex-direction: column; gap: 5px; font-size: 0.85em;">
+                                <label><input type="checkbox" id="formula-sci-physics" checked onchange="refreshContent()"> 물리 (밀도·속력·에너지·보일·열량)</label>
+                                <label><input type="checkbox" id="formula-sci-electric" checked onchange="refreshContent()"> 전기·파동·빛 (옴·저항·소리·파동)</label>
+                                <label><input type="checkbox" id="formula-sci-earthchem" checked onchange="refreshContent()"> 화학·지구·생물 (농도·성분비·습도·유전)</label>
+                                <label><input type="checkbox" id="formula-sci-mathformula" checked onchange="refreshContent()"> 수학 공식 (도형·피타고라스·합차·확률)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Word Search Settings -->
+                    <div id="sidebar-wordsearch" class="sidebar-section" style="display:none;">
+                        <button class="btn btn-outline w-100" onclick="refreshContent()" style="margin-bottom: 12px; font-weight: 700;"><i class="fas fa-sync"></i> 단어판 새로고침</button>
+                        <h4>워드 서치 설정</h4>
+                        <div class="sidebar-item">
+                            <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">격자 크기 · 난이도</label>
+                            <select id="ws-size-select" class="form-select" onchange="refreshContent()">
+                                <option value="10" selected>10×10 (8단어 · 가로/세로)</option>
+                                <option value="12">12×12 (10단어 · 대각선 포함)</option>
+                            </select>
+                        </div>
+                    </div>
+
                     <!-- Zombie / Wun Study Settings -->
                     <div id="sidebar-zombie" class="sidebar-section" style="display:none;">
                         <button class="btn btn-outline w-100" onclick="refreshContent()" style="margin-bottom: 14px; font-weight: 700;"><i class="fas fa-sync"></i> 1·2페이지 문제 새로고침</button>
@@ -1034,6 +1095,7 @@
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="app.js?v=43"></script>
+    <script src="scripts/extra_worksheets.js?v=1"></script>
+    <script src="app.js?v=44"></script>
 </body>
 </html>

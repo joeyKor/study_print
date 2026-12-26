@@ -166,12 +166,14 @@
             toggleWrap.style.display = (!isSearching && activeCategory === 'all') ? 'flex' : 'none';
         }
         if (toggleBtn) {
+            const totalAll = document.querySelectorAll('.menu-section[data-section-category] .category-card').length;
+            const totalIndiv = document.querySelectorAll('.menu-section[data-section-category]:not([data-section-category="daily"]) .category-card').length;
             if (individualExpanded) {
                 toggleBtn.innerHTML = '<i class="fas fa-chevron-up"></i> 전체 학습지 접기';
             } else if (hasFavs) {
-                toggleBtn.innerHTML = '<i class="fas fa-chevron-down"></i> 전체 학습지 19개 보기';
+                toggleBtn.innerHTML = `<i class="fas fa-chevron-down"></i> 전체 학습지 ${totalAll}개 보기`;
             } else {
-                toggleBtn.innerHTML = '<i class="fas fa-chevron-down"></i> 개별 학습지 15개 전체 보기';
+                toggleBtn.innerHTML = `<i class="fas fa-chevron-down"></i> 개별 학습지 ${totalIndiv}개 전체 보기`;
             }
         }
 

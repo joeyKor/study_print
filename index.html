@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>학습지 제작소 - 스마트 교육 솔루션</title>
-    <link rel="stylesheet" href="styles.css?v=40">
+    <link rel="stylesheet" href="styles.css?v=41">
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -397,6 +397,25 @@
                                 <span class="card-tag">#기초수세기</span>
                             </div>
                         </div>
+
+                        <div class="category-card" data-card-id="math-formula" data-keywords="과학 수학 공식 탐구 밀도 속력 전기 옴의법칙 피타고라스 중등" onclick="openFormulaConfig()">
+                            <button class="favorite-btn" data-fav-id="math-formula" onclick="toggleFavorite(event, 'math-formula')">
+                                <i class="far fa-star"></i>
+                            </button>
+                            <div class="card-header-row">
+                                <div class="card-icon-box" style="background: #e0f2fe; color: #0284c7;">
+                                    <i class="fas fa-flask"></i>
+                                </div>
+                                <div>
+                                    <h3>과학·수학 공식 탐구</h3>
+                                </div>
+                            </div>
+                            <p>초등 심화~중3 핵심 48종 공식을 활용한 집중 연습지입니다.</p>
+                            <div class="card-tags">
+                                <span class="card-tag">#48종공식</span>
+                                <span class="card-tag">#정답QR</span>
+                            </div>
+                        </div>
                     </div>
                 </section>
 
@@ -470,6 +489,44 @@
                                 <span class="card-tag">#단계별미로</span>
                                 <span class="card-tag">#집중력향상</span>
                                 <span class="card-tag">#두뇌퍼즐</span>
+                            </div>
+                        </div>
+
+                        <div class="category-card" data-card-id="creative-puzzle" data-keywords="퍼즐 켄켄 스도쿠 피라미드 비밀 번호 그림 방정식 두뇌" onclick="openPuzzleConfig()">
+                            <button class="favorite-btn" data-fav-id="creative-puzzle" onclick="toggleFavorite(event, 'creative-puzzle')">
+                                <i class="far fa-star"></i>
+                            </button>
+                            <div class="card-header-row">
+                                <div class="card-icon-box" style="background: #ede9fe; color: #7c3aed;">
+                                    <i class="fas fa-puzzle-piece"></i>
+                                </div>
+                                <div>
+                                    <h3>두뇌 퍼즐 모음 (켄켄·스도쿠)</h3>
+                                </div>
+                            </div>
+                            <p>켄켄·스도쿠·피라미드·비밀 번호·그림 방정식 전용 퍼즐지입니다.</p>
+                            <div class="card-tags">
+                                <span class="card-tag">#켄켄·스도쿠</span>
+                                <span class="card-tag">#정답QR</span>
+                            </div>
+                        </div>
+
+                        <div class="category-card" data-card-id="creative-wordsearch" data-keywords="워드 서치 숨은 영단어 찾기 영어 퍼즐 word search" onclick="openWordSearchConfig()">
+                            <button class="favorite-btn" data-fav-id="creative-wordsearch" onclick="toggleFavorite(event, 'creative-wordsearch')">
+                                <i class="far fa-star"></i>
+                            </button>
+                            <div class="card-header-row">
+                                <div class="card-icon-box" style="background: #dcfce7; color: #059669;">
+                                    <i class="fas fa-search"></i>
+                                </div>
+                                <div>
+                                    <h3>숨은 영단어 찾기 (워드 서치)</h3>
+                                </div>
+                            </div>
+                            <p>격자 속에 숨은 영단어를 찾아 동그라미 치는 놀이 학습지입니다.</p>
+                            <div class="card-tags">
+                                <span class="card-tag">#워드서치</span>
+                                <span class="card-tag">#영단어놀이</span>
                             </div>
                         </div>
                     </div>
@@ -677,7 +734,8 @@
         </div>
     </div>
 
-    <script src="scripts/dashboard.js?v=4"></script>
-    <script src="app.js?v=43"></script>
+    <script src="scripts/dashboard.js?v=5"></script>
+    <script src="scripts/extra_worksheets.js?v=1"></script>
+    <script src="app.js?v=44"></script>
 </body>
 </html>

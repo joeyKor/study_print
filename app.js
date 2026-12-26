@@ -156,6 +156,33 @@ function openElem3Study() {
     generateWorksheet('elem3');
 }
 
+function openPuzzleConfig() {
+    if (!document.getElementById('worksheet-container')) {
+        location.href = 'study.html?type=puzzle';
+        return;
+    }
+    currentSubCategory = 'all';
+    generateWorksheet('puzzle');
+}
+
+function openFormulaConfig() {
+    if (!document.getElementById('worksheet-container')) {
+        location.href = 'study.html?type=formula';
+        return;
+    }
+    currentSubCategory = 'all';
+    generateWorksheet('formula');
+}
+
+function openWordSearchConfig() {
+    if (!document.getElementById('worksheet-container')) {
+        location.href = 'study.html?type=wordsearch';
+        return;
+    }
+    currentSubCategory = 'all';
+    generateWorksheet('wordsearch');
+}
+
 function openZombieStudy() {
     if (!document.getElementById('worksheet-container')) {
         location.href = 'study.html?type=zombie';
@@ -338,6 +365,15 @@ function generateWorksheet(type) {
     const elem3Sidebar = document.getElementById('sidebar-elem3');
     if (elem3Sidebar) elem3Sidebar.style.display = type === 'elem3' ? 'block' : 'none';
 
+    const puzzleSidebar = document.getElementById('sidebar-puzzle');
+    if (puzzleSidebar) puzzleSidebar.style.display = type === 'puzzle' ? 'block' : 'none';
+
+    const formulaSidebar = document.getElementById('sidebar-formula');
+    if (formulaSidebar) formulaSidebar.style.display = type === 'formula' ? 'block' : 'none';
+
+    const wordsearchSidebar = document.getElementById('sidebar-wordsearch');
+    if (wordsearchSidebar) wordsearchSidebar.style.display = type === 'wordsearch' ? 'block' : 'none';
+
     const zombieSidebar = document.getElementById('sidebar-zombie');
     if (zombieSidebar) zombieSidebar.style.display = (type === 'zombie' || type === 'wun') ? 'block' : 'none';
 
@@ -346,7 +382,7 @@ function generateWorksheet(type) {
 
     const sidebarFooter = document.querySelector('.sidebar-footer');
     if (sidebarFooter) {
-        sidebarFooter.style.display = (type === 'daily' || type === 'elem3' || type === 'zombie' || type === 'wun' || type === 'kinder6') ? 'none' : 'block';
+        sidebarFooter.style.display = (type === 'daily' || type === 'elem3' || type === 'puzzle' || type === 'formula' || type === 'wordsearch' || type === 'zombie' || type === 'wun' || type === 'kinder6') ? 'none' : 'block';
     }
 
 
@@ -530,6 +566,21 @@ function generateWorksheet(type) {
         case 'elem3':
             title.innerText = '초등3 오늘의 일일학습';
             createElem3StudySection(content);
+            break;
+
+        case 'puzzle':
+            title.innerText = '두뇌 퍼즐 모음 (켄켄·스도쿠)';
+            if (typeof createPuzzleSheetSection === 'function') createPuzzleSheetSection(content);
+            break;
+
+        case 'formula':
+            title.innerText = '과학·수학 공식 탐구';
+            if (typeof createFormulaSheetSection === 'function') createFormulaSheetSection(content);
+            break;
+
+        case 'wordsearch':
+            title.innerText = '숨은 영단어 찾기 (워드 서치)';
+            if (typeof createWordSearchSection === 'function') createWordSearchSection(content);
             break;
  
         case 'zombie':
@@ -959,6 +1010,9 @@ window.onload = () => {
             case 'customtext': openCustomTextConfig(); break;
             case 'daily': openDailyStudy(); break;
             case 'elem3': openElem3Study(); break;
+            case 'puzzle': openPuzzleConfig(); break;
+            case 'formula': openFormulaConfig(); break;
+            case 'wordsearch': openWordSearchConfig(); break;
             case 'zombie': openZombieStudy(); break;
             case 'wun': openWunStudy(); break;
             case 'kinder6': openKinder6Study(); break;
