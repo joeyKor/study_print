@@ -242,7 +242,9 @@ function createHanjaLevelSection(target, data, count) {
         // Meaning and Sound (Order: Info -> Tracing -> Practice)
         const info = document.createElement('div');
         info.className = 'hanja-meaning-info';
+        const levelBadge = item.levelLabel ? `<span class="hanja-level-mini-badge">${item.levelLabel}</span>` : '';
         info.innerHTML = `
+            ${levelBadge}
             <div class="hanja-hoon-eum">${item.hoon} <span style="color: #2563eb;">${item.eum}</span></div>
         `;
         row.appendChild(info);

@@ -1041,18 +1041,23 @@ function createDailyStudySection(container) {
 
     // 1. Hanja Section (4 random from checked levels)
     let allHanjaData = [];
-    if (document.getElementById('daily-hanja-8')?.checked && typeof HANJA_8_DATA !== 'undefined') allHanjaData.push(...HANJA_8_DATA);
-    if (document.getElementById('daily-hanja-7')?.checked && typeof HANJA_7_DATA !== 'undefined') allHanjaData.push(...HANJA_7_DATA);
-    if (document.getElementById('daily-hanja-6')?.checked && typeof HANJA_6_DATA !== 'undefined') allHanjaData.push(...HANJA_6_DATA);
-    if (document.getElementById('daily-hanja-jun5')?.checked && typeof HANJA_JUN5_DATA !== 'undefined') allHanjaData.push(...HANJA_JUN5_DATA);
-    if (document.getElementById('daily-hanja-5')?.checked && typeof HANJA_5_DATA !== 'undefined') allHanjaData.push(...HANJA_5_DATA);
-    if (document.getElementById('daily-hanja-jun4')?.checked && typeof HANJA_JUN4_DATA !== 'undefined') allHanjaData.push(...HANJA_JUN4_DATA);
-    if (document.getElementById('daily-hanja-4')?.checked && typeof HANJA_4_DATA !== 'undefined') allHanjaData.push(...HANJA_4_DATA);
-    if (document.getElementById('daily-hanja-jun3')?.checked && typeof HANJA_JUN3_DATA !== 'undefined') allHanjaData.push(...HANJA_JUN3_DATA);
-    if (document.getElementById('daily-hanja-3')?.checked && typeof HANJA_3_DATA !== 'undefined') allHanjaData.push(...HANJA_3_DATA);
+    const pushHanja = (chkId, arr, levelLabel) => {
+        if (document.getElementById(chkId)?.checked && Array.isArray(arr)) {
+            allHanjaData.push(...arr.map(x => ({ ...x, levelLabel })));
+        }
+    };
+    pushHanja('daily-hanja-8', typeof HANJA_8_DATA !== 'undefined' ? HANJA_8_DATA : null, '8급');
+    pushHanja('daily-hanja-7', typeof HANJA_7_DATA !== 'undefined' ? HANJA_7_DATA : null, '7급');
+    pushHanja('daily-hanja-6', typeof HANJA_6_DATA !== 'undefined' ? HANJA_6_DATA : null, '6급');
+    pushHanja('daily-hanja-jun5', typeof HANJA_JUN5_DATA !== 'undefined' ? HANJA_JUN5_DATA : null, '준5급');
+    pushHanja('daily-hanja-5', typeof HANJA_5_DATA !== 'undefined' ? HANJA_5_DATA : null, '5급');
+    pushHanja('daily-hanja-jun4', typeof HANJA_JUN4_DATA !== 'undefined' ? HANJA_JUN4_DATA : null, '준4급');
+    pushHanja('daily-hanja-4', typeof HANJA_4_DATA !== 'undefined' ? HANJA_4_DATA : null, '4급');
+    pushHanja('daily-hanja-jun3', typeof HANJA_JUN3_DATA !== 'undefined' ? HANJA_JUN3_DATA : null, '준3급');
+    pushHanja('daily-hanja-3', typeof HANJA_3_DATA !== 'undefined' ? HANJA_3_DATA : null, '3급');
 
     if (allHanjaData.length === 0) {
-        allHanjaData = [...(typeof HANJA_8_DATA !== 'undefined' ? HANJA_8_DATA : [])];
+        allHanjaData = (typeof HANJA_8_DATA !== 'undefined' ? HANJA_8_DATA : []).map(x => ({ ...x, levelLabel: '8급' }));
     }
 
     const randomHanja = allHanjaData.sort(() => 0.5 - Math.random()).slice(0, 4);
@@ -1493,66 +1498,99 @@ function buildRotatingBrainMath2Element(puzzleKey, isElem3) {
     const row2 = document.createElement('div');
     row2.className = 'daily-math-row2';
 
-    // 화요일: 달력 맞추기
+    // 달력 맞추기 (심화 3유형: 십자 역산 / 달 넘김 요일 / N일 뒤 요일)
     if (puzzleKey === 'tue') {
-        const useCross = Math.random() < 0.5;
-        if (useCross) {
+        const calMode = pick(['cross_reverse', 'next_month', 'days_later']);
+        const days = ['일', '월', '화', '수', '목', '금', '토'];
+
+        if (calMode === 'cross_reverse') {
             const center = Math.floor(Math.random() * 14) + 9; // 9..22
+            const totalSum = center * 5;
             const top = center - 7, bot = center + 7, left = center - 1, right = center + 1;
-            const hideMode = pick(['outer', 'mixed']);
-            const cell = (v, blank) => `<div class="bm-cal-cell ${blank ? 'blank' : ''}">${blank ? '' : v}</div>`;
+            const cell = () => `<div class="bm-cal-cell blank"></div>`;
             row2.innerHTML = `
                 <div class="bm5-top-row">
                     <span class="daily-math-qbadge">2</span>
-                    <span class="bm-puzzle-badge cal">📅 달력 십자(+) 퍼즐</span>
-                    <span class="bm-puzzle-desc">달력의 <b>위·아래는 7 차이, 양옆은 1 차이</b>! 빈칸을 채우고 다섯 수의 합을 구해 보세요.</span>
+                    <span class="bm-puzzle-badge cal">📅 달력 십자(+) 역산 퍼즐</span>
+                    <span class="bm-puzzle-desc">달력에서 십자(+) 모양 다섯 칸의 합이 <b>${totalSum}</b>입니다. 다섯 숫자를 모두 찾아보세요!</span>
                 </div>
                 <div class="bm-cal-wrap">
                     <div class="bm-cal-cross">
-                        <div class="bm-cal-empty"></div>${cell(top, true)}<div class="bm-cal-empty"></div>
-                        ${cell(left, hideMode === 'outer')}${cell(center, false)}${cell(right, hideMode === 'mixed')}
-                        <div class="bm-cal-empty"></div>${cell(bot, true)}<div class="bm-cal-empty"></div>
+                        <div class="bm-cal-empty"></div>${cell()}<div class="bm-cal-empty"></div>
+                        ${cell()}${cell()}${cell()}
+                        <div class="bm-cal-empty"></div>${cell()}<div class="bm-cal-empty"></div>
                     </div>
                     <div class="bm-cal-qbox">
-                        <div>💡 힌트: 가운데 수 <b>${center}</b></div>
-                        <div class="bm-inline-ans">다섯 칸의 합 = <span class="bm-blank-box wide"></span></div>
+                        <div style="font-size:0.95rem;"><b>다섯 칸의 합 = ${totalSum}</b></div>
+                        <div style="font-size:0.78rem; color:#64748b;">(달력의 위·아래는 7 차이, 양옆은 1 차이!)</div>
                     </div>
                 </div>
             `;
-            row2._answerLabel = '2번 · 달력 십자(+) 퍼즐';
-            row2._answerText = `위 ${top}, 왼쪽 ${left}, 가운데 ${center}, 오른쪽 ${right}, 아래 ${bot} / 합 = ${center * 5}`;
+            row2._answerLabel = '2번 · 달력 십자(+) 역산';
+            row2._answerText = `가운데 ${center} (${totalSum}÷5) / 위 ${top}, 왼 ${left}, 오른 ${right}, 아래 ${bot}`;
             return row2;
         }
-        const days = ['일', '월', '화', '수', '목', '금', '토'];
-        const startDay = Math.floor(Math.random() * 20) + 1;
+
+        if (calMode === 'next_month') {
+            const months = [
+                { m: 3, len: 31 }, { m: 4, len: 30 }, { m: 5, len: 31 },
+                { m: 6, len: 30 }, { m: 7, len: 31 }, { m: 8, len: 31 },
+                { m: 9, len: 30 }, { m: 10, len: 31 }, { m: 11, len: 30 }
+            ];
+            const picked = pick(months);
+            const startDay = Math.floor(Math.random() * 14) + 12; // 12..25
+            const nextDay = Math.floor(Math.random() * 18) + 3;   // 3..20
+            const startDowIdx = Math.floor(Math.random() * 7);
+            const diffDays = (picked.len - startDay) + nextDay;
+            const targetDow = days[(startDowIdx + diffDays) % 7];
+            row2.innerHTML = `
+                <div class="bm5-top-row">
+                    <span class="daily-math-qbadge">2</span>
+                    <span class="bm-puzzle-badge cal">📅 달력 요일 맞추기 (달 넘김)</span>
+                </div>
+                <div class="bm-cal-wordq">
+                    <div class="bm-cal-text">
+                        <b>${picked.m}월 ${startDay}일</b>이 <b>${days[startDowIdx]}요일</b>입니다. 다음 달 <b>${picked.m + 1}월 ${nextDay}일</b>은 무슨 요일일까요?
+                        <span style="font-size:0.82rem; color:#64748b;">(${picked.m}월은 ${picked.len}일까지)</span>
+                    </div>
+                    <div class="bm-cal-week-strip">
+                        ${days.map(d => `<span class="bm-dow-pill ${d === '일' ? 'sun' : d === '토' ? 'sat' : ''}">${d}</span>`).join('')}
+                    </div>
+                    <div class="bm-inline-ans" style="margin-top:4px;">정답: <span class="bm-blank-box"></span> 요일</div>
+                </div>
+            `;
+            row2._answerLabel = '2번 · 달력 요일(달 넘김)';
+            row2._answerText = `${targetDow}요일 (총 ${diffDays}일 후, 7로 나눈 나머지 ${diffDays % 7})`;
+            return row2;
+        }
+
+        // days_later: e.g., 100일 뒤, 50일 뒤, 123일 뒤
         const startDowIdx = Math.floor(Math.random() * 7);
-        const offset = isElem3 ? (Math.floor(Math.random() * 16) + 10) : (Math.floor(Math.random() * 12) + 6);
-        const targetDay = Math.min(31, startDay + offset);
-        const diffDays = targetDay - startDay;
-        const targetDow = days[(startDowIdx + diffDays) % 7];
+        const daysLater = isElem3 ? pick([50, 75, 100, 120, 150, 200]) : pick([30, 45, 50, 60, 100]);
+        const targetDow = days[(startDowIdx + daysLater) % 7];
         row2.innerHTML = `
             <div class="bm5-top-row">
                 <span class="daily-math-qbadge">2</span>
-                <span class="bm-puzzle-badge cal">📅 달력 요일 맞추기</span>
+                <span class="bm-puzzle-badge cal">📅 달력 · ${daysLater}일 뒤 요일</span>
             </div>
             <div class="bm-cal-wordq">
                 <div class="bm-cal-text">
-                    이번 달 <b>${startDay}일</b>이 <b>${days[startDowIdx]}요일</b>입니다. 같은 달 <b>${targetDay}일</b>은 무슨 요일일까요?
+                    오늘이 <b>${days[startDowIdx]}요일</b>이라면, 정확히 <b>${daysLater}일 뒤</b>는 무슨 요일일까요?
                 </div>
                 <div class="bm-cal-week-strip">
                     ${days.map(d => `<span class="bm-dow-pill ${d === '일' ? 'sun' : d === '토' ? 'sat' : ''}">${d}</span>`).join('')}
                 </div>
-                <div class="bm-inline-ans" style="margin-top:4px;">정답: <span class="bm-blank-box"></span> 요일 &nbsp;&nbsp;<span style="font-size:0.78rem; color:#64748b;">(풀이: ${targetDay} - ${startDay} = ______일을 7로 나누기)</span></div>
+                <div class="bm-inline-ans" style="margin-top:4px;">정답: <span class="bm-blank-box"></span> 요일</div>
             </div>
         `;
-        row2._answerLabel = '2번 · 달력 요일 맞추기';
-        row2._answerText = `${targetDow}요일 (${diffDays}일 차이, 7로 나눈 나머지 ${diffDays % 7})`;
+        row2._answerLabel = `2번 · ${daysLater}일 뒤 요일`;
+        row2._answerText = `${targetDow}요일 (${daysLater} ÷ 7 나머지 ${daysLater % 7})`;
         return row2;
     }
 
-    // 수요일: 켄켄 (KenKen · 연산 스도쿠) — 초등2: 3×3 / 초등3: 4×4
+    // 켄켄 (KenKen · 연산 스도쿠) — 초등2·초등3 모두 풀기 딱 좋은 3×3
     if (puzzleKey === 'wed') {
-        const N = isElem3 ? 4 : 3;
+        const N = 3;
         // 1. Build a randomized Latin square
         let grid = N === 3
             ? [[1, 2, 3], [2, 3, 1], [3, 1, 2]]
@@ -3478,18 +3516,23 @@ function createElem3StudySection(container) {
 
     // PAGE 1: Hanja (4) + Sajaseongeo (2) + Brain Math (2)
     let allHanjaData = [];
-    if (document.getElementById('elem3-hanja-8')?.checked && typeof HANJA_8_DATA !== 'undefined') allHanjaData.push(...HANJA_8_DATA);
-    if (document.getElementById('elem3-hanja-7')?.checked && typeof HANJA_7_DATA !== 'undefined') allHanjaData.push(...HANJA_7_DATA);
-    if (document.getElementById('elem3-hanja-6')?.checked && typeof HANJA_6_DATA !== 'undefined') allHanjaData.push(...HANJA_6_DATA);
-    if (document.getElementById('elem3-hanja-jun5')?.checked && typeof HANJA_JUN5_DATA !== 'undefined') allHanjaData.push(...HANJA_JUN5_DATA);
-    if (document.getElementById('elem3-hanja-5')?.checked && typeof HANJA_5_DATA !== 'undefined') allHanjaData.push(...HANJA_5_DATA);
-    if (document.getElementById('elem3-hanja-jun4')?.checked && typeof HANJA_JUN4_DATA !== 'undefined') allHanjaData.push(...HANJA_JUN4_DATA);
-    if (document.getElementById('elem3-hanja-4')?.checked && typeof HANJA_4_DATA !== 'undefined') allHanjaData.push(...HANJA_4_DATA);
-    if (document.getElementById('elem3-hanja-jun3')?.checked && typeof HANJA_JUN3_DATA !== 'undefined') allHanjaData.push(...HANJA_JUN3_DATA);
-    if (document.getElementById('elem3-hanja-3')?.checked && typeof HANJA_3_DATA !== 'undefined') allHanjaData.push(...HANJA_3_DATA);
+    const pushHanja3 = (chkId, arr, levelLabel) => {
+        if (document.getElementById(chkId)?.checked && Array.isArray(arr)) {
+            allHanjaData.push(...arr.map(x => ({ ...x, levelLabel })));
+        }
+    };
+    pushHanja3('elem3-hanja-8', typeof HANJA_8_DATA !== 'undefined' ? HANJA_8_DATA : null, '8급');
+    pushHanja3('elem3-hanja-7', typeof HANJA_7_DATA !== 'undefined' ? HANJA_7_DATA : null, '7급');
+    pushHanja3('elem3-hanja-6', typeof HANJA_6_DATA !== 'undefined' ? HANJA_6_DATA : null, '6급');
+    pushHanja3('elem3-hanja-jun5', typeof HANJA_JUN5_DATA !== 'undefined' ? HANJA_JUN5_DATA : null, '준5급');
+    pushHanja3('elem3-hanja-5', typeof HANJA_5_DATA !== 'undefined' ? HANJA_5_DATA : null, '5급');
+    pushHanja3('elem3-hanja-jun4', typeof HANJA_JUN4_DATA !== 'undefined' ? HANJA_JUN4_DATA : null, '준4급');
+    pushHanja3('elem3-hanja-4', typeof HANJA_4_DATA !== 'undefined' ? HANJA_4_DATA : null, '4급');
+    pushHanja3('elem3-hanja-jun3', typeof HANJA_JUN3_DATA !== 'undefined' ? HANJA_JUN3_DATA : null, '준3급');
+    pushHanja3('elem3-hanja-3', typeof HANJA_3_DATA !== 'undefined' ? HANJA_3_DATA : null, '3급');
 
     if (allHanjaData.length === 0) {
-        allHanjaData = [...(typeof HANJA_JUN5_DATA !== 'undefined' ? HANJA_JUN5_DATA : (typeof HANJA_8_DATA !== 'undefined' ? HANJA_8_DATA : []))];
+        allHanjaData = (typeof HANJA_JUN5_DATA !== 'undefined' ? HANJA_JUN5_DATA.map(x => ({ ...x, levelLabel: '준5급' })) : (typeof HANJA_8_DATA !== 'undefined' ? HANJA_8_DATA.map(x => ({ ...x, levelLabel: '8급' })) : []));
     }
 
     const randomHanja = allHanjaData.sort(() => 0.5 - Math.random()).slice(0, 4);
@@ -3950,6 +3993,100 @@ function generateElem3FormulaProblems() {
                     unit: 'kcal',
                     answer: `${kcal} kcal (1 × ${m} × ${dt} = ${kcal})`
                 };
+            },
+            // 49. 뉴턴 제2법칙 (F = ma)
+            () => {
+                const m = pick([2, 3, 4, 5, 6, 8]);
+                const a = pick([2, 3, 4, 5]);
+                const f = m * a;
+                if (Math.random() < 0.4) {
+                    return {
+                        cat: '뉴턴 · 가속도 (a=F÷m)',
+                        badgeClass: 'cat-physics',
+                        formula: '가속도(m/s²) = 힘(N) ÷ 질량(kg)  (F = m × a)',
+                        question: `질량이 <b>${m}kg</b>인 수레에 <b>${f}N</b>의 힘을 주었습니다. 이 수레의 가속도는 몇 m/s²일까요?`,
+                        unit: 'm/s²',
+                        answer: `${a} m/s² (${f} ÷ ${m} = ${a})`
+                    };
+                }
+                return {
+                    cat: '뉴턴 · 제2법칙 (F=ma)',
+                    badgeClass: 'cat-physics',
+                    formula: '힘(N) = 질량(kg) × 가속도(m/s²)',
+                    question: `질량이 <b>${m}kg</b>인 물체를 <b>${a}m/s²</b>의 가속도로 움직이게 하려면 몇 N의 힘이 필요할까요?`,
+                    unit: 'N',
+                    answer: `${f} N (${m} × ${a} = ${f})`
+                };
+            },
+            // 50. 가속도와 나중 속력
+            () => {
+                const v0 = pick([0, 2, 4, 5, 10]);
+                const a = pick([2, 3, 4, 5]);
+                const t = pick([3, 4, 5, 6]);
+                const v = v0 + a * t;
+                return {
+                    cat: '물리 · 가속도와 속력',
+                    badgeClass: 'cat-physics',
+                    formula: '나중 속력 = 처음 속력 + (가속도 × 시간)',
+                    question: `${v0 === 0 ? '정지해 있던' : `처음 속력 <b>${v0}m/s</b>로 가던`} 로켓이 1초에 <b>${a}m/s</b>씩 빨라집니다. <b>${t}초</b> 뒤 속력은 몇 m/s일까요?`,
+                    unit: 'm/s',
+                    answer: `${v} m/s (${v0} + ${a} × ${t} = ${v})`
+                };
+            },
+            // 51. 자유낙하 속력 & 거리 (g ≈ 10)
+            () => {
+                const t = pick([2, 3, 4, 5]);
+                if (Math.random() < 0.5) {
+                    const v = 10 * t;
+                    return {
+                        cat: '뉴턴 · 자유낙하 속력',
+                        badgeClass: 'cat-physics',
+                        formula: '낙하 속력(m/s) = 10 × 시간(초)  (g ≈ 10)',
+                        question: `높은 곳에서 공을 가만히 떨어뜨렸습니다. <b>${t}초</b> 뒤 공의 속력은 몇 m/s일까요?`,
+                        unit: 'm/s',
+                        answer: `${v} m/s (10 × ${t} = ${v})`
+                    };
+                }
+                const d = 5 * t * t;
+                return {
+                    cat: '뉴턴 · 자유낙하 거리',
+                    badgeClass: 'cat-physics',
+                    formula: '낙하 거리(m) = 5 × 시간²  (½ × 10 × t²)',
+                    question: `건물 위에서 돌을 가만히 놓았습니다. <b>${t}초</b> 동안 떨어진 거리는 몇 m일까요?`,
+                    unit: 'm',
+                    answer: `${d} m (5 × ${t}² = ${d})`
+                };
+            },
+            // 52. 운동량 (p = m × v)
+            () => {
+                const m = pick([2, 3, 4, 5, 6]);
+                const v = pick([3, 4, 5, 6, 8]);
+                const p = m * v;
+                return {
+                    cat: '뉴턴 · 운동량 (p=mv)',
+                    badgeClass: 'cat-physics',
+                    formula: '운동량(kg·m/s) = 질량(kg) × 속력(m/s)',
+                    question: `질량이 <b>${m}kg</b>인 볼링공이 <b>${v}m/s</b>의 속력으로 굴러갑니다. 이 공의 운동량은 얼마일까요?`,
+                    unit: 'kg·m/s',
+                    answer: `${p} kg·m/s (${m} × ${v} = ${p})`
+                };
+            },
+            // 53. 알짜힘 (합력)
+            () => {
+                const f1 = pick([8, 10, 12, 15, 18, 20]);
+                const f2 = pick([3, 4, 5, 6, 7]);
+                const sameDir = Math.random() < 0.4;
+                const net = sameDir ? (f1 + f2) : (f1 - f2);
+                return {
+                    cat: '뉴턴 · 알짜힘(합력)',
+                    badgeClass: 'cat-physics',
+                    formula: '같은 방향 = F₁ + F₂  |  반대 방향 = 큰 힘 - 작은 힘',
+                    question: sameDir
+                        ? `상자를 오른쪽으로 <b>${f1}N</b>과 <b>${f2}N</b> 두 힘으로 함께 밀었습니다. 알짜힘의 크기는 몇 N일까요?`
+                        : `상자를 오른쪽으로 <b>${f1}N</b>, 왼쪽으로 <b>${f2}N</b>으로 동시에 당겼습니다. 알짜힘의 크기와 방향은?`,
+                    unit: sameDir ? 'N' : 'N (방향)',
+                    answer: sameDir ? `${net} N (${f1} + ${f2})` : `${net} N, 오른쪽 (${f1} - ${f2})`
+                };
             }
         ],
         electric: [
@@ -4075,26 +4212,6 @@ function generateElem3FormulaProblems() {
                     question: `배에서 바닷속으로 보낸 초음파가 <b>${sec}초</b> 만에 되돌아왔습니다. 물속 소리의 속력이 1초에 1500m일 때, 이 바다의 깊이는 몇 m일까요?`,
                     unit: 'm',
                     answer: `${depth} m ((1500 × ${sec}) ÷ 2 = ${depth})`
-                };
-            },
-            // 15. 빛 · 거울 반사
-            () => {
-                const angle = pick([25, 30, 35, 40, 45, 50, 60]);
-                return {
-                    cat: '빛 · 거울 반사',
-                    badgeClass: 'cat-electric',
-                    formula: '입사각 = 반사각  (수직선 기준 각도)',
-                    question: `거울에 수직인 선과 <b>${angle}°</b> 각도로 빛을 비추었을 때, 반사되어 나가는 빛의 각도(반사각)와 입사각을 더하면 모두 몇 도일까요?`,
-                    unit: '°',
-                    answer: `${angle * 2}° (${angle}° + ${angle}° = ${angle * 2}°)`,
-                    svg: `<svg viewBox="0 0 96 62" class="elem3-sci-svg">
-                        <line x1="12" y1="50" x2="84" y2="50" stroke="#64748b" stroke-width="3"/>
-                        <line x1="48" y1="12" x2="48" y2="50" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3,2"/>
-                        <line x1="20" y1="18" x2="48" y2="50" stroke="#ef4444" stroke-width="2"/>
-                        <line x1="48" y1="50" x2="76" y2="18" stroke="#f97316" stroke-width="2"/>
-                        <text x="38" y="34" font-size="7.5" font-weight="700" fill="#dc2626">${angle}°</text>
-                        <text x="58" y="34" font-size="7.5" font-weight="700" fill="#ea580c">?</text>
-                    </svg>`
                 };
             },
             // 16. 빛의 속도와 우주 거리 (추가)
@@ -4321,6 +4438,45 @@ function generateElem3FormulaProblems() {
                     question: `잡종 완두(Rr×Rr)를 교배해 총 <b>${total}개</b>의 씨앗을 얻었습니다. <b>${askDom ? '둥근 완두(우성)' : '주름진 완두(열성)'}</b>는 약 몇 개일까요?`,
                     unit: '개',
                     answer: askDom ? `${domCount}개 (${total} × 3/4 = ${domCount})` : `${recCount}개 (${total} × 1/4 = ${recCount})`
+                };
+            },
+            // 54. 행성별 몸무게 비교 (화성·목성)
+            () => {
+                const isMars = Math.random() < 0.5;
+                if (isMars) {
+                    const earthW = pick([20, 25, 30, 35, 40, 45, 50]);
+                    const marsW = earthW * 0.4;
+                    return {
+                        cat: '우주 · 화성에서의 무게',
+                        badgeClass: 'cat-earthchem',
+                        formula: '화성 무게 = 지구 무게 × 0.4',
+                        question: `지구에서 몸무게가 <b>${earthW}kg</b>인 우주 비행사가 화성에 가면 무게가 몇 kg이 될까요?`,
+                        unit: 'kg',
+                        answer: `${marsW} kg (${earthW} × 0.4 = ${marsW})`
+                    };
+                }
+                const earthW = pick([20, 24, 30, 36, 40]);
+                const jupW = earthW * 2.5;
+                return {
+                    cat: '우주 · 목성에서의 무게',
+                    badgeClass: 'cat-earthchem',
+                    formula: '목성 무게 = 지구 무게 × 2.5',
+                    question: `지구에서 몸무게가 <b>${earthW}kg</b>인 사람이 중력이 강한 목성에 가면 무게가 몇 kg이 될까요?`,
+                    unit: 'kg',
+                    answer: `${jupW} kg (${earthW} × 2.5 = ${jupW})`
+                };
+            },
+            // 55. 인공위성 공전 거리
+            () => {
+                const sec = pick([5, 6, 8, 10, 12, 15]);
+                const dist = 8 * sec;
+                return {
+                    cat: '우주 · 인공위성 이동거리',
+                    badgeClass: 'cat-earthchem',
+                    formula: '거리 = 속력 × 시간  (인공위성 ≈ 8 km/s)',
+                    question: `지구 주위를 도는 인공위성이 1초에 <b>8km</b>씩 이동합니다. <b>${sec}초</b> 동안 날아간 거리는 몇 km일까요?`,
+                    unit: 'km',
+                    answer: `${dist} km (8 × ${sec} = ${dist})`
                 };
             }
         ],
@@ -4663,6 +4819,195 @@ function generateElem3FormulaProblems() {
                     question: q.text,
                     unit: '(분수)',
                     answer: q.ans
+                };
+            },
+            // 56. 원주 & 원의 넓이 (π ≈ 3)
+            () => {
+                const r = pick([2, 3, 4, 5, 6]);
+                if (Math.random() < 0.5) {
+                    const circum = 2 * r * 3;
+                    return {
+                        cat: '도형 · 원의 둘레(원주)',
+                        badgeClass: 'cat-math',
+                        formula: '원주 = 지름 × 3  (π ≈ 3 으로 계산)',
+                        question: `반지름이 <b>${r}cm</b>인 원의 둘레(원주)는 몇 cm일까요? (원주율 ≈ 3)`,
+                        unit: 'cm',
+                        answer: `${circum} cm (${r * 2} × 3 = ${circum})`
+                    };
+                }
+                const area = r * r * 3;
+                return {
+                    cat: '도형 · 원의 넓이',
+                    badgeClass: 'cat-math',
+                    formula: '원의 넓이 = 반지름 × 반지름 × 3  (π ≈ 3 으로 계산)',
+                    question: `반지름이 <b>${r}cm</b>인 원의 넓이는 몇 cm²일까요? (원주율 ≈ 3)`,
+                    unit: 'cm²',
+                    answer: `${area} cm² (${r} × ${r} × 3 = ${area})`
+                };
+            },
+            // 57. 완전제곱식 암산 (a+b)²
+            () => {
+                const a = pick([10, 20, 30, 40]);
+                const b = pick([1, 2, 3]);
+                const n = a + b;
+                const ans = n * n;
+                return {
+                    cat: '식 · 완전제곱 암산',
+                    badgeClass: 'cat-math',
+                    formula: '(a + b)² = a² + 2ab + b²',
+                    question: `완전제곱 공식을 이용해 <b>${n}²</b> (= ${n} × ${n})을 구해 보세요!`,
+                    unit: '',
+                    answer: `${ans} (${a}² + 2×${a}×${b} + ${b}² = ${a * a} + ${2 * a * b} + ${b * b})`
+                };
+            },
+            // 58. 최대공약수 · 최소공배수 관계
+            () => {
+                const b1 = pick([4, 6, 8, 9, 10]);
+                const b2 = pick([6, 8, 10, 12, 15]);
+                const gcd = (x, y) => y === 0 ? x : gcd(y, x % y);
+                if (b1 === b2) return {
+                    cat: '수 · 최소공배수(버스)',
+                    badgeClass: 'cat-math',
+                    formula: '동시 출발 간격 = 두 수의 최소공배수(LCM)',
+                    question: `A버스는 <b>6분</b>마다, B버스는 <b>8분</b>마다 출발합니다. 오전 9시에 동시에 출발했다면 몇 분 뒤에 다시 동시에 출발할까요?`,
+                    unit: '분 뒤',
+                    answer: `24분 뒤 (6과 8의 최소공배수 = 24)`
+                };
+                const lcm = (b1 * b2) / gcd(b1, b2);
+                return {
+                    cat: '수 · 최소공배수(버스)',
+                    badgeClass: 'cat-math',
+                    formula: '동시 출발 간격 = 두 수의 최소공배수(LCM)',
+                    question: `A버스는 <b>${b1}분</b>마다, B버스는 <b>${b2}분</b>마다 출발합니다. 방금 동시에 출발했다면 몇 분 뒤에 다시 동시에 출발할까요?`,
+                    unit: '분 뒤',
+                    answer: `${lcm}분 뒤 (${b1}과 ${b2}의 최소공배수 = ${lcm})`
+                };
+            },
+            // 59. 등차수열 n번째 항
+            () => {
+                const first = pick([2, 3, 4, 5, 7]);
+                const d = pick([2, 3, 4, 5]);
+                const n = pick([6, 7, 8, 9, 10]);
+                const terms = [first, first + d, first + d * 2, first + d * 3];
+                const ans = first + (n - 1) * d;
+                return {
+                    cat: '수열 · 등차수열 n번째 항',
+                    badgeClass: 'cat-math',
+                    formula: 'n번째 수 = 첫째 수 + (n - 1) × 늘어나는 수',
+                    question: `<b>${terms.join(', ')}, …</b> 처럼 일정하게 커지는 수열에서 <b>${n}번째 수</b>는 얼마일까요?`,
+                    unit: '',
+                    answer: `${ans} (${first} + (${n}-1) × ${d} = ${ans})`
+                };
+            },
+            // 60. 연속하는 홀수의 합 = n²
+            () => {
+                const n = pick([5, 6, 7, 8, 9, 10]);
+                const lastOdd = n * 2 - 1;
+                return {
+                    cat: '수열 · 홀수의 합',
+                    badgeClass: 'cat-math',
+                    formula: '1부터 n개 홀수의 합 = n × n (n²)',
+                    question: `1 + 3 + 5 + … + <b>${lastOdd}</b> 처럼 1부터 <b>${n}개의 홀수</b>를 차례대로 모두 더하면 얼마일까요?`,
+                    unit: '',
+                    answer: `${n * n} (${n}² = ${n * n})`
+                };
+            },
+            // 61. 등비수열 (박테리아/종이접기 2배·3배)
+            () => {
+                const isDouble = Math.random() < 0.65;
+                if (isDouble) {
+                    const first = pick([1, 2, 3]);
+                    const n = pick([4, 5, 6]);
+                    const ans = first * Math.pow(2, n - 1);
+                    return {
+                        cat: '수열 · 등비수열 (2배)',
+                        badgeClass: 'cat-math',
+                        formula: 'n번째 값 = 첫째 수 × 2ⁿ⁻¹  (매번 2배)',
+                        question: `처음에 <b>${first}마리</b> 있던 세균이 1시간마다 <b>2배</b>로 늘어납니다. 처음(1번째)부터 세어 <b>${n}번째(즉 ${n - 1}시간 뒤)</b>에는 몇 마리일까요?`,
+                        unit: '마리',
+                        answer: `${ans}마리 (${first} × 2^${n - 1} = ${ans})`
+                    };
+                }
+                const n = pick([3, 4, 5]);
+                const ans = Math.pow(3, n - 1);
+                return {
+                    cat: '수열 · 등비수열 (3배)',
+                    badgeClass: 'cat-math',
+                    formula: '1, 3, 9, 27, 81…  (매번 ×3)',
+                    question: `<b>1, 3, 9, …</b> 처럼 앞 수에 3을 곱해 커지는 수열에서 <b>${n}번째 수</b>는 얼마일까요?`,
+                    unit: '',
+                    answer: `${ans} (3^${n - 1} = ${ans})`
+                };
+            },
+            // 62. 피보나치 수열
+            () => {
+                const fib = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55];
+                const endIdx = pick([6, 7, 8, 9]);
+                const shown = fib.slice(endIdx - 5, endIdx);
+                const ans = fib[endIdx];
+                return {
+                    cat: '수열 · 피보나치 수열',
+                    badgeClass: 'cat-math',
+                    formula: '다음 수 = 바로 앞 두 수의 합',
+                    question: `피보나치 수열 <b>${shown.join(', ')}, ( ? )</b> 에서 빈칸에 들어갈 수는 얼마일까요?`,
+                    unit: '',
+                    answer: `${ans} (${shown[shown.length - 2]} + ${shown[shown.length - 1]} = ${ans})`
+                };
+            },
+            // 63. 통계 · 중앙값 / 최빈값 / 범위
+            () => {
+                const mode = pick(['median', 'mode', 'range']);
+                if (mode === 'median') {
+                    const nums = Array.from({ length: 5 }, () => Math.floor(Math.random() * 18) + 2);
+                    const sorted = [...nums].sort((a, b) => a - b);
+                    return {
+                        cat: '통계 · 중앙값',
+                        badgeClass: 'cat-math',
+                        formula: '중앙값 = 크기순으로 줄 세웠을 때 한가운데 값',
+                        question: `다섯 개의 자료 <b>${nums.join(', ')}</b> 의 <b>중앙값</b>은 얼마일까요?`,
+                        unit: '',
+                        answer: `${sorted[2]} (정렬: ${sorted.join(', ')})`
+                    };
+                }
+                if (mode === 'mode') {
+                    const frequent = pick([4, 6, 7, 8, 9, 10]);
+                    const others = [2, 3, 5, 11, 12].filter(v => v !== frequent).sort(() => 0.5 - Math.random()).slice(0, 3);
+                    const nums = [frequent, frequent, frequent, ...others].sort(() => 0.5 - Math.random());
+                    return {
+                        cat: '통계 · 최빈값',
+                        badgeClass: 'cat-math',
+                        formula: '최빈값 = 자료에서 가장 많이 나타난 값',
+                        question: `자료 <b>${nums.join(', ')}</b> 에서 <b>최빈값</b>은 얼마일까요?`,
+                        unit: '',
+                        answer: `${frequent} (${frequent}가 3번으로 가장 많음)`
+                    };
+                }
+                const nums = Array.from({ length: 5 }, () => Math.floor(Math.random() * 25) + 5);
+                const maxV = Math.max(...nums);
+                const minV = Math.min(...nums);
+                return {
+                    cat: '통계 · 자료의 범위',
+                    badgeClass: 'cat-math',
+                    formula: '범위 = 가장 큰 값 - 가장 작은 값',
+                    question: `자료 <b>${nums.join(', ')}</b> 의 <b>범위</b>는 얼마일까요?`,
+                    unit: '',
+                    answer: `${maxV - minV} (${maxV} - ${minV} = ${maxV - minV})`
+                };
+            },
+            // 64. 통계 · 두 모둠 합친 평균 (가중 평균 기초)
+            () => {
+                const nA = pick([10, 20]);
+                const nB = nA * 2;
+                const avgA = pick([70, 75, 80]);
+                const avgB = avgA + pick([6, 9, 12, 15]);
+                const totalAvg = (nA * avgA + nB * avgB) / (nA + nB);
+                return {
+                    cat: '통계 · 전체 평균(가중)',
+                    badgeClass: 'cat-math',
+                    formula: '전체 평균 = (전체 총점 합) ÷ (전체 인원수)',
+                    question: `A반 <b>${nA}명</b>의 평균이 <b>${avgA}점</b>이고, B반 <b>${nB}명</b>의 평균이 <b>${avgB}점</b>입니다. 두 반 전체 평균은 몇 점일까요?`,
+                    unit: '점',
+                    answer: `${totalAvg}점 ((${nA * avgA} + ${nB * avgB}) ÷ ${nA + nB} = ${totalAvg})`
                 };
             }
         ]
