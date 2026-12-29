@@ -660,10 +660,37 @@ function generateWorksheet(type) {
                 medium: '두뇌 쏙쏙 미로 찾기 (보통)',
                 hard: '도전! 탐험 미로 찾기 (어려움)'
             };
-            title.innerText = mazeSubNames[currentSubCategory] || '미로 찾기';
+            const mazeBaseTitle = mazeSubNames[currentSubCategory] || '미로 찾기';
+            title.innerText = `${mazeBaseTitle} (1/2)`;
             const mazeTheme = document.getElementById('maze-theme-select')?.value || 'puppy';
             if (typeof createMazeSection !== 'undefined') {
                 content.appendChild(createMazeSection(currentSubCategory, mazeTheme));
+
+                // Page 2 (뒷면): fresh random maze with a different theme for duplex printing!
+                const previewAreaMaze = document.querySelector('.preview-area');
+                if (previewAreaMaze) {
+                    const allMazeThemes = ['puppy', 'space', 'mouse', 'bee', 'car'];
+                    const otherThemes = allMazeThemes.filter(t => t !== mazeTheme);
+                    const theme2 = otherThemes[Math.floor(Math.random() * otherThemes.length)] || mazeTheme;
+
+                    const mazePage2 = document.createElement('div');
+                    mazePage2.className = 'paper maze-page-2';
+                    mazePage2.id = 'printable-area-page2';
+                    mazePage2.innerHTML = `
+                        <div class="worksheet-header">
+                            <div class="worksheet-title">${mazeBaseTitle} (2/2)</div>
+                            <div class="user-info-area">
+                                <div class="info-item"><span>날짜:</span><div class="info-line" style="min-width: 120px;"></div></div>
+                            </div>
+                        </div>
+                        <div id="sheet-content-page2"></div>
+                    `;
+                    const p2Content = mazePage2.querySelector('#sheet-content-page2');
+                    if (p2Content) {
+                        p2Content.appendChild(createMazeSection(currentSubCategory, theme2));
+                    }
+                    previewAreaMaze.appendChild(mazePage2);
+                }
             }
             break;
 
@@ -733,6 +760,56 @@ function loadDailyRangeSettings() {
     } catch (e) {}
 }
 
+const ELEM3_HANJA_LEVELS = ['8', '7', '6', 'jun5', '5', 'jun4', '4', 'jun3', '3'];
+
+function updateElem3HanjaPctBadges() {
+    let totalWeight = 0;
+    const active = [];
+    ELEM3_HANJA_LEVELS.forEach(lv => {
+        const chk = document.getElementById(`elem3-hanja-${lv}`);
+        const sel = document.getElementById(`elem3-hanja-w-${lv}`);
+        const w = chk?.checked ? parseInt(sel?.value || '1', 10) : 0;
+        if (sel) sel.disabled = !chk?.checked;
+        totalWeight += w;
+        active.push({ lv, w });
+    });
+    active.forEach(({ lv, w }) => {
+        const badge = document.getElementById(`elem3-hanja-pct-${lv}`);
+        if (!badge) return;
+        const pct = (totalWeight > 0 && w > 0) ? Math.round((w / totalWeight) * 100) : 0;
+        badge.textContent = `${pct}%`;
+        badge.classList.toggle('is-active', pct > 0);
+    });
+}
+
+function updateElem3EngCountBadge() {
+    const badge = document.getElementById('elem3-eng-count-badge');
+    if (!badge) return;
+    let cnt = 0;
+    for (let i = 123; i <= 145; i++) {
+        if (document.getElementById(`elem3-eng-${i}`)?.checked) cnt++;
+    }
+    badge.textContent = `${cnt}개`;
+}
+
+function onElem3HanjaChange() {
+    updateElem3HanjaPctBadges();
+    refreshContent();
+}
+
+function onElem3EngChange() {
+    updateElem3EngCountBadge();
+    refreshContent();
+}
+
+function resetElem3HanjaWeights() {
+    ELEM3_HANJA_LEVELS.forEach(lv => {
+        const sel = document.getElementById(`elem3-hanja-w-${lv}`);
+        if (sel) sel.value = '1';
+    });
+    onElem3HanjaChange();
+}
+
 function saveElem3RangeSettings() {
     const sidebar = document.getElementById('sidebar-elem3');
     if (!sidebar) return;
@@ -740,10 +817,15 @@ function saveElem3RangeSettings() {
     sidebar.querySelectorAll('input[type="checkbox"]').forEach(chk => {
         if (chk.id) checks[chk.id] = chk.checked;
     });
+    const hanjaWeights = {};
+    ELEM3_HANJA_LEVELS.forEach(lv => {
+        const sel = document.getElementById(`elem3-hanja-w-${lv}`);
+        if (sel) hanjaWeights[lv] = sel.value;
+    });
     const math2Diff = document.getElementById('elem3-math2-diff')?.value || '2';
     const math2Type = document.getElementById('elem3-math2-type')?.value || 'auto';
     try {
-        localStorage.setItem(ELEM3_RANGE_STORAGE_KEY, JSON.stringify({ checks, math2Diff, math2Type }));
+        localStorage.setItem(ELEM3_RANGE_STORAGE_KEY, JSON.stringify({ checks, hanjaWeights, math2Diff, math2Type }));
     } catch (e) {}
 }
 
@@ -752,24 +834,33 @@ function loadElem3RangeSettings() {
     if (!sidebar) return;
     try {
         const raw = localStorage.getItem(ELEM3_RANGE_STORAGE_KEY);
-        if (!raw) return;
-        const saved = JSON.parse(raw);
-        if (saved && saved.checks) {
-            sidebar.querySelectorAll('input[type="checkbox"]').forEach(chk => {
-                if (chk.id && Object.prototype.hasOwnProperty.call(saved.checks, chk.id)) {
-                    chk.checked = !!saved.checks[chk.id];
-                }
-            });
-        }
-        const math2DiffEl = document.getElementById('elem3-math2-diff');
-        if (math2DiffEl && saved.math2Diff) {
-            math2DiffEl.value = saved.math2Diff;
-        }
-        const math2TypeEl = document.getElementById('elem3-math2-type');
-        if (math2TypeEl && saved.math2Type) {
-            math2TypeEl.value = saved.math2Type;
+        if (raw) {
+            const saved = JSON.parse(raw);
+            if (saved && saved.checks) {
+                sidebar.querySelectorAll('input[type="checkbox"]').forEach(chk => {
+                    if (chk.id && Object.prototype.hasOwnProperty.call(saved.checks, chk.id)) {
+                        chk.checked = !!saved.checks[chk.id];
+                    }
+                });
+            }
+            if (saved && saved.hanjaWeights) {
+                ELEM3_HANJA_LEVELS.forEach(lv => {
+                    const sel = document.getElementById(`elem3-hanja-w-${lv}`);
+                    if (sel && saved.hanjaWeights[lv]) sel.value = saved.hanjaWeights[lv];
+                });
+            }
+            const math2DiffEl = document.getElementById('elem3-math2-diff');
+            if (math2DiffEl && saved.math2Diff) {
+                math2DiffEl.value = saved.math2Diff;
+            }
+            const math2TypeEl = document.getElementById('elem3-math2-type');
+            if (math2TypeEl && saved.math2Type) {
+                math2TypeEl.value = saved.math2Type;
+            }
         }
     } catch (e) {}
+    updateElem3HanjaPctBadges();
+    updateElem3EngCountBadge();
 }
 
 // Generators are now in scripts/ directory
@@ -3370,18 +3461,18 @@ function createKinder6StudySection(container) {
         });
         p2.appendChild(phonicsGrid);
 
-        // 3) 10 가르기 (4문제)
+        // 3) 10 가르기 (2문제) + 그림자 짝꿍 선 잇기 (1문제) + 수 크기 비교 (1문제)
         const bondTitle = document.createElement('div');
         bondTitle.className = 'child-section-title';
         bondTitle.style.borderColor = '#0ea5e9';
-        bondTitle.innerHTML = `<i class="fas fa-code-branch" style="color: #0ea5e9;"></i> 오늘의 10 가르기 (10을 두 수로 나누어 빈칸을 채워 보세요)`;
+        bondTitle.innerHTML = `<i class="fas fa-code-branch" style="color: #0ea5e9;"></i> 오늘의 10 가르기 · 그림자 잇기 · 수 비교`;
         p2.appendChild(bondTitle);
 
         const bottomGrid = document.createElement('div');
         bottomGrid.className = 'k6-bottom-grid';
 
         const usedA = new Set();
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < 2; i++) {
             let a;
             do {
                 a = Math.floor(Math.random() * 9) + 1; // 1 ~ 9
@@ -3408,6 +3499,44 @@ function createKinder6StudySection(container) {
             `;
             bottomGrid.appendChild(card);
         }
+
+        // Card 3: Shadow Matching (선 잇기)
+        const shadowPool = ['🐶', '🚗', '🦋', '🌳', '🚀', '🐘', '🐢', '🍎', '☂️', '🐟', '🌸', '🐰'];
+        const chosenShadows = [...shadowPool].sort(() => 0.5 - Math.random()).slice(0, 3);
+        let rightShadows = [...chosenShadows].sort(() => 0.5 - Math.random());
+        if (rightShadows.every((v, idx) => v === chosenShadows[idx])) {
+            rightShadows = [rightShadows[1], rightShadows[2], rightShadows[0]];
+        }
+        const shadowCard = document.createElement('div');
+        shadowCard.className = 'zombie-bond-card k6-bond-card k6-extra-card';
+        shadowCard.innerHTML = `
+            <div class="bond-type-badge k6-badge-shadow">그림자 잇기</div>
+            <div class="k6-shadow-match">
+                <div class="k6-shadow-col">
+                    ${chosenShadows.map(em => `<div class="k6-sh-item"><span>${em}</span><i class="k6-sh-dot"></i></div>`).join('')}
+                </div>
+                <div class="k6-shadow-col right">
+                    ${rightShadows.map(em => `<div class="k6-sh-item"><i class="k6-sh-dot"></i><span class="k6-silhouette">${em}</span></div>`).join('')}
+                </div>
+            </div>
+        `;
+        bottomGrid.appendChild(shadowCard);
+
+        // Card 4: Number Comparison (>, =, <)
+        const cmpRows = [];
+        for (let k = 0; k < 3; k++) {
+            const x = Math.floor(Math.random() * 12) + 1;
+            const y = (k === 2 && Math.random() < 0.35) ? x : Math.floor(Math.random() * 12) + 1;
+            cmpRows.push(`<div class="k6-cmp-row"><b>${x}</b><span class="k6-cmp-circle"></span><b>${y}</b></div>`);
+        }
+        const cmpCard = document.createElement('div');
+        cmpCard.className = 'zombie-bond-card k6-bond-card k6-extra-card';
+        cmpCard.innerHTML = `
+            <div class="bond-type-badge k6-badge-cmp">&gt; = &lt; 비교</div>
+            <div class="k6-cmp-list">${cmpRows.join('')}</div>
+        `;
+        bottomGrid.appendChild(cmpCard);
+
         p2.appendChild(bottomGrid);
 
         // 4) 심화 규칙 찾기 (긴 그림 패턴 빈칸 2개 + 숫자 뛰어세기 규칙)
@@ -3420,7 +3549,7 @@ function createKinder6StudySection(container) {
         const advGrid = document.createElement('div');
         advGrid.className = 'k6-adv-pattern-grid';
 
-        // Card 1: Complex Picture Pattern (AABBAABB or ABBCABBC with 2 blanks)
+        // Card 1: Kid-friendly Picture Pattern (Number Code Legend OR 3x3 Mini Picture Sudoku — no hard emoji drawing!)
         const advSets = [
             ['🍎', '🍌', '🍇'],
             ['⭐', '🌙', '☀️'],
@@ -3431,36 +3560,62 @@ function createKinder6StudySection(container) {
         ];
         const chosenSet = advSets[Math.floor(Math.random() * advSets.length)];
         const [pa, pb, pc] = chosenSet;
-        const patternType = Math.floor(Math.random() * 2);
-        let fullSeq = [];
-        let blankIndices = [];
-        if (patternType === 0) {
-            // A A B A A B A A [?] -> index 4, 8 blank (A, B)
-            fullSeq = [pa, pa, pb, pa, pa, pb, pa, pa, pb];
-            blankIndices = [4, 8];
-        } else {
-            // A B C C A B C C [?] -> index 5, 7 blank (B, C)
-            fullSeq = [pa, pb, pc, pc, pa, pb, pc, pc];
-            blankIndices = [2, 5];
-        }
-
         const card1 = document.createElement('div');
         card1.className = 'k6-adv-card';
-        card1.innerHTML = `
-            <div class="k6-adv-header">
-                <span class="zombie-think-badge pattern">1. 그림 규칙 찾기</span>
-                <span class="zombie-think-hint">빈칸 2곳에 알맞은 그림을 그려 넣어요!</span>
-            </div>
-            <div class="k6-adv-seq">
-                ${fullSeq.map((em, idx) => blankIndices.includes(idx)
-                    ? `<span class="k6-adv-blank-box">?</span>`
-                    : `<span class="k6-adv-emoji">${em}</span>`).join('')}
-            </div>
-            <div class="k6-adv-choices">
-                <span class="choice-label">힌트 그림:</span>
-                ${chosenSet.slice(0, patternType === 0 ? 2 : 3).map(em => `<span class="k6-adv-hint-pill">${em}</span>`).join('')}
-            </div>
-        `;
+
+        if (Math.random() < 0.5) {
+            // Format A: 어울리지 않는 하나 찾기 (분류 사고력)
+            const oddCategories = [
+                { hint: '과일이 아닌 것', items: ['🍎', '🍌', '🍇', '🍓'], odd: '🚗' },
+                { hint: '탈것이 아닌 것', items: ['🚗', '🚌', '✈️', '🚢'], odd: '🐶' },
+                { hint: '물속에 살지 않는 것', items: ['🐟', '🐳', '🦀', '🐙'], odd: '🐱' },
+                { hint: '학용품이 아닌 것', items: ['✏️', '📒', '📏', '✂️'], odd: '🍔' },
+                { hint: '동물이 아닌 것', items: ['🐶', '🐱', '🐰', '🐻'], odd: '🌸' },
+                { hint: '음식이 아닌 것', items: ['🍕', '🍔', '🍣', '🍩'], odd: '⚽' },
+                { hint: '날씨가 아닌 것', items: ['☀️', '🌧️', '❄️', '⚡'], odd: '🪑' },
+                { hint: '옷·신발이 아닌 것', items: ['👕', '👖', '🧦', '👟'], odd: '🍌' },
+                { hint: '꽃·식물이 아닌 것', items: ['🌸', '🌷', '🌻', '🍀'], odd: '🚀' },
+                { hint: '악기가 아닌 것', items: ['🎹', '🎸', '🥁', '🎺'], odd: '🐢' }
+            ];
+            const pickedCat = oddCategories[Math.floor(Math.random() * oddCategories.length)];
+            const mixedItems = [...pickedCat.items, pickedCat.odd].sort(() => 0.5 - Math.random());
+            card1.innerHTML = `
+                <div class="k6-adv-header">
+                    <span class="zombie-think-badge pattern">1. 어울리지 않는 그림</span>
+                    <span class="zombie-think-hint">종류가 다른 그림 1개에 <b>X표</b> 해요!</span>
+                </div>
+                <div class="k6-odd-row">
+                    ${mixedItems.map(em => `<span class="k6-odd-item">${em}</span>`).join('')}
+                </div>
+                <div class="k6-odd-tip">💡 나머지 4개와 <b>다른 종류</b>를 찾아보세요!</div>
+            `;
+        } else {
+            // Format B: Legend-based Circle & Number Pattern (write ①/②/③ in (가),(나) blanks)
+            const seqTemplates = [
+                { seq: [0, 1, 2, 0, 1, 2, 0, 1, 2], blanks: [4, 8] },
+                { seq: [0, 0, 1, 0, 0, 1, 0, 0, 1], blanks: [2, 7] },
+                { seq: [0, 1, 2, 2, 0, 1, 2, 2], blanks: [3, 5] }
+            ];
+            const tpl = seqTemplates[Math.floor(Math.random() * seqTemplates.length)];
+            const usedCount = Math.max(...tpl.seq) + 1;
+            const blankLabels = ['가', '나'];
+            let bIdx = 0;
+            card1.innerHTML = `
+                <div class="k6-adv-header">
+                    <span class="zombie-think-badge pattern">1. 그림 번호 규칙</span>
+                    <span class="zombie-think-hint">규칙을 찾아 <b>가·나</b>에 번호를 써요!</span>
+                </div>
+                <div class="k6-adv-seq">
+                    ${tpl.seq.map((val, idx) => tpl.blanks.includes(idx)
+                        ? `<span class="k6-adv-blank-box named">${blankLabels[bIdx++]}</span>`
+                        : `<span class="k6-adv-emoji">${chosenSet[val]}</span>`).join('')}
+                </div>
+                <div class="k6-pic-code-bar">
+                    ${chosenSet.slice(0, usedCount).map((em, i) => `<span class="k6-code-pill"><b>${i + 1}</b>=${em}</span>`).join('')}
+                    <span class="k6-code-ans-group">가:<span class="k6-mini-write"></span> 나:<span class="k6-mini-write"></span></span>
+                </div>
+            `;
+        }
         advGrid.appendChild(card1);
 
         // Card 2: Number Sequence Pattern (+2, +3, +5, or -2 skip counting with 2 blanks)
@@ -3504,6 +3659,7 @@ function toggleAllElem3Eng(selectAll) {
         const chk = document.getElementById(`elem3-eng-${i}`);
         if (chk) chk.checked = selectAll;
     }
+    updateElem3EngCountBadge();
     refreshContent();
 }
 
@@ -3514,28 +3670,51 @@ function createElem3StudySection(container) {
     if (oldPage2) oldPage2.remove();
     document.querySelectorAll('.ws-answer-qr-badge').forEach(el => el.remove());
 
-    // PAGE 1: Hanja (4) + Sajaseongeo (2) + Brain Math (2)
-    let allHanjaData = [];
-    const pushHanja3 = (chkId, arr, levelLabel) => {
-        if (document.getElementById(chkId)?.checked && Array.isArray(arr)) {
-            allHanjaData.push(...arr.map(x => ({ ...x, levelLabel })));
+    // PAGE 1: Hanja (4, weighted by per-level ratio!) + Sajaseongeo (2) + Brain Math (2)
+    const levelDefs3 = [
+        ['8', typeof HANJA_8_DATA !== 'undefined' ? HANJA_8_DATA : null, '8급'],
+        ['7', typeof HANJA_7_DATA !== 'undefined' ? HANJA_7_DATA : null, '7급'],
+        ['6', typeof HANJA_6_DATA !== 'undefined' ? HANJA_6_DATA : null, '6급'],
+        ['jun5', typeof HANJA_JUN5_DATA !== 'undefined' ? HANJA_JUN5_DATA : null, '준5급'],
+        ['5', typeof HANJA_5_DATA !== 'undefined' ? HANJA_5_DATA : null, '5급'],
+        ['jun4', typeof HANJA_JUN4_DATA !== 'undefined' ? HANJA_JUN4_DATA : null, '준4급'],
+        ['4', typeof HANJA_4_DATA !== 'undefined' ? HANJA_4_DATA : null, '4급'],
+        ['jun3', typeof HANJA_JUN3_DATA !== 'undefined' ? HANJA_JUN3_DATA : null, '준3급'],
+        ['3', typeof HANJA_3_DATA !== 'undefined' ? HANJA_3_DATA : null, '3급']
+    ];
+    let activeGroups = [];
+    levelDefs3.forEach(([key, arr, label]) => {
+        if (document.getElementById(`elem3-hanja-${key}`)?.checked && Array.isArray(arr) && arr.length > 0) {
+            const weight = Math.max(1, parseInt(document.getElementById(`elem3-hanja-w-${key}`)?.value || '1', 10));
+            const pool = [...arr].sort(() => 0.5 - Math.random()).map(x => ({ ...x, levelLabel: label }));
+            activeGroups.push({ label, weight, pool });
         }
-    };
-    pushHanja3('elem3-hanja-8', typeof HANJA_8_DATA !== 'undefined' ? HANJA_8_DATA : null, '8급');
-    pushHanja3('elem3-hanja-7', typeof HANJA_7_DATA !== 'undefined' ? HANJA_7_DATA : null, '7급');
-    pushHanja3('elem3-hanja-6', typeof HANJA_6_DATA !== 'undefined' ? HANJA_6_DATA : null, '6급');
-    pushHanja3('elem3-hanja-jun5', typeof HANJA_JUN5_DATA !== 'undefined' ? HANJA_JUN5_DATA : null, '준5급');
-    pushHanja3('elem3-hanja-5', typeof HANJA_5_DATA !== 'undefined' ? HANJA_5_DATA : null, '5급');
-    pushHanja3('elem3-hanja-jun4', typeof HANJA_JUN4_DATA !== 'undefined' ? HANJA_JUN4_DATA : null, '준4급');
-    pushHanja3('elem3-hanja-4', typeof HANJA_4_DATA !== 'undefined' ? HANJA_4_DATA : null, '4급');
-    pushHanja3('elem3-hanja-jun3', typeof HANJA_JUN3_DATA !== 'undefined' ? HANJA_JUN3_DATA : null, '준3급');
-    pushHanja3('elem3-hanja-3', typeof HANJA_3_DATA !== 'undefined' ? HANJA_3_DATA : null, '3급');
-
-    if (allHanjaData.length === 0) {
-        allHanjaData = (typeof HANJA_JUN5_DATA !== 'undefined' ? HANJA_JUN5_DATA.map(x => ({ ...x, levelLabel: '준5급' })) : (typeof HANJA_8_DATA !== 'undefined' ? HANJA_8_DATA.map(x => ({ ...x, levelLabel: '8급' })) : []));
+    });
+    if (activeGroups.length === 0) {
+        const fallback = typeof HANJA_JUN5_DATA !== 'undefined' ? HANJA_JUN5_DATA : (typeof HANJA_8_DATA !== 'undefined' ? HANJA_8_DATA : []);
+        const fallbackLabel = typeof HANJA_JUN5_DATA !== 'undefined' ? '준5급' : '8급';
+        activeGroups.push({
+            label: fallbackLabel,
+            weight: 1,
+            pool: [...fallback].sort(() => 0.5 - Math.random()).map(x => ({ ...x, levelLabel: fallbackLabel }))
+        });
     }
-
-    const randomHanja = allHanjaData.sort(() => 0.5 - Math.random()).slice(0, 4);
+    const randomHanja = [];
+    for (let k = 0; k < 4; k++) {
+        const avail = activeGroups.filter(g => g.pool.length > 0);
+        if (avail.length === 0) break;
+        const sumW = avail.reduce((acc, g) => acc + g.weight, 0);
+        let r = Math.random() * sumW;
+        let chosenGroup = avail[0];
+        for (const g of avail) {
+            r -= g.weight;
+            if (r <= 0) {
+                chosenGroup = g;
+                break;
+            }
+        }
+        randomHanja.push(chosenGroup.pool.pop());
+    }
     createHanjaLevelSection(container, randomHanja, 4);
 
     let allGosaData = [];

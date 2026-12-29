@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>학습지 제작소 - 스마트 교육 솔루션</title>
-    <link rel="stylesheet" href="styles.css?v=43">
+    <link rel="stylesheet" href="styles.css?v=47">
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -433,94 +433,146 @@
 
                     <!-- Elem3 Study Settings -->
                     <div id="sidebar-elem3" class="sidebar-section" style="display:none;">
-                        <button class="btn btn-outline w-100" onclick="refreshContent()" style="margin-bottom: 12px; font-weight: 700;"><i class="fas fa-sync"></i> 1·2페이지 문제 새로고침</button>
-                        <h4>1페이지 범위 설정</h4>
-                        <div class="sidebar-item" style="margin-bottom: 10px;">
-                            <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">연산 2번 퍼즐 유형</label>
-                            <select id="elem3-math2-type" class="form-select" onchange="refreshContent()">
-                                <option value="auto" selected>랜덤 (7종 중 무작위)</option>
-                                <option value="mon">숫자·기호 조합</option>
-                                <option value="tue">달력 맞추기</option>
-                                <option value="wed">켄켄 (연산 스도쿠)</option>
-                                <option value="thu">숫자 피라미드</option>
-                                <option value="fri">그림 연립방정식</option>
-                                <option value="sat">비밀 번호 풀기</option>
-                                <option value="sun">거꾸로 계산 터널</option>
-                            </select>
-                        </div>
-                        <div class="sidebar-item" style="margin-bottom: 10px;">
-                            <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">연산 2번 문제 난이도</label>
-                            <select id="elem3-math2-diff" class="form-select" onchange="refreshContent()">
-                                <option value="1">난이도 1 (숫자 4개 · 순서 섞기)</option>
-                                <option value="2" selected>난이도 2 (숫자 5개 · 순서 고정)</option>
-                                <option value="3">난이도 3 (숫자 5개 · 순서 섞기)</option>
-                            </select>
-                        </div>
-                        <div class="sidebar-item" style="margin-bottom: 10px;">
-                            <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">한자 급수</label>
-                            <div style="display: flex; flex-direction: column; gap: 5px; font-size: 0.85em;">
-                                <label><input type="checkbox" id="elem3-hanja-8" onchange="refreshContent()"> 한자 8급</label>
-                                <label><input type="checkbox" id="elem3-hanja-7" onchange="refreshContent()"> 한자 7급</label>
-                                <label><input type="checkbox" id="elem3-hanja-6" onchange="refreshContent()"> 한자 6급</label>
-                                <label><input type="checkbox" id="elem3-hanja-jun5" checked onchange="refreshContent()"> 한자 준5급</label>
-                                <label><input type="checkbox" id="elem3-hanja-5" onchange="refreshContent()"> 한자 5급</label>
-                                <label><input type="checkbox" id="elem3-hanja-jun4" onchange="refreshContent()"> 한자 준4급</label>
-                                <label><input type="checkbox" id="elem3-hanja-4" onchange="refreshContent()"> 한자 4급</label>
-                                <label><input type="checkbox" id="elem3-hanja-jun3" onchange="refreshContent()"> 한자 준3급</label>
-                                <label><input type="checkbox" id="elem3-hanja-3" onchange="refreshContent()"> 한자 3급</label>
-                            </div>
-                        </div>
-                        <div class="sidebar-item" style="margin-bottom: 10px;">
-                            <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">사자성어 급수</label>
-                            <div style="display: flex; flex-direction: column; gap: 5px; font-size: 0.85em;">
-                                <label><input type="checkbox" id="elem3-gosa-jun4" checked onchange="refreshContent()"> 준4급 사자성어</label>
-                                <label><input type="checkbox" id="elem3-gosa-4" onchange="refreshContent()"> 4급 사자성어</label>
-                            </div>
-                        </div>
-                        <h4 style="margin-top: 14px;">2페이지 범위 설정</h4>
-                        <div class="sidebar-item" style="margin-bottom: 10px;">
-                            <label style="font-size: 0.9em; margin-bottom: 5px; display: block; font-weight: 600;">과학·수학 공식 탐구 영역</label>
-                            <div style="display: flex; flex-direction: column; gap: 5px; font-size: 0.84em;">
-                                <label><input type="checkbox" id="elem3-sci-physics" checked onchange="refreshContent()"> 물리 (밀도·속력·지레·압력·부력)</label>
-                                <label><input type="checkbox" id="elem3-sci-electric" checked onchange="refreshContent()"> 전기·소리·빛 (옴·전력·천둥·반사)</label>
-                                <label><input type="checkbox" id="elem3-sci-earthchem" checked onchange="refreshContent()"> 화학·지구 (농도·온도·달 무게)</label>
-                                <label><input type="checkbox" id="elem3-sci-mathformula" checked onchange="refreshContent()"> 수학 공식 (도형·부피·가우스·간격·악수)</label>
-                            </div>
-                        </div>
-                        <div class="sidebar-item">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                                <label style="font-size: 0.9em; margin-bottom: 0; display: block; font-weight: 600;">영어 레슨 (123~145)</label>
-                                <div style="display: flex; gap: 4px;">
-                                    <button type="button" onclick="toggleAllElem3Eng(true)" style="padding: 2px 6px; font-size: 0.72rem; border-radius: 4px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; color: var(--text-main);">전체</button>
-                                    <button type="button" onclick="toggleAllElem3Eng(false)" style="padding: 2px 6px; font-size: 0.72rem; border-radius: 4px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; color: var(--text-main);">해제</button>
+                        <button class="btn btn-outline w-100" onclick="refreshContent()" style="margin-bottom: 10px; font-weight: 700;"><i class="fas fa-sync"></i> 1·2페이지 문제 새로고침</button>
+
+                        <details class="sb-card" open>
+                            <summary class="sb-card-summary"><i class="fas fa-calculator" style="color:#2563eb;"></i> 1P · 연산·퍼즐 설정</summary>
+                            <div class="sb-card-body">
+                                <div class="sidebar-item" style="margin-bottom: 8px;">
+                                    <label style="font-size: 0.84em; margin-bottom: 4px; display: block; font-weight: 600;">연산 2번 퍼즐 유형</label>
+                                    <select id="elem3-math2-type" class="form-select" onchange="refreshContent()">
+                                        <option value="auto" selected>랜덤 (7종 중 무작위)</option>
+                                        <option value="mon">숫자·기호 조합</option>
+                                        <option value="tue">달력 맞추기</option>
+                                        <option value="wed">켄켄 (연산 스도쿠)</option>
+                                        <option value="thu">숫자 피라미드</option>
+                                        <option value="fri">그림 연립방정식</option>
+                                        <option value="sat">비밀 번호 풀기</option>
+                                        <option value="sun">거꾸로 계산 터널</option>
+                                    </select>
+                                </div>
+                                <div class="sidebar-item" style="margin-bottom: 0;">
+                                    <label style="font-size: 0.84em; margin-bottom: 4px; display: block; font-weight: 600;">연산 2번 난이도</label>
+                                    <select id="elem3-math2-diff" class="form-select" onchange="refreshContent()">
+                                        <option value="1">난이도 1 (숫자 4개 · 섞임)</option>
+                                        <option value="2" selected>난이도 2 (숫자 5개 · 순서고정)</option>
+                                        <option value="3">난이도 3 (숫자 5개 · 섞임)</option>
+                                    </select>
                                 </div>
                             </div>
-                            <div class="daily-eng-grid">
-                                <label><input type="checkbox" id="elem3-eng-123" checked onchange="refreshContent()"> Junior 123</label>
-                                <label><input type="checkbox" id="elem3-eng-124" checked onchange="refreshContent()"> Junior 124</label>
-                                <label><input type="checkbox" id="elem3-eng-125" checked onchange="refreshContent()"> Junior 125</label>
-                                <label><input type="checkbox" id="elem3-eng-126" checked onchange="refreshContent()"> Junior 126</label>
-                                <label><input type="checkbox" id="elem3-eng-127" checked onchange="refreshContent()"> Junior 127</label>
-                                <label><input type="checkbox" id="elem3-eng-128" checked onchange="refreshContent()"> Junior 128</label>
-                                <label><input type="checkbox" id="elem3-eng-129" checked onchange="refreshContent()"> Junior 129</label>
-                                <label><input type="checkbox" id="elem3-eng-130" checked onchange="refreshContent()"> Junior 130</label>
-                                <label><input type="checkbox" id="elem3-eng-131" checked onchange="refreshContent()"> Junior 131</label>
-                                <label><input type="checkbox" id="elem3-eng-132" checked onchange="refreshContent()"> Junior 132</label>
-                                <label><input type="checkbox" id="elem3-eng-133" checked onchange="refreshContent()"> Junior 133</label>
-                                <label><input type="checkbox" id="elem3-eng-134" checked onchange="refreshContent()"> Junior 134</label>
-                                <label><input type="checkbox" id="elem3-eng-135" checked onchange="refreshContent()"> Junior 135</label>
-                                <label><input type="checkbox" id="elem3-eng-136" checked onchange="refreshContent()"> Junior 136</label>
-                                <label><input type="checkbox" id="elem3-eng-137" checked onchange="refreshContent()"> Junior 137</label>
-                                <label><input type="checkbox" id="elem3-eng-138" checked onchange="refreshContent()"> Junior 138</label>
-                                <label><input type="checkbox" id="elem3-eng-139" checked onchange="refreshContent()"> Junior 139</label>
-                                <label><input type="checkbox" id="elem3-eng-140" checked onchange="refreshContent()"> Junior 140</label>
-                                <label><input type="checkbox" id="elem3-eng-141" checked onchange="refreshContent()"> Junior 141</label>
-                                <label><input type="checkbox" id="elem3-eng-142" checked onchange="refreshContent()"> Junior 142</label>
-                                <label><input type="checkbox" id="elem3-eng-143" checked onchange="refreshContent()"> Junior 143</label>
-                                <label><input type="checkbox" id="elem3-eng-144" checked onchange="refreshContent()"> Junior 144</label>
-                                <label><input type="checkbox" id="elem3-eng-145" checked onchange="refreshContent()"> Junior 145</label>
+                        </details>
+
+                        <details class="sb-card" open>
+                            <summary class="sb-card-summary"><i class="fas fa-torii-gate" style="color:#7c3aed;"></i> 1P · 한자 급수 &amp; 비율</summary>
+                            <div class="sb-card-body">
+                                <div class="sb-hanja-toolbar">
+                                    <span class="sb-hint">체크 후 비중(1~5)을 조절하세요</span>
+                                    <button type="button" class="sb-mini-btn" onclick="resetElem3HanjaWeights()">비율 초기화</button>
+                                </div>
+                                <div class="sb-hanja-list">
+                                    <div class="sb-hanja-row">
+                                        <label><input type="checkbox" id="elem3-hanja-8" onchange="onElem3HanjaChange()"> 8급</label>
+                                        <select id="elem3-hanja-w-8" class="sb-weight-sel" onchange="onElem3HanjaChange()"><option value="1" selected>비중 1</option><option value="2">비중 2</option><option value="3">비중 3</option><option value="4">비중 4</option><option value="5">비중 5</option></select>
+                                        <span id="elem3-hanja-pct-8" class="sb-pct-pill">0%</span>
+                                    </div>
+                                    <div class="sb-hanja-row">
+                                        <label><input type="checkbox" id="elem3-hanja-7" onchange="onElem3HanjaChange()"> 7급</label>
+                                        <select id="elem3-hanja-w-7" class="sb-weight-sel" onchange="onElem3HanjaChange()"><option value="1" selected>비중 1</option><option value="2">비중 2</option><option value="3">비중 3</option><option value="4">비중 4</option><option value="5">비중 5</option></select>
+                                        <span id="elem3-hanja-pct-7" class="sb-pct-pill">0%</span>
+                                    </div>
+                                    <div class="sb-hanja-row">
+                                        <label><input type="checkbox" id="elem3-hanja-6" onchange="onElem3HanjaChange()"> 6급</label>
+                                        <select id="elem3-hanja-w-6" class="sb-weight-sel" onchange="onElem3HanjaChange()"><option value="1" selected>비중 1</option><option value="2">비중 2</option><option value="3">비중 3</option><option value="4">비중 4</option><option value="5">비중 5</option></select>
+                                        <span id="elem3-hanja-pct-6" class="sb-pct-pill">0%</span>
+                                    </div>
+                                    <div class="sb-hanja-row">
+                                        <label><input type="checkbox" id="elem3-hanja-jun5" checked onchange="onElem3HanjaChange()"> 준5급</label>
+                                        <select id="elem3-hanja-w-jun5" class="sb-weight-sel" onchange="onElem3HanjaChange()"><option value="1" selected>비중 1</option><option value="2">비중 2</option><option value="3">비중 3</option><option value="4">비중 4</option><option value="5">비중 5</option></select>
+                                        <span id="elem3-hanja-pct-jun5" class="sb-pct-pill">100%</span>
+                                    </div>
+                                    <div class="sb-hanja-row">
+                                        <label><input type="checkbox" id="elem3-hanja-5" onchange="onElem3HanjaChange()"> 5급</label>
+                                        <select id="elem3-hanja-w-5" class="sb-weight-sel" onchange="onElem3HanjaChange()"><option value="1" selected>비중 1</option><option value="2">비중 2</option><option value="3">비중 3</option><option value="4">비중 4</option><option value="5">비중 5</option></select>
+                                        <span id="elem3-hanja-pct-5" class="sb-pct-pill">0%</span>
+                                    </div>
+                                    <div class="sb-hanja-row">
+                                        <label><input type="checkbox" id="elem3-hanja-jun4" onchange="onElem3HanjaChange()"> 준4급</label>
+                                        <select id="elem3-hanja-w-jun4" class="sb-weight-sel" onchange="onElem3HanjaChange()"><option value="1" selected>비중 1</option><option value="2">비중 2</option><option value="3">비중 3</option><option value="4">비중 4</option><option value="5">비중 5</option></select>
+                                        <span id="elem3-hanja-pct-jun4" class="sb-pct-pill">0%</span>
+                                    </div>
+                                    <div class="sb-hanja-row">
+                                        <label><input type="checkbox" id="elem3-hanja-4" onchange="onElem3HanjaChange()"> 4급</label>
+                                        <select id="elem3-hanja-w-4" class="sb-weight-sel" onchange="onElem3HanjaChange()"><option value="1" selected>비중 1</option><option value="2">비중 2</option><option value="3">비중 3</option><option value="4">비중 4</option><option value="5">비중 5</option></select>
+                                        <span id="elem3-hanja-pct-4" class="sb-pct-pill">0%</span>
+                                    </div>
+                                    <div class="sb-hanja-row">
+                                        <label><input type="checkbox" id="elem3-hanja-jun3" onchange="onElem3HanjaChange()"> 준3급</label>
+                                        <select id="elem3-hanja-w-jun3" class="sb-weight-sel" onchange="onElem3HanjaChange()"><option value="1" selected>비중 1</option><option value="2">비중 2</option><option value="3">비중 3</option><option value="4">비중 4</option><option value="5">비중 5</option></select>
+                                        <span id="elem3-hanja-pct-jun3" class="sb-pct-pill">0%</span>
+                                    </div>
+                                    <div class="sb-hanja-row">
+                                        <label><input type="checkbox" id="elem3-hanja-3" onchange="onElem3HanjaChange()"> 3급</label>
+                                        <select id="elem3-hanja-w-3" class="sb-weight-sel" onchange="onElem3HanjaChange()"><option value="1" selected>비중 1</option><option value="2">비중 2</option><option value="3">비중 3</option><option value="4">비중 4</option><option value="5">비중 5</option></select>
+                                        <span id="elem3-hanja-pct-3" class="sb-pct-pill">0%</span>
+                                    </div>
+                                </div>
+                                <div class="sb-gosa-row">
+                                    <span style="font-size:0.8em; font-weight:700; color:#475569;">사자성어:</span>
+                                    <label><input type="checkbox" id="elem3-gosa-jun4" checked onchange="refreshContent()"> 준4급</label>
+                                    <label><input type="checkbox" id="elem3-gosa-4" onchange="refreshContent()"> 4급</label>
+                                </div>
                             </div>
-                        </div>
+                        </details>
+
+                        <details class="sb-card" open>
+                            <summary class="sb-card-summary"><i class="fas fa-flask" style="color:#0284c7;"></i> 2P · 과학·수학 공식 영역</summary>
+                            <div class="sb-card-body">
+                                <div class="sb-check-col">
+                                    <label><input type="checkbox" id="elem3-sci-physics" checked onchange="refreshContent()"> 물리 (밀도·속력·뉴턴·에너지)</label>
+                                    <label><input type="checkbox" id="elem3-sci-electric" checked onchange="refreshContent()"> 전기·파동·소리 (옴·저항·소나)</label>
+                                    <label><input type="checkbox" id="elem3-sci-earthchem" checked onchange="refreshContent()"> 화학·지구·우주·생물</label>
+                                    <label><input type="checkbox" id="elem3-sci-mathformula" checked onchange="refreshContent()"> 수학 (도형·수열·통계·확률)</label>
+                                </div>
+                            </div>
+                        </details>
+
+                        <details class="sb-card">
+                            <summary class="sb-card-summary">
+                                <span><i class="fas fa-book-open" style="color:#10b981;"></i> 2P · 영어 레슨</span>
+                                <span id="elem3-eng-count-badge" class="sb-count-badge">23개</span>
+                            </summary>
+                            <div class="sb-card-body">
+                                <div style="display: flex; justify-content: flex-end; gap: 4px; margin-bottom: 6px;">
+                                    <button type="button" class="sb-mini-btn" onclick="toggleAllElem3Eng(true)">전체 선택</button>
+                                    <button type="button" class="sb-mini-btn" onclick="toggleAllElem3Eng(false)">전체 해제</button>
+                                </div>
+                                <div class="daily-eng-grid">
+                                    <label><input type="checkbox" id="elem3-eng-123" checked onchange="onElem3EngChange()"> Junior 123</label>
+                                    <label><input type="checkbox" id="elem3-eng-124" checked onchange="onElem3EngChange()"> Junior 124</label>
+                                    <label><input type="checkbox" id="elem3-eng-125" checked onchange="onElem3EngChange()"> Junior 125</label>
+                                    <label><input type="checkbox" id="elem3-eng-126" checked onchange="onElem3EngChange()"> Junior 126</label>
+                                    <label><input type="checkbox" id="elem3-eng-127" checked onchange="onElem3EngChange()"> Junior 127</label>
+                                    <label><input type="checkbox" id="elem3-eng-128" checked onchange="onElem3EngChange()"> Junior 128</label>
+                                    <label><input type="checkbox" id="elem3-eng-129" checked onchange="onElem3EngChange()"> Junior 129</label>
+                                    <label><input type="checkbox" id="elem3-eng-130" checked onchange="onElem3EngChange()"> Junior 130</label>
+                                    <label><input type="checkbox" id="elem3-eng-131" checked onchange="onElem3EngChange()"> Junior 131</label>
+                                    <label><input type="checkbox" id="elem3-eng-132" checked onchange="onElem3EngChange()"> Junior 132</label>
+                                    <label><input type="checkbox" id="elem3-eng-133" checked onchange="onElem3EngChange()"> Junior 133</label>
+                                    <label><input type="checkbox" id="elem3-eng-134" checked onchange="onElem3EngChange()"> Junior 134</label>
+                                    <label><input type="checkbox" id="elem3-eng-135" checked onchange="onElem3EngChange()"> Junior 135</label>
+                                    <label><input type="checkbox" id="elem3-eng-136" checked onchange="onElem3EngChange()"> Junior 136</label>
+                                    <label><input type="checkbox" id="elem3-eng-137" checked onchange="onElem3EngChange()"> Junior 137</label>
+                                    <label><input type="checkbox" id="elem3-eng-138" checked onchange="onElem3EngChange()"> Junior 138</label>
+                                    <label><input type="checkbox" id="elem3-eng-139" checked onchange="onElem3EngChange()"> Junior 139</label>
+                                    <label><input type="checkbox" id="elem3-eng-140" checked onchange="onElem3EngChange()"> Junior 140</label>
+                                    <label><input type="checkbox" id="elem3-eng-141" checked onchange="onElem3EngChange()"> Junior 141</label>
+                                    <label><input type="checkbox" id="elem3-eng-142" checked onchange="onElem3EngChange()"> Junior 142</label>
+                                    <label><input type="checkbox" id="elem3-eng-143" checked onchange="onElem3EngChange()"> Junior 143</label>
+                                    <label><input type="checkbox" id="elem3-eng-144" checked onchange="onElem3EngChange()"> Junior 144</label>
+                                    <label><input type="checkbox" id="elem3-eng-145" checked onchange="onElem3EngChange()"> Junior 145</label>
+                                </div>
+                            </div>
+                        </details>
                     </div>
 
                     <!-- Standalone Puzzle Pack Settings -->
@@ -553,11 +605,20 @@
                         <button class="btn btn-outline w-100" onclick="refreshContent()" style="margin-bottom: 12px; font-weight: 700;"><i class="fas fa-sync"></i> 문제 새로고침</button>
                         <h4>공식 탐구 설정</h4>
                         <div class="sidebar-item" style="margin-bottom: 10px;">
+                            <label style="font-size: 0.9em; margin-bottom: 5px; display: block; font-weight: 600;">난이도 레벨</label>
+                            <select id="formula-level-select" class="form-select" onchange="refreshContent()">
+                                <option value="elem">초등 심화 (기초 공식)</option>
+                                <option value="mid">중등 (초등~중3 핵심 63종)</option>
+                                <option value="high">고등 (고1~고3 핵심 36종)</option>
+                                <option value="all" selected>전체 혼합 (초등~고등 99종)</option>
+                            </select>
+                        </div>
+                        <div class="sidebar-item" style="margin-bottom: 10px;">
                             <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">출제 문제 수</label>
                             <select id="formula-count-select" class="form-select" onchange="refreshContent()">
-                                <option value="3">3문제 (여유로운 풀이 공간)</option>
-                                <option value="4" selected>4문제 (표준 A4)</option>
-                                <option value="5">5문제 (집중 연습)</option>
+                                <option value="6">6문제 (2P 양면 · 쪽당 3문제)</option>
+                                <option value="8" selected>8문제 (2P 양면 · 쪽당 4문제)</option>
+                                <option value="10">10문제 (2P 양면 · 쪽당 5문제)</option>
                             </select>
                         </div>
                         <div class="sidebar-item">
@@ -1095,7 +1156,8 @@
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="scripts/extra_worksheets.js?v=1"></script>
-    <script src="app.js?v=48"></script>
+    <script src="scripts/highschool_formulas.js?v=2"></script>
+    <script src="scripts/extra_worksheets.js?v=3"></script>
+    <script src="app.js?v=52"></script>
 </body>
 </html>

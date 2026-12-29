@@ -173,36 +173,59 @@
     };
 
     // =========================================================================
-    // 2. 과학·수학 공식 탐구 전용 워크시트 (48종 공식 DB 재사용)
+    // 2. 과학·수학 공식 탐구 전용 워크시트 (2P 양면 인쇄 · 63종 공식 DB 재사용)
     // =========================================================================
+    function buildFormulaCardEl(p, num) {
+        const card = document.createElement('div');
+        card.className = 'elem3-sci-card formula-standalone-card';
+        card.innerHTML = `
+            <div class="elem3-sci-top">
+                <span class="elem3-sci-num">${num}</span>
+                <span class="elem3-sci-cat ${p.badgeClass}">${p.cat}</span>
+                <span class="elem3-sci-formula"><i class="fas fa-lightbulb"></i> 공식: ${p.formula}</span>
+            </div>
+            <div class="elem3-sci-body">
+                <div class="elem3-sci-qwrap">
+                    <div class="elem3-sci-question">${p.question}</div>
+                    <div class="elem3-sci-answer-row formula-ans-space">
+                        <span class="elem3-ans-label">식 &amp; 답:</span>
+                        <span class="elem3-ans-line"></span>
+                        ${p.unit ? `<span class="elem3-ans-unit">${p.unit}</span>` : ''}
+                    </div>
+                </div>
+                ${p.svg ? `<div class="elem3-sci-diagram">${p.svg}</div>` : ''}
+            </div>
+            <div class="pp-ans-line no-print">
+                <i class="fas fa-check-circle"></i> <b>정답:</b> ${p.answer || ''}
+            </div>
+        `;
+        return card;
+    }
+
     window.createFormulaSheetSection = function(container) {
         container.innerHTML = '';
-        const count = parseInt(document.getElementById('formula-count-select')?.value || '4', 10);
+        const oldPage2 = document.getElementById('printable-area-page2');
+        if (oldPage2) oldPage2.remove();
+        document.querySelectorAll('.ws-answer-qr-badge').forEach(el => el.remove());
 
-        const wrap = document.createElement('div');
-        wrap.className = 'extra-sheet-wrap formula-sheet-wrap';
+        const count = parseInt(document.getElementById('formula-count-select')?.value || '8', 10);
+        const level = document.getElementById('formula-level-select')?.value || 'all';
+        const perPage = Math.ceil(count / 2);
 
-        const header = document.createElement('div');
-        header.className = 'elem3-sec-header';
-        header.innerHTML = `
-            <div style="display:flex; align-items:center; gap:7px; flex:1; min-width:0;">
-                <i class="fas fa-flask" style="color:#0284c7;"></i>
-                <span>과학·수학 공식 탐구 집중 연습 (${count}문제)</span>
-                <span style="font-size:0.76rem; font-weight:600; color:#64748b;">(공식을 보고 식을 세워 답을 구해 보세요!)</span>
-            </div>
-            <button type="button" class="elem3-ans-toggle-btn no-print" onclick="toggleExtraAnswers(this)">
-                <i class="fas fa-eye"></i> 정답 보기
-            </button>
-        `;
-        wrap.appendChild(header);
-
-        // Temporarily respect #sidebar-formula checkboxes by reading them directly
         const useP = document.getElementById('formula-sci-physics')?.checked ?? true;
         const useE = document.getElementById('formula-sci-electric')?.checked ?? true;
         const useEC = document.getElementById('formula-sci-earthchem')?.checked ?? true;
         const useM = document.getElementById('formula-sci-mathformula')?.checked ?? true;
 
-        // Collect unique problems by calling generateElem3FormulaProblems repeatedly
+        const NON_ELEM_KEYWORDS = [
+            '뉴턴', '보일', '열량', '저항', '파동', '일정 성분비', '상대습도', '멘델',
+            '피타고라스', '합차', '완전제곱', '기울기', '확률', '등비', '등차수열',
+            '최소공배수', '정다각형', '뿔의', '중앙값', '최빈값', '범위', '가중',
+            '위치에너지', '운동에너지', '일률', '가속도', '자유낙하', '운동량', '알짜힘'
+        ];
+        const isElemCat = (cat) => !NON_ELEM_KEYWORDS.some(k => String(cat || '').includes(k));
+
+        // Collect unique problems respecting level & category checkboxes
         const chosen = [];
         const seenCats = new Set();
         const backupMap = [
@@ -219,64 +242,114 @@
         });
 
         let guard = 0;
-        while (chosen.length < count && guard < 25) {
+        while (chosen.length < count && guard < 80) {
             guard++;
-            const batch = (typeof generateElem3FormulaProblems === 'function')
-                ? generateElem3FormulaProblems()
-                : [];
+            let batch = [];
+            if (level === 'high') {
+                batch = (typeof generateHighSchoolFormulaBatch === 'function')
+                    ? generateHighSchoolFormulaBatch(useP, useE, useEC, useM)
+                    : [];
+            } else if (level === 'all') {
+                const useHigh = (guard % 2 === 0);
+                batch = useHigh && (typeof generateHighSchoolFormulaBatch === 'function')
+                    ? generateHighSchoolFormulaBatch(useP, useE, useEC, useM)
+                    : ((typeof generateElem3FormulaProblems === 'function') ? generateElem3FormulaProblems() : []);
+            } else {
+                batch = (typeof generateElem3FormulaProblems === 'function')
+                    ? generateElem3FormulaProblems()
+                    : [];
+            }
             for (const item of batch) {
+                if (level === 'elem' && !isElemCat(item.cat)) continue;
                 if (!seenCats.has(item.cat) && chosen.length < count) {
                     seenCats.add(item.cat);
                     chosen.push(item);
                 }
             }
         }
-        // Restore original elem3 checkboxes
         savedStates.forEach(([el, prev]) => {
             if (el && prev !== null) el.checked = prev;
         });
 
-        const list = document.createElement('div');
-        list.className = 'elem3-sci-list formula-standalone-list';
-        const qrItems = [];
+        const page1Items = chosen.slice(0, perPage);
+        const page2Items = chosen.slice(perPage);
+        const qr1 = [];
+        const qr2 = [];
 
-        chosen.forEach((p, idx) => {
-            const card = document.createElement('div');
-            card.className = 'elem3-sci-card formula-standalone-card';
-            card.innerHTML = `
-                <div class="elem3-sci-top">
-                    <span class="elem3-sci-num">${idx + 1}</span>
-                    <span class="elem3-sci-cat ${p.badgeClass}">${p.cat}</span>
-                    <span class="elem3-sci-formula"><i class="fas fa-lightbulb"></i> 공식: ${p.formula}</span>
-                </div>
-                <div class="elem3-sci-body">
-                    <div class="elem3-sci-qwrap">
-                        <div class="elem3-sci-question">${p.question}</div>
-                        <div class="elem3-sci-answer-row formula-ans-space">
-                            <span class="elem3-ans-label">식 &amp; 답:</span>
-                            <span class="elem3-ans-line"></span>
-                            ${p.unit ? `<span class="elem3-ans-unit">${p.unit}</span>` : ''}
-                        </div>
-                    </div>
-                    ${p.svg ? `<div class="elem3-sci-diagram">${p.svg}</div>` : ''}
-                </div>
-                <div class="pp-ans-line no-print">
-                    <i class="fas fa-check-circle"></i> <b>정답:</b> ${p.answer || ''}
-                </div>
-            `;
-            list.appendChild(card);
-            qrItems.push([`${idx + 1}`, typeof compactQrAnswer === 'function' ? compactQrAnswer(p.answer) : (p.answer || '')]);
+        // PAGE 1
+        const wrap1 = document.createElement('div');
+        wrap1.className = 'extra-sheet-wrap formula-sheet-wrap';
+        const header1 = document.createElement('div');
+        header1.className = 'elem3-sec-header';
+        header1.innerHTML = `
+            <div style="display:flex; align-items:center; gap:7px; flex:1; min-width:0;">
+                <i class="fas fa-flask" style="color:#0284c7;"></i>
+                <span>과학·수학 공식 탐구 (1/2 · 1~${page1Items.length}번)</span>
+            </div>
+            <button type="button" class="elem3-ans-toggle-btn no-print" onclick="toggleExtraAnswers(this)">
+                <i class="fas fa-eye"></i> 정답 보기
+            </button>
+        `;
+        wrap1.appendChild(header1);
+
+        const list1 = document.createElement('div');
+        list1.className = 'elem3-sci-list formula-standalone-list';
+        page1Items.forEach((p, idx) => {
+            const num = idx + 1;
+            list1.appendChild(buildFormulaCardEl(p, num));
+            qr1.push([`${num}`, typeof compactQrAnswer === 'function' ? compactQrAnswer(p.answer) : (p.answer || '')]);
         });
+        wrap1.appendChild(list1);
+        container.appendChild(wrap1);
 
-        wrap.appendChild(list);
-        container.appendChild(wrap);
+        // PAGE 2
+        const previewArea = document.querySelector('.preview-area');
+        if (previewArea && page2Items.length > 0) {
+            const page2Paper = document.createElement('div');
+            page2Paper.className = 'paper formula-page-2';
+            page2Paper.id = 'printable-area-page2';
 
-        const paper = document.getElementById('printable-area');
-        if (paper && typeof attachWorksheetAnswerQR === 'function') {
-            attachWorksheetAnswerQR(paper, {
-                t: '과학·수학 공식 정답지',
-                s: [['공식 탐구 정답', qrItems]]
+            const wrap2 = document.createElement('div');
+            wrap2.className = 'extra-sheet-wrap formula-sheet-wrap';
+            const header2 = document.createElement('div');
+            header2.className = 'elem3-sec-header';
+            header2.innerHTML = `
+                <div style="display:flex; align-items:center; gap:7px; flex:1; min-width:0;">
+                    <i class="fas fa-flask" style="color:#0284c7;"></i>
+                    <span>과학·수학 공식 탐구 (2/2 · ${perPage + 1}~${perPage + page2Items.length}번)</span>
+                </div>
+                <button type="button" class="elem3-ans-toggle-btn no-print" onclick="toggleExtraAnswers(this)">
+                    <i class="fas fa-eye"></i> 정답 보기
+                </button>
+            `;
+            wrap2.appendChild(header2);
+
+            const list2 = document.createElement('div');
+            list2.className = 'elem3-sci-list formula-standalone-list';
+            page2Items.forEach((p, idx) => {
+                const num = perPage + idx + 1;
+                list2.appendChild(buildFormulaCardEl(p, num));
+                qr2.push([`${num}`, typeof compactQrAnswer === 'function' ? compactQrAnswer(p.answer) : (p.answer || '')]);
             });
+            wrap2.appendChild(list2);
+
+            // Both Answer QR Codes at the bottom of Page 2: left (1P) & right (2P)
+            if (typeof createQrBadgeElement === 'function') {
+                const qrFooter = document.createElement('div');
+                qrFooter.className = 'ws-qr-footer-row formula-qr-footer';
+                qrFooter.appendChild(createQrBadgeElement({
+                    t: '공식 탐구 정답지',
+                    s: [['1P 공식 탐구', qr1]]
+                }, '1P 정답 QR'));
+                qrFooter.appendChild(createQrBadgeElement({
+                    t: '공식 탐구 정답지',
+                    s: [['2P 공식 탐구', qr2]]
+                }, '2P 정답 QR'));
+                wrap2.appendChild(qrFooter);
+            }
+
+            page2Paper.appendChild(wrap2);
+            previewArea.appendChild(page2Paper);
         }
     };
 
