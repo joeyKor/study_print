@@ -178,7 +178,7 @@ const HANGEUL_WORD_THEMES = {
         { word: '요리사', emoji: '🧑‍🍳', desc: '맛있는 요리사' }
     ],
     nature: [
-        { word: '해', emoji: '☀️', desc: '따스한 햇님' },
+        { word: '해', emoji: '☀️', desc: '따스한 해님' },
         { word: '달', emoji: '🌙', desc: '밤하늘 달님' },
         { word: '별', emoji: '⭐', desc: '반짝이는 별' },
         { word: '구름', emoji: '☁️', desc: '뭉게뭉게 구름' },

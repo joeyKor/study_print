@@ -79,7 +79,7 @@
                 const k = pick([20, 40, 50, 100, 200]);
                 const xCm = pick([10, 20, 30]);
                 const xM = xCm / 100;
-                const e = 0.5 * k * xM * xM;
+                const e = Math.round(0.5 * k * xM * xM * 100) / 100;
                 return {
                     cat: '고등 물리 · 탄성 에너지',
                     badgeClass: 'cat-physics',

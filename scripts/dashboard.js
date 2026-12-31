@@ -225,7 +225,7 @@
         });
 
         if (emptyState) {
-            emptyState.style.display = totalVisibleCards === 0 ? 'flex' : 'none';
+            emptyState.style.display = (totalVisibleCards === 0 && !shouldShowOnlyFavs) ? 'flex' : 'none';
             const termSpan = document.getElementById('empty-search-term');
             if (termSpan) termSpan.innerText = searchQuery ? `"${searchQuery}"` : '';
         }

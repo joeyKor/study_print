@@ -1422,11 +1422,15 @@ function buildMathTree(numLeaves) {
     let wrapRight = (op === '×' || op === '÷' || op === '-') && (right.op === '+' || right.op === '-');
     if (op === '÷' && (right.op === '×' || right.op === '÷')) wrapRight = true;
     
+    // Print required parentheses in the question too; without them it may be unsolvable
+    const parenHtml = (ch) => `<span class="bm1-paren">${ch}</span>`;
     if (wrapLeft) {
         leftAns = `(${leftAns})`;
+        leftHtml = `${parenHtml('(')}${leftHtml}${parenHtml(')')}`;
     }
     if (wrapRight) {
         rightAns = `(${rightAns})`;
+        rightHtml = `${parenHtml('(')}${rightHtml}${parenHtml(')')}`;
     }
     
     let circleHtml = `<span style="display: inline-block; width: 35px; height: 35px; border: 3px solid #cbd5e1; border-radius: 50%; margin: 0 10px; background: white; vertical-align: middle;"></span>`;
@@ -1584,6 +1588,41 @@ const BRAIN_MATH2_META = {
     sun: { title: '거꾸로 계산 터널' }
 };
 
+/**
+ * Counts KenKen solutions (stops at 2) so only puzzles with a single answer are printed
+ */
+function countKenKenSolutions(N, cages) {
+    const vals = Array(N * N).fill(0);
+    const cageOk = ({ cells, clue }) => {
+        const v = cells.map(i => vals[i]);
+        const target = parseInt(clue, 10);
+        const hi = Math.max(...v), lo = Math.min(...v);
+        switch (clue.slice(-1)) {
+            case '+': return v.reduce((x, y) => x + y, 0) === target;
+            case '×': return v.reduce((x, y) => x * y, 1) === target;
+            case '-': return hi - lo === target;
+            case '÷': return hi === lo * target;
+            default: return v[0] === target;
+        }
+    };
+    const fill = (idx) => {
+        if (idx === N * N) return cages.every(cageOk) ? 1 : 0;
+        const r = Math.floor(idx / N), c = idx % N;
+        let found = 0;
+        for (let v = 1; v <= N && found < 2; v++) {
+            let clash = false;
+            for (let k = 0; k < c; k++) if (vals[r * N + k] === v) clash = true;
+            for (let k = 0; k < r; k++) if (vals[k * N + c] === v) clash = true;
+            if (clash) continue;
+            vals[idx] = v;
+            found += fill(idx + 1);
+        }
+        vals[idx] = 0;
+        return found;
+    };
+    return fill(0);
+}
+
 function buildRotatingBrainMath2Element(puzzleKey, isElem3) {
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
     const row2 = document.createElement('div');
@@ -1682,8 +1721,10 @@ function buildRotatingBrainMath2Element(puzzleKey, isElem3) {
     // 켄켄 (KenKen · 연산 스도쿠) — 초등2·초등3 모두 풀기 딱 좋은 3×3
     if (puzzleKey === 'wed') {
         const N = 3;
+        let grid, cellToCage, cageClues, cageList;
+        do {
         // 1. Build a randomized Latin square
-        let grid = N === 3
+        grid = N === 3
             ? [[1, 2, 3], [2, 3, 1], [3, 1, 2]]
             : [[1, 2, 3, 4], [2, 3, 4, 1], [3, 4, 1, 2], [4, 1, 2, 3]];
         // Shuffle rows
@@ -1710,8 +1751,9 @@ function buildRotatingBrainMath2Element(puzzleKey, isElem3) {
         ];
         const cages = pick(N === 3 ? templates3 : templates4);
 
-        const cellToCage = {};
-        const cageClues = {};
+        cellToCage = {};
+        cageClues = {};
+        cageList = [];
         cages.forEach((cells, ci) => {
             const sortedCells = [...cells].sort((a, b) => a - b);
             sortedCells.forEach(idx => { cellToCage[idx] = ci; });
@@ -1737,7 +1779,9 @@ function buildRotatingBrainMath2Element(puzzleKey, isElem3) {
                 clue = (prod <= 24 && Math.random() < 0.5) ? `${prod}×` : `${sum}+`;
             }
             cageClues[sortedCells[0]] = clue;
+            cageList.push({ cells: sortedCells, clue });
         });
+        } while (countKenKenSolutions(N, cageList) !== 1);
 
         // Build HTML cells with thick cage boundaries and thin inner lines
         let cellsHtml = '';
@@ -1820,11 +1864,12 @@ function buildRotatingBrainMath2Element(puzzleKey, isElem3) {
             ['◆', '♥', '■']
         ];
         const [s1, s2, s3] = pick(symSets);
-        const a = Math.floor(Math.random() * 6) + 3; // 3..8
-        let b = Math.floor(Math.random() * 6) + 2;   // 2..7
-        let c = Math.floor(Math.random() * 7) + 2;   // 2..8
-        if (b === a) b += 1;
-        if (c === a || c === b) c += 2;
+        let a, b, c;
+        do {
+            a = Math.floor(Math.random() * 6) + 3; // 3..8
+            b = Math.floor(Math.random() * 6) + 2; // 2..7
+            c = Math.floor(Math.random() * 7) + 2; // 2..8
+        } while (a === b || b === c || a === c || a * b - c <= 0);
 
         if (isElem3) {
             // Challenging 3-variable simultaneous equations (uniquely solvable!)
@@ -1891,7 +1936,7 @@ function buildRotatingBrainMath2Element(puzzleKey, isElem3) {
         const hints = [
             { nums: [A, W1, W2], text: '숫자 1개가 맞고, <b>자리도 맞음</b>' },
             { nums: [W1, C, W3], text: '숫자 1개가 맞지만, <b>자리는 다름</b>' },
-            { nums: [C, A, W2], text: '숫자 2개가 맞지만, <b>자리는 모두 다름</b>' },
+            { nums: [B, W3, A], text: '숫자 2개가 맞지만, <b>자리는 모두 다름</b>' },
             { nums: [W1, W2, W3], text: '맞는 숫자가 <b>하나도 없음</b>' }
         ];
         row2.innerHTML = `
@@ -2118,8 +2163,18 @@ function getAnswerViewerBaseUrl() {
 }
 
 function compactQrAnswer(str) {
-    // Keep QR URL ultra-short by dropping verbose parenthetical explanations
-    return String(str || '').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    // Keep the QR URL short by dropping only the trailing explanation, e.g. "15 m/s (3 × 5 = 15)".
+    // Parentheses inside the answer itself, e.g. "(2 + 3) × 4 = 20", must stay.
+    const text = String(str || '').replace(/\s+/g, ' ').trim();
+    if (!text.endsWith(')')) return text;
+    let depth = 0;
+    for (let i = text.length - 1; i > 0; i--) {
+        if (text[i] === ')') depth++;
+        else if (text[i] === '(' && --depth === 0) {
+            return text[i - 1] === ' ' ? text.slice(0, i).trim() : text;
+        }
+    }
+    return text;
 }
 
 function createQrBadgeElement(payload, labelText = '정답 QR') {
@@ -2210,12 +2265,12 @@ const CHILD_HANGEUL_WORDS = [
     { word: '꿀벌', emoji: '🐝' },
     { word: '거북', emoji: '🐢' },
     { word: '여우', emoji: '🦊' },
-    { word: '팬더', emoji: '🐼' },
+    { word: '판다', emoji: '🐼' },
     { word: '늑대', emoji: '🐺' },
     { word: '펭귄', emoji: '🐧' },
     { word: '참새', emoji: '🐦' },
     { word: '제비', emoji: '🐦' },
-    { word: '까치', emoji: '🐧' },
+    { word: '까치', emoji: '🐦' },
     { word: '부엉', emoji: '🦉' },
     { word: '젖소', emoji: '🐄' },
     { word: '백조', emoji: '🦢' },
@@ -2294,7 +2349,7 @@ const CHILD_HANGEUL_WORDS = [
     { word: '바다', emoji: '🌊' },
     { word: '하늘', emoji: '☁️' },
     { word: '구름', emoji: '☁️' },
-    { word: '햇님', emoji: '☀️' },
+    { word: '해님', emoji: '☀️' },
     { word: '달님', emoji: '🌙' },
     { word: '별빛', emoji: '⭐' },
     { word: '나무', emoji: '🌳' },
@@ -2307,7 +2362,7 @@ const CHILD_HANGEUL_WORDS = [
     { word: '모래', emoji: '🏖️' },
     { word: '파도', emoji: '🌊' },
     { word: '호수', emoji: '🏞️' },
-    { word: '연못', emoji: '🪵' },
+    { word: '연꽃', emoji: '🪷' },
     { word: '이슬', emoji: '💧' },
     { word: '노을', emoji: '🌅' },
 
@@ -2324,14 +2379,14 @@ const CHILD_HANGEUL_WORDS = [
     { word: '비누', emoji: '🧼' },
     { word: '치약', emoji: '🪥' },
     { word: '칫솔', emoji: '🪥' },
-    { word: '수건', emoji: '🧼' },
+    { word: '휴지', emoji: '🧻' },
     { word: '장갑', emoji: '🧤' },
     { word: '양말', emoji: '🧦' },
     { word: '바지', emoji: '👖' },
     { word: '치마', emoji: '👗' },
     { word: '단추', emoji: '🔘' },
     { word: '침대', emoji: '🛏️' },
-    { word: '책상', emoji: '🛋️' },
+    { word: '소파', emoji: '🛋️' },
     { word: '의자', emoji: '🪑' },
     { word: '거울', emoji: '🪞' },
     { word: '인형', emoji: '🧸' },
@@ -2534,7 +2589,7 @@ function createZombieStudySection(container) {
     } else if (hangeulCategory === 'things') {
         wordPool = CHILD_HANGEUL_WORDS.filter(w => ['기차','버스','트럭','택시','전철','보트','로켓','모자','신발','가방','안경','시계','연필','공책','우산','풍선','비누','양말','바지','인형','로봇'].includes(w.word));
     } else if (hangeulCategory === 'nature') {
-        wordPool = CHILD_HANGEUL_WORDS.filter(w => ['바다','하늘','구름','햇님','달님','별빛','나무','꽃밭','바람','새싹','단풍','잔디','숲속','모래','엄마','아빠','아기','친구','사랑','행복'].includes(w.word));
+        wordPool = CHILD_HANGEUL_WORDS.filter(w => ['바다','하늘','구름','해님','달님','별빛','나무','꽃밭','바람','새싹','단풍','잔디','숲속','모래','엄마','아빠','아기','친구','사랑','행복'].includes(w.word));
     }
     if (!wordPool || wordPool.length < 2) wordPool = CHILD_HANGEUL_WORDS;
     
@@ -2721,7 +2776,7 @@ const CHILD_PHONICS_POOL = [
     { letter: 'G', word: 'Grass', ko: '풀', emoji: '🌿' },
     { letter: 'L', word: 'Leaf', ko: '나뭇잎', emoji: '🍃' },
     { letter: 'M', word: 'Moon', ko: '달', emoji: '🌙' },
-    { letter: 'M', word: 'Mount', ko: '산', emoji: '⛰️' },
+    { letter: 'M', word: 'Mountain', ko: '산', emoji: '⛰️' },
     { letter: 'O', word: 'Ocean', ko: '바다', emoji: '🌊' },
     { letter: 'R', word: 'Rain', ko: '비', emoji: '🌧️' },
     { letter: 'R', word: 'Rainbow', ko: '무지개', emoji: '🌈' },
@@ -2842,6 +2897,7 @@ function renderZombiePatternAndCountSection(container) {
     for (let i = 0; i < 1; i++) {
         const targetItem = countItemsPool[i];
         const targetCount = Math.floor(Math.random() * 5) + 5; // 5 ~ 9
+        const hasBatchim = (targetItem.name.charCodeAt(targetItem.name.length - 1) - 0xAC00) % 28 !== 0;
         let emojisHTML = '';
         for (let k = 0; k < targetCount; k++) {
             emojisHTML += `<span class="count-emoji-item">${targetItem.emoji}</span>`;
@@ -2852,7 +2908,7 @@ function renderZombiePatternAndCountSection(container) {
         card.innerHTML = `
             <div class="zombie-think-header">
                 <span class="zombie-think-badge count">2. 개수 세기</span>
-                <span class="zombie-think-hint">${targetItem.name}는 모두 몇 개일까요?</span>
+                <span class="zombie-think-hint">${targetItem.name}${hasBatchim ? '은' : '는'} 모두 몇 개일까요?</span>
             </div>
             <div class="zombie-count-box">
                 <div class="zombie-count-emojis">${emojisHTML}</div>
@@ -2889,7 +2945,7 @@ const CHILD_HANGEUL_3LETTER_WORDS = [
     { word: '해파리', emoji: '🪼' },
     { word: '오징어', emoji: '🦑' },
     { word: '돌고래', emoji: '🐬' },
-    { word: '잠자리', emoji: '🪰' },
+    { word: '달팽이', emoji: '🐌' },
     { word: '메뚜기', emoji: '🦗' },
     { word: '송아지', emoji: '🐮' },
     { word: '망아지', emoji: '🐴' },
@@ -2923,7 +2979,7 @@ const CHILD_HANGEUL_3LETTER_WORDS = [
     { word: '짜장면', emoji: '🍜' },
     { word: '팥빙수', emoji: '🍧' },
     { word: '마카롱', emoji: '🧁' },
-    { word: '도너츠', emoji: '🍩' },
+    { word: '부침개', emoji: '🥞' },
     { word: '샐러드', emoji: '🥗' },
     { word: '치즈볼', emoji: '🧀' },
 
@@ -2970,7 +3026,7 @@ const CHILD_HANGEUL_3LETTER_WORDS = [
     { word: '줄넘기', emoji: '🤸' },
     { word: '목도리', emoji: '🧣' },
     { word: '운동화', emoji: '👟' },
-    { word: '손수건', emoji: '🧻' },
+    { word: '곰인형', emoji: '🧸' },
     { word: '선물함', emoji: '🎁' },
     { word: '모래성', emoji: '🏰' },
     { word: '바닷가', emoji: '🏖️' },
@@ -3145,7 +3201,7 @@ const KINDER6_BATCHIM_WORDS = [
     { word: '수박', emoji: '🍉' },
     { word: '연필', emoji: '✏️' },
     { word: '우산', emoji: '☂️' },
-    { word: '책상', emoji: '🛋️' },
+    { word: '침대', emoji: '🛏️' },
     { word: '풍선', emoji: '🎈' },
     { word: '로봇', emoji: '🤖' },
     { word: '선물', emoji: '🎁' },
@@ -3154,7 +3210,7 @@ const KINDER6_BATCHIM_WORDS = [
     { word: '사탕', emoji: '🍬' },
     { word: '별빛', emoji: '⭐' },
     { word: '구름', emoji: '☁️' },
-    { word: '햇님', emoji: '☀️' },
+    { word: '해님', emoji: '☀️' },
     { word: '달님', emoji: '🌙' },
     { word: '장갑', emoji: '🧤' },
     { word: '양말', emoji: '🧦' },
@@ -5107,12 +5163,12 @@ function generateElem3FormulaProblems() {
                         answer: `${ans}마리 (${first} × 2^${n - 1} = ${ans})`
                     };
                 }
-                const n = pick([3, 4, 5]);
+                const n = pick([4, 5, 6]); // 1~3번째 수는 문제에 이미 보이므로 제외
                 const ans = Math.pow(3, n - 1);
                 return {
                     cat: '수열 · 등비수열 (3배)',
                     badgeClass: 'cat-math',
-                    formula: '1, 3, 9, 27, 81…  (매번 ×3)',
+                    formula: 'n번째 수 = 첫째 수 × 3ⁿ⁻¹  (매번 3배)',
                     question: `<b>1, 3, 9, …</b> 처럼 앞 수에 3을 곱해 커지는 수열에서 <b>${n}번째 수</b>는 얼마일까요?`,
                     unit: '',
                     answer: `${ans} (3^${n - 1} = ${ans})`

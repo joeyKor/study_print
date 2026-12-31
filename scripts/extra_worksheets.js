@@ -45,12 +45,48 @@
         grid = grid.map(r => r.map(v => perm[v - 1]));
 
         const total = size * size;
+        const boxCols = size / 2; // boxes are 2 rows × (size / 2) cols
+        const countSolutions = (g) => {
+            // Branch on the emptiest-choice cell; stop as soon as a 2nd solution appears
+            let best = null;
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    if (g[r][c]) continue;
+                    const options = [];
+                    for (let v = 1; v <= size; v++) {
+                        let ok = true;
+                        for (let k = 0; k < size && ok; k++) {
+                            const br = r - (r % 2) + Math.floor(k / boxCols);
+                            const bc = c - (c % boxCols) + (k % boxCols);
+                            if (g[r][k] === v || g[k][c] === v || g[br][bc] === v) ok = false;
+                        }
+                        if (ok) options.push(v);
+                    }
+                    if (!best || options.length < best.options.length) best = { r, c, options };
+                }
+            }
+            if (!best) return 1;
+            let found = 0;
+            for (const v of best.options) {
+                g[best.r][best.c] = v;
+                found += countSolutions(g);
+                if (found > 1) break;
+            }
+            g[best.r][best.c] = 0;
+            return found;
+        };
         const hideCount = size === 4 ? (isHard ? 8 : 6) : (isHard ? 18 : 14);
-        const hideSet = new Set(
-            Array.from({ length: total }, (_, i) => i)
-                .sort(() => 0.5 - Math.random())
-                .slice(0, hideCount)
-        );
+        // Hide cells one by one, keeping a cell visible if hiding it would allow a second answer
+        const hideSet = new Set();
+        const puzzle = grid.map(r => [...r]);
+        const order = Array.from({ length: total }, (_, i) => i).sort(() => 0.5 - Math.random());
+        for (const idx of order) {
+            if (hideSet.size >= hideCount) break;
+            const r = Math.floor(idx / size), c = idx % size;
+            puzzle[r][c] = 0;
+            if (countSolutions(puzzle) === 1) hideSet.add(idx);
+            else puzzle[r][c] = grid[r][c];
+        }
         return { size, grid, hideSet };
     }
 

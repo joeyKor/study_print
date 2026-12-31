@@ -43,6 +43,11 @@ function getHolidaysForYear(year) {
     const solarHolidays = [
         { month: 1, day: 1, name: "신정", allowsAlt: false },
         { month: 3, day: 1, name: "삼일절", allowsAlt: year >= 2021 },
+        // 노동절·제헌절: 2026년부터 공휴일
+        ...(year >= 2026 ? [
+            { month: 5, day: 1, name: "노동절", allowsAlt: true },
+            { month: 7, day: 17, name: "제헌절", allowsAlt: true }
+        ] : []),
         { month: 5, day: 5, name: "어린이날", allowsAlt: true },
         { month: 6, day: 6, name: "현충일", allowsAlt: false },
         { month: 8, day: 15, name: "광복절", allowsAlt: year >= 2021 },

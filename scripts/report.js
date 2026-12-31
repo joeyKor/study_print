@@ -7,11 +7,14 @@ const STORAGE_KEY = 'study_worksheet_records';
 
 const SUBJECT_MAP = {
     'daily': { name: '초등2 일일학습', category: 'daily', icon: 'fa-star', color: '#6366f1' },
+    'elem3': { name: '초등3 일일학습', category: 'daily', icon: 'fa-star', color: '#0ea5e9' },
     'zombie': { name: '유치5세 일일학습', category: 'daily', icon: 'fa-baby', color: '#10b981' },
+    'kinder6': { name: '유치6세 일일학습', category: 'daily', icon: 'fa-child', color: '#f59e0b' },
     'math': { name: '연산 공부', category: 'math', icon: 'fa-calculator', color: '#3b82f6' },
     'multiplication': { name: '구구단 연습', category: 'math', icon: 'fa-times-circle', color: '#ea580c' },
     'clock': { name: '시계 공부', category: 'math', icon: 'fa-clock', color: '#0284c7' },
     'number': { name: '숫자 쓰기', category: 'math', icon: 'fa-sort-numeric-up-alt', color: '#0d9488' },
+    'formula': { name: '과학·수학 공식 탐구', category: 'math', icon: 'fa-flask', color: '#0891b2' },
     'hangeul_word': { name: '한글 단어쓰기', category: 'language', icon: 'fa-spell-check', color: '#f43f5e' },
     'hangeul': { name: '한글 쓰기', category: 'language', icon: 'fa-language', color: '#ec4899' },
     'custom_text': { name: '맞춤 문장 쓰기', category: 'language', icon: 'fa-file-signature', color: '#8b5cf6' },
@@ -21,9 +24,17 @@ const SUBJECT_MAP = {
     'drawing': { name: '그리기 / 색칠', category: 'creative', icon: 'fa-palette', color: '#059669' },
     'tracing': { name: '선긋기 학습', category: 'creative', icon: 'fa-route', color: '#6366f1' },
     'maze': { name: '미로 찾기', category: 'creative', icon: 'fa-compass', color: '#16a34a' },
+    'puzzle': { name: '두뇌 퍼즐', category: 'creative', icon: 'fa-puzzle-piece', color: '#9333ea' },
+    'wordsearch': { name: '워드 서치', category: 'creative', icon: 'fa-search', color: '#22c55e' },
     'blank_practice': { name: '빈 쓰기 연습장', category: 'tools', icon: 'fa-file-alt', color: '#475569' },
     'calendar': { name: '달력 만들기', category: 'tools', icon: 'fa-calendar-alt', color: '#2563eb' }
 };
+
+// YYYY-MM-DD in local time (toISOString() is UTC, i.e. yesterday before 9 AM in Korea)
+function toLocalDateStr(d) {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
 
 // Global Chart instances
 let lineChartInstance = null;
@@ -97,8 +108,8 @@ function calculateStats(records) {
     // Calculate streak (consecutive days of study)
     const uniqueDates = [...new Set(records.map(r => r.date))].sort().reverse();
     let streakDays = 0;
-    const today = new Date().toISOString().split('T')[0];
-    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+    const today = toLocalDateStr(new Date());
+    const yesterday = toLocalDateStr(new Date(Date.now() - 86400000));
 
     // Check if the most recent study was today or yesterday
     if (uniqueDates.length > 0 && (uniqueDates[0] === today || uniqueDates[0] === yesterday)) {
@@ -107,7 +118,7 @@ function calculateStats(records) {
 
         for (let i = 1; i < uniqueDates.length; i++) {
             expectedPrevDate.setDate(expectedPrevDate.getDate() - 1);
-            const expectedStr = expectedPrevDate.toISOString().split('T')[0];
+            const expectedStr = toLocalDateStr(expectedPrevDate);
             if (uniqueDates[i] === expectedStr) {
                 streakDays++;
             } else {
@@ -134,7 +145,7 @@ function filterRecordsByRange(records, range) {
     if (range === 'all') return records;
 
     const now = new Date();
-    const todayStr = now.toISOString().split('T')[0];
+    const todayStr = toLocalDateStr(now);
 
     if (range === 'month') {
         const thisYear = now.getFullYear();
@@ -145,7 +156,7 @@ function filterRecordsByRange(records, range) {
 
     const days = parseInt(range, 10);
     const cutoffDate = new Date(Date.now() - (days - 1) * 86400000);
-    const cutoffStr = cutoffDate.toISOString().split('T')[0];
+    const cutoffStr = toLocalDateStr(cutoffDate);
 
     return records.filter(r => r.date >= cutoffStr && r.date <= todayStr);
 }
@@ -448,7 +459,7 @@ function openRecordModal(defaultSubject = '') {
     if (!modal) return;
 
     // Reset fields
-    const today = new Date().toISOString().split('T')[0];
+    const today = toLocalDateStr(new Date());
     document.getElementById('input-date').value = today;
 
     const sel = document.getElementById('input-subject');
@@ -578,7 +589,7 @@ function exportRecordsJSON() {
     const records = getRecords();
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(records, null, 2));
     const downloadAnchor = document.createElement('a');
-    const today = new Date().toISOString().split('T')[0];
+    const today = toLocalDateStr(new Date());
     downloadAnchor.setAttribute("href", dataStr);
     downloadAnchor.setAttribute("download", `학습기록백업_${today}.json`);
     document.body.appendChild(downloadAnchor);
@@ -644,7 +655,7 @@ function loadSampleData() {
     sampleItems.forEach(item => {
         const d = new Date(today.getTime() - item.daysAgo * 86400000);
         addRecord({
-            date: d.toISOString().split('T')[0],
+            date: toLocalDateStr(d),
             subject: item.subject,
             correctCount: item.correct,
             totalCount: item.total,

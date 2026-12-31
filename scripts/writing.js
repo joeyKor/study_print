@@ -303,8 +303,8 @@ function createHanjaPracticeBlankSection(target) {
     const container = document.createElement('div');
     container.className = 'hanja-practice-container';
     
-    // Create 8 separate tables (filling full A4 sheet)
-    for (let r = 0; r < 8; r++) {
+    // 6 tables is the most that fits one A4 sheet with square cells
+    for (let r = 0; r < 6; r++) {
         const table = document.createElement('table');
         table.className = 'hanja-practice-table';
         

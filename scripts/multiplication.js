@@ -4,7 +4,7 @@
 
 function createMultiplicationSection(subType, danOption) {
     const container = document.createElement('div');
-    container.className = 'multiplication-worksheet';
+    container.className = `multiplication-worksheet multi-mode-${subType}`;
 
     const countSelect = document.getElementById('multi-count-select');
     const count = countSelect ? parseInt(countSelect.value) || 28 : 28;

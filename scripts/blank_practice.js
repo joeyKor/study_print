@@ -26,9 +26,9 @@ function createBlankPracticeSection(subCategory, options = {}) {
         case 'english_box':
             return createEnglishBoxSheet(11, guideStyle, showHeader);
         case 'hanja_grid':
-            return createHanjaSquareGridSheet(8, 13, 'cross', guideStyle, showHeader, '한자 쓰기 연습장 (십자 격자)');
+            return createHanjaSquareGridSheet(8, 11, 'cross', guideStyle, showHeader, '한자 쓰기 연습장 (십자 격자)');
         case 'hanja_mi':
-            return createHanjaSquareGridSheet(8, 13, 'mi', guideStyle, showHeader, '한자 정자 연습장 (米자 격자)');
+            return createHanjaSquareGridSheet(8, 11, 'mi', guideStyle, showHeader, '한자 정자 연습장 (米자 격자)');
         case 'math_grid':
             return createMathGridSheet(showHeader);
         case 'hanja_table':
@@ -286,7 +286,7 @@ function createHanjaSquareGridSheet(cols, rows, gridType, guideStyle, showHeader
 }
 
 /**
- * 6. Hanja Table Worksheet (Classic 5-Block Table Sheet)
+ * 6. Hanja Table Worksheet (6-Block Table Sheet)
  */
 function createHanjaTableSheet(showHeader) {
     const wrap = document.createElement('div');

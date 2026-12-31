@@ -118,6 +118,16 @@ function createCustomWordsLayout(lines, guideStyle) {
         const boxesWrap = document.createElement('div');
         boxesWrap.className = 'custom-word-boxes';
 
+        // Fit the A4 width: 1~3 chars = trace + 2 blank sets, 4~5 = trace + 1 blank set,
+        // 6+ = trace row with the blank row underneath
+        const availableWidth = 500;
+        const stacked = word.length >= 6;
+        const blankSets = word.length >= 4 ? 1 : 2;
+        const boxesPerLine = stacked ? word.length : word.length * (blankSets + 1);
+        const spacerWidth = stacked ? 0 : blankSets * 17;
+        const boxSize = Math.max(24, Math.min(52, Math.floor((availableWidth - spacerWidth) / boxesPerLine) - 3));
+        boxesWrap.style.setProperty('--word-box-size', `${boxSize}px`);
+
         // 1 Model / Trace set for each character in word
         for (let i = 0; i < word.length; i++) {
             const ch = word[i];
@@ -125,11 +135,11 @@ function createCustomWordsLayout(lines, guideStyle) {
             boxesWrap.appendChild(box);
         }
 
-        // Add 2 sets of blank boxes for the whole word
-        for (let repeat = 0; repeat < 2; repeat++) {
+        // Add blank boxes for the whole word
+        for (let repeat = 0; repeat < blankSets; repeat++) {
             // Divider space
             const spacer = document.createElement('div');
-            spacer.className = 'custom-box-spacer';
+            spacer.className = stacked ? 'custom-box-break' : 'custom-box-spacer';
             boxesWrap.appendChild(spacer);
 
             for (let i = 0; i < word.length; i++) {
