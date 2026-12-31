@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>학습지 제작소 - 스마트 교육 솔루션</title>
-    <link rel="stylesheet" href="styles.css?v=48">
+    <link rel="stylesheet" href="styles.css?v=50">
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -436,6 +436,16 @@
                         <button class="btn btn-outline w-100" onclick="refreshContent()" style="margin-bottom: 10px; font-weight: 700;"><i class="fas fa-sync"></i> 1·2페이지 문제 새로고침</button>
 
                         <details class="sb-card" open>
+                            <summary class="sb-card-summary"><i class="fas fa-redo" style="color:#ea580c;"></i> 복습 관리</summary>
+                            <div class="sb-card-body">
+                                <label style="font-size: 0.84em; font-weight: 600;"><input type="checkbox" id="elem3-review-on" checked onchange="refreshContent()"> 배운 것은 피하고, 때가 되면 복습으로 넣기</label>
+                                <div id="elem3-history-status" class="sb-hint" style="margin: 6px 0;"></div>
+                                <div class="sb-hint" style="margin-bottom: 6px;">인쇄하면 이 브라우저에 기록되고 3·7·14·30일 뒤 복습으로 나옵니다.</div>
+                                <button type="button" class="sb-mini-btn" onclick="clearElem3History()">기록 지우기</button>
+                            </div>
+                        </details>
+
+                        <details class="sb-card" open>
                             <summary class="sb-card-summary"><i class="fas fa-calculator" style="color:#2563eb;"></i> 1P · 연산·퍼즐 설정</summary>
                             <div class="sb-card-body">
                                 <div class="sidebar-item" style="margin-bottom: 8px;">
@@ -454,9 +464,9 @@
                                 <div class="sidebar-item" style="margin-bottom: 0;">
                                     <label style="font-size: 0.84em; margin-bottom: 4px; display: block; font-weight: 600;">연산 2번 난이도</label>
                                     <select id="elem3-math2-diff" class="form-select" onchange="refreshContent()">
-                                        <option value="1">난이도 1 (숫자 4개 · 섞임)</option>
-                                        <option value="2" selected>난이도 2 (숫자 5개 · 순서고정)</option>
-                                        <option value="3">난이도 3 (숫자 5개 · 섞임)</option>
+                                        <option value="1">난이도 1 (숫자 4개 · 섞임 · +−×÷)</option>
+                                        <option value="2" selected>난이도 2 (숫자 5개 · 순서고정 · +−×÷)</option>
+                                        <option value="3">난이도 3 (숫자 5개 · 섞임 · √ ! ^ 포함)</option>
                                     </select>
                                 </div>
                             </div>
@@ -528,10 +538,10 @@
                             <summary class="sb-card-summary"><i class="fas fa-flask" style="color:#0284c7;"></i> 2P · 과학·수학 공식 영역</summary>
                             <div class="sb-card-body">
                                 <div class="sb-check-col">
-                                    <label><input type="checkbox" id="elem3-sci-physics" checked onchange="refreshContent()"> 물리 (밀도·속력·뉴턴·에너지)</label>
-                                    <label><input type="checkbox" id="elem3-sci-electric" checked onchange="refreshContent()"> 전기·파동·소리 (옴·저항·소나)</label>
+                                    <label><input type="checkbox" id="elem3-sci-physics" checked onchange="refreshContent()"> 물리 (밀도·속력·지레·용수철)</label>
+                                    <label><input type="checkbox" id="elem3-sci-electric" checked onchange="refreshContent()"> 전기·소리·빛 (건전지·메아리·소나)</label>
                                     <label><input type="checkbox" id="elem3-sci-earthchem" checked onchange="refreshContent()"> 화학·지구·우주·생물</label>
-                                    <label><input type="checkbox" id="elem3-sci-mathformula" checked onchange="refreshContent()"> 수학 (도형·수열·통계·확률)</label>
+                                    <label><input type="checkbox" id="elem3-sci-mathformula" checked onchange="refreshContent()"> 수학 (도형·규칙·수열·평균)</label>
                                 </div>
                             </div>
                         </details>
@@ -607,10 +617,10 @@
                         <div class="sidebar-item" style="margin-bottom: 10px;">
                             <label style="font-size: 0.9em; margin-bottom: 5px; display: block; font-weight: 600;">난이도 레벨</label>
                             <select id="formula-level-select" class="form-select" onchange="refreshContent()">
-                                <option value="elem">초등 심화 (기초 공식)</option>
-                                <option value="mid">중등 (초등~중3 핵심 63종)</option>
-                                <option value="high">고등 (고1~고3 핵심 36종)</option>
-                                <option value="all" selected>전체 혼합 (초등~고등 99종)</option>
+                                <option value="elem">초등 심화 (41종)</option>
+                                <option value="mid">중등 (중1~중3 핵심 39종)</option>
+                                <option value="high">고등 (고1~고3 핵심 39종)</option>
+                                <option value="all" selected>전체 혼합 (초등~고등 119종)</option>
                             </select>
                         </div>
                         <div class="sidebar-item" style="margin-bottom: 10px;">
@@ -619,6 +629,14 @@
                                 <option value="6">6문제 (2P 양면 · 쪽당 3문제)</option>
                                 <option value="8" selected>8문제 (2P 양면 · 쪽당 4문제)</option>
                                 <option value="10">10문제 (2P 양면 · 쪽당 5문제)</option>
+                            </select>
+                        </div>
+                        <div class="sidebar-item" style="margin-bottom: 10px;">
+                            <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">공식 표시</label>
+                            <select id="formula-show-select" class="form-select" onchange="refreshContent()">
+                                <option value="show" selected>공식 보기</option>
+                                <option value="blank">빈칸 (공식을 직접 쓰기)</option>
+                                <option value="hide">공식 숨기기</option>
                             </select>
                         </div>
                         <div class="sidebar-item">
@@ -1156,8 +1174,8 @@
     </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-    <script src="scripts/highschool_formulas.js?v=3"></script>
-    <script src="scripts/extra_worksheets.js?v=4"></script>
-    <script src="app.js?v=53"></script>
+    <script src="scripts/highschool_formulas.js?v=4"></script>
+    <script src="scripts/extra_worksheets.js?v=5"></script>
+    <script src="app.js?v=55"></script>
 </body>
 </html>

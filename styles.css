@@ -6652,14 +6652,15 @@ body.show-answers-bottom .worksheet-answer-strip {
     color: #475569;
 }
 
+/* Solid colours: fading "colour → transparent" within 1px printed some lines black */
 .elem3-eng-trace-line {
     height: 32px;
     position: relative;
     background-image:
-        linear-gradient(#cbd5e1 1px, transparent 1px),
+        linear-gradient(#cbd5e1, #cbd5e1),
         linear-gradient(to right, #93c5fd 50%, transparent 50%),
-        linear-gradient(#f87171 1px, transparent 1px),
-        linear-gradient(#cbd5e1 1px, transparent 1px);
+        linear-gradient(#f87171, #f87171),
+        linear-gradient(#cbd5e1, #cbd5e1);
     background-size: 100% 1px, 6px 1px, 100% 1px, 100% 1px;
     background-repeat: no-repeat, repeat-x, no-repeat, no-repeat;
     background-position: 0 0, 0 10px, 0 21px, 0 31px;
@@ -6724,10 +6725,10 @@ body.show-answers-bottom .worksheet-answer-strip {
 .elem3-sent-4line {
     height: 33px;
     background-image:
-        linear-gradient(#cbd5e1 1px, transparent 1px),
+        linear-gradient(#cbd5e1, #cbd5e1),
         linear-gradient(to right, #93c5fd 50%, transparent 50%),
-        linear-gradient(#f87171 1px, transparent 1px),
-        linear-gradient(#cbd5e1 1px, transparent 1px);
+        linear-gradient(#f87171, #f87171),
+        linear-gradient(#cbd5e1, #cbd5e1);
     background-size: 100% 1px, 6px 1px, 100% 1px, 100% 1px;
     background-repeat: no-repeat, repeat-x, no-repeat, no-repeat;
     background-position: 0 0, 0 11px, 0 22px, 0 32px;
@@ -6868,12 +6869,36 @@ body.show-answers-bottom .worksheet-answer-strip {
 
 /* Elem3 Page 1 Brain Math expanded writing space */
 .elem3-brain-math > div:last-child {
-    gap: 16px !important;
-    padding: 16px 18px 20px !important;
+    gap: 10px !important;
+    padding: 12px 18px 12px !important;
+}
+
+.elem3-brain-math .bm-cal-cross {
+    grid-template-rows: repeat(3, 32px);
+}
+
+.elem3-review-tag {
+    display: inline-block;
+    font-size: 0.64rem;
+    font-weight: 800;
+    line-height: 1;
+    padding: 3px 6px;
+    border-radius: 999px;
+    background: #fff7ed;
+    color: #c2410c;
+    border: 1px solid #fdba74;
+    vertical-align: middle;
+}
+
+.bm5-op-help {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #64748b;
+    text-align: center;
 }
 
 .elem3-brain-math .daily-math-row1 {
-    padding: 10px 0 18px;
+    padding: 6px 0 12px;
     font-size: 1.6rem;
 }
 
@@ -7696,7 +7721,64 @@ body.show-answers-bottom .worksheet-answer-strip {
 }
 
 .formula-ans-space {
-    padding-top: 22px;
+    padding-top: 0;
+}
+
+/* Stretch the cards over the whole page so the spare height becomes working space */
+.formula-sheet-wrap {
+    display: flex;
+    flex-direction: column;
+    min-height: 238mm;
+}
+.formula-page-2 .formula-sheet-wrap {
+    min-height: 254mm;
+}
+@media print {
+    .formula-sheet-wrap {
+        min-height: 249mm;
+    }
+    .formula-page-2 .formula-sheet-wrap {
+        min-height: 263mm;
+    }
+}
+.formula-standalone-list,
+.formula-standalone-card,
+.formula-standalone-card .elem3-sci-body {
+    flex: 1 1 auto;
+}
+.formula-standalone-card .elem3-sci-body {
+    align-items: stretch;
+}
+.formula-standalone-card .elem3-sci-diagram {
+    align-self: flex-start;
+}
+.formula-standalone-card .elem3-sci-qwrap {
+    gap: 6px;
+}
+.formula-work-area {
+    flex: 1 1 auto;
+    min-height: 24px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #94a3b8;
+}
+.formula-write-in {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #0369a1;
+}
+.formula-write-in i {
+    flex: 1;
+    height: 18px;
+    border-bottom: 1.5px dashed #7dd3fc;
+}
+.formula-given {
+    color: #475569;
+    font-size: 0.82rem;
 }
 
 .formula-qr-footer {
@@ -7742,6 +7824,7 @@ body.show-answers-bottom .worksheet-answer-strip {
 
 .hanja-level-mini-badge {
     display: inline-block;
+    align-self: flex-start;
     font-size: 0.64rem;
     font-weight: 800;
     line-height: 1;

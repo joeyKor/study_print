@@ -105,7 +105,10 @@
             // 1. 역학적 에너지 보존 v = sqrt(2gh)
             () => {
                 const pair = pick([
+                    { h: 1.8, v: 6 },
+                    { h: 3.2, v: 8 },
                     { h: 5, v: 10 },
+                    { h: 7.2, v: 12 },
                     { h: 20, v: 20 },
                     { h: 45, v: 30 },
                     { h: 80, v: 40 }
@@ -113,10 +116,11 @@
                 return {
                     cat: '고등 물리 · 역학적 에너지 보존',
                     badgeClass: 'cat-physics',
+                    given: '중력가속도 g ≈ 10 m/s²',
                     formula: 'mgh = ½mv²  →  v = √(2gh)  (g ≈ 10)',
                     question: `높이 <b>${pair.h}m</b>인 레일에서 공이 가만히 굴러 내려옵니다. 마찰이 없을 때 바닥에서의 속력은 몇 m/s일까요?`,
                     unit: 'm/s',
-                    answer: `${pair.v} m/s (√(2×10×${pair.h}) = √${20 * pair.h} = ${pair.v})`
+                    answer: `${pair.v} m/s (√(2×10×${pair.h}) = √${pair.v * pair.v} = ${pair.v})`
                 };
             },
             // 2. 연직 상방 최고점 높이 H = v0^2 / (2g)
@@ -129,7 +133,7 @@
                     cat: '고등 물리 · 연직 상방 운동',
                     badgeClass: 'cat-physics',
                     formula: '최고점 높이 H = v₀² ÷ 20  |  걸린 시간 t = v₀ ÷ 10',
-                    question: `공을 똑바로 위로 <b>${v0}m/s</b> 속력으로 던져 올렸습니다. <b>${askTime ? '최고점에 도달하는 시간' : '올라가는 최고 높이'}</b>는 얼마일까요? (g ≈ 10)`,
+                    question: `공을 똑바로 위로 <b>${v0}m/s</b> 속력으로 던져 올렸습니다. <b>${askTime ? '최고점에 도달하는 시간은' : '올라가는 최고 높이는'}</b> 얼마일까요? (g ≈ 10)`,
                     unit: askTime ? '초' : 'm',
                     answer: askTime ? `${tTop}초 (${v0} ÷ 10 = ${tTop})` : `${hMax} m (${v0}² ÷ 20 = ${hMax})`
                 };
@@ -155,7 +159,7 @@
             // 4. 열역학 제1법칙 Q = dU + W
             () => {
                 const q = pick([50, 80, 100, 120, 150, 200]);
-                const w = pick([20, 30, 40, 50, 60]);
+                const w = pick([20, 30, 40, 50, 60].filter(v => v < q)); // ΔU > 0 ("증가량")
                 const du = q - w;
                 return {
                     cat: '고등 물리 · 열역학 제1법칙',
@@ -195,9 +199,9 @@
                         cat: '고등 물리 · 축전기 전기량',
                         badgeClass: 'cat-electric',
                         formula: 'Q = C × V  (전기량 = 전기용량 × 전압)',
-                        question: `전기용량이 <b>${C}F</b>인 축전기에 <b>${V}V</b>의 전압을 걸어 주었습니다. 저장된 전기량 Q는 몇 C일까요?`,
-                        unit: 'C',
-                        answer: `${C * V} C (${C} × ${V} = ${C * V})`
+                        question: `전기용량이 <b>${C}μF</b>인 축전기에 <b>${V}V</b>의 전압을 걸어 주었습니다. 저장된 전기량 Q는 몇 μC일까요?`,
+                        unit: 'μC',
+                        answer: `${C * V} μC (${C} × ${V} = ${C * V})`
                     };
                 }
                 const U = (C * V * V) / 2;
@@ -205,9 +209,9 @@
                     cat: '고등 물리 · 축전기 에너지',
                     badgeClass: 'cat-electric',
                     formula: 'U = ½ × C × V²',
-                    question: `전기용량이 <b>${C}F</b>인 축전기에 <b>${V}V</b>의 전압이 걸려 있습니다. 저장된 전기 에너지는 몇 J일까요?`,
-                    unit: 'J',
-                    answer: `${U} J (½ × ${C} × ${V}² = ${U})`
+                    question: `전기용량이 <b>${C}μF</b>인 축전기에 <b>${V}V</b>의 전압이 걸려 있습니다. 저장된 전기 에너지는 몇 μJ일까요?`,
+                    unit: 'μJ',
+                    answer: `${U} μJ (½ × ${C} × ${V}² = ${U})`
                 };
             },
             // 변압기 전압·감은 수 비례
@@ -290,17 +294,21 @@
             // 케플러 제3법칙 T^2 = a^3
             () => {
                 const pair = pick([
-                    { a: 1, T: 1 },
                     { a: 4, T: 8 },
-                    { a: 9, T: 27 }
+                    { a: 9, T: 27 },
+                    { a: 16, T: 64 },
+                    { a: 25, T: 125 }
                 ]);
+                const askDistance = Math.random() < 0.5;
                 return {
                     cat: '고등 지구 · 케플러 제3법칙',
                     badgeClass: 'cat-earthchem',
                     formula: 'T² = a³  (T: 공전 주기[년], a: 평균 거리[AU])',
-                    question: `태양을 도는 어떤 행성의 평균 거리가 <b>${pair.a} AU</b>입니다. 케플러 제3법칙(T² = a³)으로 공전 주기 T는 몇 년일까요?`,
-                    unit: '년',
-                    answer: `${pair.T}년 (${pair.a}³ = ${Math.pow(pair.a, 3)} = ${pair.T}²)`
+                    question: askDistance
+                        ? `태양을 도는 어떤 천체의 공전 주기가 <b>${pair.T}년</b>입니다. 케플러 제3법칙으로 구한 태양까지의 평균 거리 a는 몇 AU일까요?`
+                        : `태양을 도는 어떤 천체의 평균 거리가 <b>${pair.a} AU</b>입니다. 케플러 제3법칙으로 구한 공전 주기 T는 몇 년일까요?`,
+                    unit: askDistance ? 'AU' : '년',
+                    answer: `${askDistance ? `${pair.a} AU` : `${pair.T}년`} (${pair.a}³ = ${Math.pow(pair.a, 3)} = ${pair.T}²)`
                 };
             },
             // 5. 화학 몰수 계산 n = m / M
@@ -341,17 +349,18 @@
             // 7. 이상기체 상태방정식 비율 PV/T = 일정
             () => {
                 const p1 = pick([1, 2]);
-                const v1 = pick([20, 30, 40]);
+                const v1 = pick([12, 24, 36]);
                 const tMult = pick([2, 3]);
-                const p2 = p1 * tMult;
-                const v2 = (p1 * v1 * tMult) / p2;
+                const pMult = pick([2, 3, 4].filter(v => v !== tMult)); // 같으면 부피가 그대로라 제외
+                const p2 = p1 * pMult;
+                const v2 = (v1 * tMult) / pMult;
                 return {
                     cat: '고등 화학 · 이상기체 비율',
                     badgeClass: 'cat-earthchem',
                     formula: 'P₁V₁ ÷ T₁ = P₂V₂ ÷ T₂  (절대온도 T 기준)',
                     question: `기체의 압력이 <b>${p1}기압 → ${p2}기압</b>, 절대온도(K)가 <b>${tMult}배</b>가 되었습니다. 처음 부피가 <b>${v1}L</b>였다면 나중 부피는 몇 L일까요?`,
                     unit: 'L',
-                    answer: `${v2} L (${v1} × ${tMult} ÷ ${tMult} = ${v2})`
+                    answer: `${v2} L (${v1} × ${tMult} ÷ ${pMult} = ${v2})`
                 };
             },
             // 8. 허블 법칙 v = H * d
@@ -386,6 +395,7 @@
             // 10. 하디-바인베르크 평형
             () => {
                 const pair = pick([
+                    { q2: 0.01, q: 0.1, p: 0.9, het: 0.18 },
                     { q2: 0.04, q: 0.2, p: 0.8, het: 0.32 },
                     { q2: 0.09, q: 0.3, p: 0.7, het: 0.42 },
                     { q2: 0.16, q: 0.4, p: 0.6, het: 0.48 },
@@ -543,6 +553,8 @@
                     { expr: '2·sin30° + tan45°', ans: '2', exp: '2×½ + 1 = 2' },
                     { expr: '4·cos60° + 3·tan45°', ans: '5', exp: '4×½ + 3 = 5' },
                     { expr: 'sin²30° + cos²30° + 2', ans: '3', exp: '1 + 2 = 3' },
+                    { expr: '8·sin30° - tan45°', ans: '3', exp: '8×½ - 1 = 3' },
+                    { expr: '2·cos60° + 5·tan45°', ans: '6', exp: '2×½ + 5 = 6' },
                     { expr: '6·sin30° + 2·cos60°', ans: '4', exp: '3 + 1 = 4' }
                 ]);
                 return {
@@ -634,23 +646,5 @@
                 };
             }
         ]
-    };
-
-    window.generateHighSchoolFormulaBatch = function(useP, useE, useEC, useM) {
-        const pools = window.HIGH_SCHOOL_FORMULA_POOLS;
-        const active = [];
-        if (useP) active.push(pools.physics);
-        if (useE) active.push(pools.electric);
-        if (useEC) active.push(pools.earthchem);
-        if (useM) active.push(pools.mathformula);
-        if (active.length === 0) active.push(pools.physics, pools.electric, pools.earthchem, pools.mathformula);
-
-        const out = [];
-        const shuffled = [...active].sort(() => 0.5 - Math.random());
-        for (const p of shuffled) {
-            const gen = pick(p);
-            out.push(gen());
-        }
-        return out;
     };
 })();

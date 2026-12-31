@@ -1,7 +1,7 @@
 /**
  * Extra Standalone Printable Worksheet Generators:
  *   1. puzzle     : 퍼즐 전용 워크시트 (켄켄 · 4×4/6×6 스도쿠 · 피라미드 · 비밀 번호 · 그림 방정식)
- *   2. formula    : 과학·수학 공식 탐구 전용 (48종 공식 DB 재사용 + 정답 QR)
+ *   2. formula    : 과학·수학 공식 탐구 전용 (초등·중등·고등 119종 + 정답 QR)
  *   3. wordsearch : 워드 서치 (숨은 영단어 찾기, ENGLISH_JUNIOR123~145 활용)
  */
 
@@ -209,22 +209,32 @@
     };
 
     // =========================================================================
-    // 2. 과학·수학 공식 탐구 전용 워크시트 (2P 양면 인쇄 · 63종 공식 DB 재사용)
+    // 2. 과학·수학 공식 탐구 전용 워크시트 (2P 양면 인쇄 · 119종)
     // =========================================================================
-    function buildFormulaCardEl(p, num) {
+    // showMode: 'show' (공식 보기) | 'blank' (공식을 직접 쓰는 빈칸) | 'hide' (숨기기)
+    function buildFormulaCardEl(p, num, showMode) {
         const card = document.createElement('div');
         card.className = 'elem3-sci-card formula-standalone-card';
+        // Names such as "운동량 (p=mv)" would give the formula away
+        const cat = showMode === 'show' ? p.cat : p.cat.replace(/\s*\([^)]*=[^)]*\)/, '');
+        const given = showMode !== 'show' && p.given ? ` <span class="formula-given">(${p.given})</span>` : '';
+        const formulaChip = {
+            show: `<span class="elem3-sci-formula"><i class="fas fa-lightbulb"></i> 공식: ${p.formula}</span>`,
+            blank: '<span class="formula-write-in">공식: <i></i></span>',
+            hide: ''
+        }[showMode];
         card.innerHTML = `
             <div class="elem3-sci-top">
                 <span class="elem3-sci-num">${num}</span>
-                <span class="elem3-sci-cat ${p.badgeClass}">${p.cat}</span>
-                <span class="elem3-sci-formula"><i class="fas fa-lightbulb"></i> 공식: ${p.formula}</span>
+                <span class="elem3-sci-cat ${p.badgeClass}">${cat}</span>
+                ${formulaChip}
             </div>
             <div class="elem3-sci-body">
                 <div class="elem3-sci-qwrap">
-                    <div class="elem3-sci-question">${p.question}</div>
+                    <div class="elem3-sci-question">${p.question}${given}</div>
+                    <div class="formula-work-area">풀이</div>
                     <div class="elem3-sci-answer-row formula-ans-space">
-                        <span class="elem3-ans-label">식 &amp; 답:</span>
+                        <span class="elem3-ans-label">답:</span>
                         <span class="elem3-ans-line"></span>
                         ${p.unit ? `<span class="elem3-ans-unit">${p.unit}</span>` : ''}
                     </div>
@@ -233,6 +243,7 @@
             </div>
             <div class="pp-ans-line no-print">
                 <i class="fas fa-check-circle"></i> <b>정답:</b> ${p.answer || ''}
+                ${showMode === 'show' ? '' : `<br><i class="fas fa-lightbulb"></i> <b>공식:</b> ${p.formula}`}
             </div>
         `;
         return card;
@@ -248,64 +259,10 @@
         const level = document.getElementById('formula-level-select')?.value || 'all';
         const perPage = Math.ceil(count / 2);
 
-        const useP = document.getElementById('formula-sci-physics')?.checked ?? true;
-        const useE = document.getElementById('formula-sci-electric')?.checked ?? true;
-        const useEC = document.getElementById('formula-sci-earthchem')?.checked ?? true;
-        const useM = document.getElementById('formula-sci-mathformula')?.checked ?? true;
-
-        const NON_ELEM_KEYWORDS = [
-            '뉴턴', '보일', '열량', '저항', '파동', '일정 성분비', '상대습도', '멘델',
-            '피타고라스', '합차', '완전제곱', '기울기', '확률', '등비', '등차수열',
-            '최소공배수', '정다각형', '뿔의', '중앙값', '최빈값', '범위', '가중',
-            '위치에너지', '운동에너지', '일률', '가속도', '자유낙하', '운동량', '알짜힘'
-        ];
-        const isElemCat = (cat) => !NON_ELEM_KEYWORDS.some(k => String(cat || '').includes(k));
-
-        // Collect unique problems respecting level & category checkboxes
-        const chosen = [];
-        const seenCats = new Set();
-        const backupMap = [
-            ['elem3-sci-physics', useP],
-            ['elem3-sci-electric', useE],
-            ['elem3-sci-earthchem', useEC],
-            ['elem3-sci-mathformula', useM]
-        ];
-        const savedStates = backupMap.map(([id, val]) => {
-            const el = document.getElementById(id);
-            const prev = el ? el.checked : null;
-            if (el) el.checked = val;
-            return [el, prev];
-        });
-
-        let guard = 0;
-        while (chosen.length < count && guard < 80) {
-            guard++;
-            let batch = [];
-            if (level === 'high') {
-                batch = (typeof generateHighSchoolFormulaBatch === 'function')
-                    ? generateHighSchoolFormulaBatch(useP, useE, useEC, useM)
-                    : [];
-            } else if (level === 'all') {
-                const useHigh = (guard % 2 === 0);
-                batch = useHigh && (typeof generateHighSchoolFormulaBatch === 'function')
-                    ? generateHighSchoolFormulaBatch(useP, useE, useEC, useM)
-                    : ((typeof generateElem3FormulaProblems === 'function') ? generateElem3FormulaProblems() : []);
-            } else {
-                batch = (typeof generateElem3FormulaProblems === 'function')
-                    ? generateElem3FormulaProblems()
-                    : [];
-            }
-            for (const item of batch) {
-                if (level === 'elem' && !isElemCat(item.cat)) continue;
-                if (!seenCats.has(item.cat) && chosen.length < count) {
-                    seenCats.add(item.cat);
-                    chosen.push(item);
-                }
-            }
-        }
-        savedStates.forEach(([el, prev]) => {
-            if (el && prev !== null) el.checked = prev;
-        });
+        const showMode = document.getElementById('formula-show-select')?.value || 'show';
+        const areas = ['physics', 'electric', 'earthchem', 'mathformula']
+            .filter(area => document.getElementById(`formula-sci-${area}`)?.checked ?? true);
+        const chosen = pickFormulaProblems(level, areas, count);
 
         const page1Items = chosen.slice(0, perPage);
         const page2Items = chosen.slice(perPage);
@@ -332,7 +289,7 @@
         list1.className = 'elem3-sci-list formula-standalone-list';
         page1Items.forEach((p, idx) => {
             const num = idx + 1;
-            list1.appendChild(buildFormulaCardEl(p, num));
+            list1.appendChild(buildFormulaCardEl(p, num, showMode));
             qr1.push([`${num}`, typeof compactQrAnswer === 'function' ? compactQrAnswer(p.answer) : (p.answer || '')]);
         });
         wrap1.appendChild(list1);
@@ -364,7 +321,7 @@
             list2.className = 'elem3-sci-list formula-standalone-list';
             page2Items.forEach((p, idx) => {
                 const num = perPage + idx + 1;
-                list2.appendChild(buildFormulaCardEl(p, num));
+                list2.appendChild(buildFormulaCardEl(p, num, showMode));
                 qr2.push([`${num}`, typeof compactQrAnswer === 'function' ? compactQrAnswer(p.answer) : (p.answer || '')]);
             });
             wrap2.appendChild(list2);

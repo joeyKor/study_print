@@ -1332,7 +1332,33 @@ function highlightWordInExampleSentence(sentence, word) {
     const clean = word.trim();
     const escaped = clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const regex = new RegExp(`\\b(${escaped}[a-z]*)\\b`, 'gi');
-    return sentence.replace(regex, '<span class="news-keyword-highlight">$1</span>');
+    const mark = '<span class="news-keyword-highlight">$1</span>';
+    if (regex.test(sentence)) return sentence.replace(regex, mark);
+    return sentence.replace(buildInflectedWordRegex(clean), mark);
+}
+
+// Finds changed forms such as "be equipped with" → "is equipped with", "pick up" → "pick you up"
+function buildInflectedWordRegex(phrase) {
+    const irregular = {
+        be: "am|is|are|was|were|be|been|being|(?<=\\w)['’](?:m|s|re)", "one's": 'my|your|his|her|its|our|their',
+        oneself: '[a-z]+sel(?:f|ves)', take: 'takes?|took|taken|taking', hold: 'holds?|held|holding',
+        draw: 'draws?|drew|drawn|drawing', steal: 'steals?|stole|stolen|stealing', go: 'go|goes|went|gone|going',
+        come: 'comes?|came|coming', sweep: 'sweeps?|swept|sweeping', drive: 'drives?|drove|driven|driving',
+        sell: 'sells?|sold|selling', make: 'makes?|made|making', tooth: 'teeth', have: 'have|has|had|having',
+        do: 'do|does|did|done|doing', write: 'writes?|wrote|written|writing', win: 'wins?|won|winning'
+    };
+    const fixed = ['a', 'an', 'the', 'to', 'of', 'on', 'in', 'at', 'up', 'for', 'as', 'by', 'with', 'from', 'about', 'out', 'off'];
+    const parts = phrase.toLowerCase().replace(/’/g, "'").split(/\s+/)
+        .map(w => w.replace(/^~/, ''))
+        .filter(w => w && !['b', 'ing'].includes(w))
+        .map(w => {
+            if (irregular[w]) return `(?:${irregular[w]})`;
+            const safe = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            if (fixed.includes(w)) return safe;
+            return `${safe.length > 3 ? safe.replace(/[ey]$/, '') : safe}[a-z]*`;
+        });
+    // Up to 4 other words may stand between the parts
+    return new RegExp(`((?<![a-z])${parts.join("(?:\\s+[\\w'’-]+){0,4}?\\s*(?<![a-z])")}(?![a-z]))`, 'i');
 }
 
 /**
@@ -1381,6 +1407,39 @@ function toggleAllDailyEng(selectAll) {
         if (chk) chk.checked = selectAll;
     }
     refreshContent();
+}
+
+// Value of an expression made of numbers, + - × ÷ and parentheses
+function evalMathText(text) {
+    const tokens = text.match(/\d+|[()+\-×÷]/g);
+    let i = 0;
+    const atom = () => {
+        if (tokens[i] !== '(') return Number(tokens[i++]);
+        i++;
+        const v = sum();
+        i++;
+        return v;
+    };
+    const product = () => {
+        let v = atom();
+        while (tokens[i] === '×' || tokens[i] === '÷') v = tokens[i++] === '×' ? v * atom() : v / atom();
+        return v;
+    };
+    const sum = () => {
+        let v = product();
+        while (tokens[i] === '+' || tokens[i] === '-') v = tokens[i++] === '+' ? v + product() : v - product();
+        return v;
+    };
+    return sum();
+}
+
+// How many ways of filling the operator circles give the target
+function countOperatorSolutions(expr, target) {
+    const parts = expr.split(/[+\-×÷]/);
+    const fill = (idx, text) => idx === parts.length
+        ? (Math.abs(evalMathText(text) - target) < 1e-9 ? 1 : 0)
+        : ['+', '-', '×', '÷'].reduce((acc, op) => acc + fill(idx + 1, text + op + parts[idx]), 0);
+    return fill(1, parts[0]);
 }
 
 function buildMathTree(numLeaves) {
@@ -1457,7 +1516,8 @@ function getMathOps(tree) {
  * - difficulty 2: 5 numbers, numbers in fixed order, operators shuffled
  * - difficulty 3: 5 numbers, numbers shuffled, operators shuffled
  */
-function buildBrainMath5Puzzle(difficulty = 2) {
+// basicOnly: only + - × ÷ (초등3 난이도 1·2)
+function buildBrainMath5Puzzle(difficulty = 2, basicOnly = false) {
     const leafCount = (difficulty === 1) ? 4 : 5;
     const keepNumberOrder = (difficulty === 2);
     const perfectSquares = [4, 9, 16, 25, 36];
@@ -1498,7 +1558,7 @@ function buildBrainMath5Puzzle(difficulty = 2) {
         if (right.value > 1 && left.value % right.value === 0) {
             candidates.push({ op: '÷', val: left.value / right.value, prec: 2 });
         }
-        if (state.powCount < 1 && left.value >= 2 && left.value <= 5 && right.value >= 2 && right.value <= 3) {
+        if (!basicOnly && state.powCount < 1 && left.value >= 2 && left.value <= 5 && right.value >= 2 && right.value <= 3) {
             const pVal = Math.pow(left.value, right.value);
             if (pVal <= 125) {
                 candidates.push({ op: '^', val: pVal, prec: 3 });
@@ -1524,7 +1584,7 @@ function buildBrainMath5Puzzle(difficulty = 2) {
 
     function buildTreeN(count, state) {
         if (count === 1) {
-            return makeLeaf(true, state);
+            return makeLeaf(!basicOnly, state);
         }
         const leftCount = Math.floor(Math.random() * (count - 1)) + 1;
         const rightCount = count - leftCount;
@@ -1540,7 +1600,7 @@ function buildBrainMath5Puzzle(difficulty = 2) {
         if (tree && state.numbers.length === leafCount && tree.value >= 5 && tree.value <= 180) {
             const hasAdvanced = state.ops.some(o => o === '√' || o === '!' || o === '^');
             const distinctOps = new Set(state.ops).size;
-            if (hasAdvanced && distinctOps >= 3) {
+            if (basicOnly ? distinctOps >= 2 : (hasAdvanced && distinctOps >= 3)) {
                 return {
                     numbers: keepNumberOrder ? [...state.numbers] : [...state.numbers].sort(() => 0.5 - Math.random()),
                     operators: [...state.ops].sort(() => 0.5 - Math.random()),
@@ -1553,6 +1613,16 @@ function buildBrainMath5Puzzle(difficulty = 2) {
     }
 
     // Safe fallback
+    if (basicOnly) {
+        const numbers = difficulty === 1 ? [9, 3, 2, 5] : [9, 3, 2, 5, 4];
+        return {
+            numbers: keepNumberOrder ? numbers : shuffleFair(numbers),
+            operators: difficulty === 1 ? ['×', '+', '+'] : ['×', '+', '-', '+'],
+            target: difficulty === 1 ? 29 : 25,
+            answerStr: difficulty === 1 ? '(9 + 3) × 2 + 5' : '(9 + 3) × 2 + 5 - 4',
+            difficulty
+        };
+    }
     if (difficulty === 1) {
         return {
             numbers: [2, 9, 3, 5].sort(() => 0.5 - Math.random()),
@@ -2049,7 +2119,7 @@ function createBrainMathSection(container, problemCount = 2, diffSelectId = 'dai
         let tree = buildMathTree(4);
         if (tree && tree.value > 0 && tree.value <= 150) {
             let opSet = new Set(getMathOps(tree));
-            if (opSet.size >= 2 && (opSet.has('×') || opSet.has('÷'))) {
+            if (opSet.size >= 2 && (opSet.has('×') || opSet.has('÷')) && countOperatorSolutions(tree.answerStr, tree.value) === 1) {
                 puzzle1 = {
                     html: tree.html,
                     result: tree.value,
@@ -2087,7 +2157,9 @@ function createBrainMathSection(container, problemCount = 2, diffSelectId = 'dai
             problemsContainer.appendChild(rotatingRow2);
             bmAnswers.push({ l: rotatingRow2._answerLabel || '2번 퍼즐', a: rotatingRow2._answerText || '' });
         } else {
-            const puzzle2 = buildBrainMath5Puzzle(math2Diff);
+            const puzzle2 = buildBrainMath5Puzzle(math2Diff, isElem3 && math2Diff < 3);
+            const opHelp = { '√': '√49 = 7 (7×7=49)', '!': '5! = 5×4×3×2×1', '^': '2^4 = 2×2×2×2' };
+            const helpText = isElem3 ? Object.keys(opHelp).filter(o => puzzle2.operators.includes(o)).map(o => opHelp[o]).join('  |  ') : '';
             const opLabels = {
                 '^': '^ (거듭제곱)',
                 '√': '√ (루트)',
@@ -2112,6 +2184,7 @@ function createBrainMathSection(container, problemCount = 2, diffSelectId = 'dai
                         <div class="bm5-chips">${opChips}<span class="bm5-paren-chip">( ) 괄호 자유</span></div>
                     </div>
                 </div>
+                ${helpText ? `<div class="bm5-op-help">기호 뜻: ${helpText}</div>` : ''}
                 <div class="bm5-answer-row">
                     <span class="bm5-eq-label">식:</span>
                     <div class="bm5-write-line"></div>
@@ -2120,7 +2193,7 @@ function createBrainMathSection(container, problemCount = 2, diffSelectId = 'dai
                 </div>
             `;
             problemsContainer.appendChild(row2);
-            bmAnswers.push({ l: '2번 · 숫자·기호 조합', a: `${puzzle2.answerStr} = ${puzzle2.target}` });
+            bmAnswers.push({ l: '2번 · 숫자·기호 조합 (다른 식도 정답)', a: `예: ${puzzle2.answerStr} = ${puzzle2.target}` });
         }
     }
 
@@ -3719,6 +3792,122 @@ function toggleAllElem3Eng(selectAll) {
     refreshContent();
 }
 
+// --- 초등3 복습 기록: printed items are kept in this browser, avoided for a while, then shown again ---
+const ELEM3_HISTORY_KEY = 'study_elem3_history';
+const ELEM3_REVIEW_DAYS = [3, 7, 14, 30]; // wait before the 1st, 2nd, 3rd and 4th review
+const ELEM3_ITEM_KEY = {
+    hanja: x => x.character,
+    gosa: x => x.hanja,
+    english: x => String(x.word || '').trim().toLowerCase()
+};
+let elem3CurrentSheet = null;
+
+function getLocalDateString(d = new Date()) {
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function daysSinceDate(dateStr) {
+    return Math.round((Date.parse(getLocalDateString()) - Date.parse(dateStr)) / 86400000);
+}
+
+function loadElem3History() {
+    let saved = null;
+    try {
+        saved = JSON.parse(localStorage.getItem(ELEM3_HISTORY_KEY));
+    } catch (e) {}
+    return { hanja: {}, gosa: {}, english: {}, lastDate: '', ...(saved || {}) };
+}
+
+function isElem3ReviewOn() {
+    return document.getElementById('elem3-review-on')?.checked ?? true;
+}
+
+/**
+ * Picks items without repeats: one due review first, then items never printed,
+ * then the ones printed longest ago. Without history every item is equally likely.
+ * @param {'hanja'|'gosa'|'english'} kind
+ * @param {{weight: number, pool: object[]}[]} groups a group is drawn in proportion to its weight
+ */
+function pickElem3Items(kind, groups, count) {
+    const keyOf = ELEM3_ITEM_KEY[kind];
+    const records = isElem3ReviewOn() ? loadElem3History()[kind] : {};
+    const seenKeys = new Set();
+    // Shuffling before removing duplicates also randomises which book a repeated word comes from
+    const pools = groups.map(g => ({
+        weight: g.weight,
+        items: shuffleFair(g.pool).filter(x => {
+            const key = keyOf(x);
+            if (!key || seenKeys.has(key)) return false;
+            seenKeys.add(key);
+            return true;
+        }).map(x => {
+            const rec = records[keyOf(x)];
+            return { item: x, rec, age: rec ? daysSinceDate(rec.last) : Infinity };
+        })
+    }));
+
+    const picked = [];
+    const take = (pool, entry) => {
+        pool.items.splice(pool.items.indexOf(entry), 1);
+        picked.push({ ...entry.item, isReview: !!entry.rec });
+    };
+
+    let due = null;
+    pools.forEach(pool => pool.items.forEach(entry => {
+        if (!entry.rec || entry.rec.n > ELEM3_REVIEW_DAYS.length) return;
+        const overdue = entry.age - ELEM3_REVIEW_DAYS[entry.rec.n - 1];
+        if (overdue >= 0 && (!due || overdue > due.overdue)) due = { pool, entry, overdue };
+    }));
+    if (due) take(due.pool, due.entry);
+
+    while (picked.length < count) {
+        const avail = pools.filter(p => p.items.length > 0);
+        if (avail.length === 0) break;
+        let r = Math.random() * avail.reduce((acc, p) => acc + p.weight, 0);
+        const pool = avail.find(p => (r -= p.weight) < 0) || avail[avail.length - 1];
+        // Items are already shuffled, so the first of the oldest is a random choice
+        take(pool, pool.items.reduce((best, x) => (x.age > best.age ? x : best)));
+    }
+    return shuffleFair(picked);
+}
+
+function recordElem3Print() {
+    if (currentType !== 'elem3' || !elem3CurrentSheet || !isElem3ReviewOn()) return;
+    const today = getLocalDateString();
+    const history = loadElem3History();
+    Object.keys(ELEM3_ITEM_KEY).forEach(kind => elem3CurrentSheet[kind].forEach(x => {
+        const key = ELEM3_ITEM_KEY[kind](x);
+        const rec = history[kind][key];
+        if (rec && rec.last === today) return; // same sheet printed twice in a day
+        history[kind][key] = { last: today, n: (rec?.n || 0) + 1 };
+    }));
+    history.lastDate = today;
+    try {
+        localStorage.setItem(ELEM3_HISTORY_KEY, JSON.stringify(history));
+    } catch (e) {}
+    updateElem3HistoryStatus();
+}
+window.addEventListener('afterprint', recordElem3Print);
+
+function updateElem3HistoryStatus() {
+    const box = document.getElementById('elem3-history-status');
+    if (!box) return;
+    const h = loadElem3History();
+    const n = (kind) => Object.keys(h[kind]).length;
+    box.textContent = h.lastDate
+        ? `지금까지 한자 ${n('hanja')}자 · 사자성어 ${n('gosa')}개 · 영단어 ${n('english')}개 (마지막 인쇄 ${h.lastDate})`
+        : '아직 기록이 없습니다. 인쇄하면 기록됩니다.';
+}
+
+function clearElem3History() {
+    if (!confirm('초등3 복습 기록을 모두 지울까요? 되돌릴 수 없습니다.')) return;
+    try {
+        localStorage.removeItem(ELEM3_HISTORY_KEY);
+    } catch (e) {}
+    refreshContent();
+}
+
 function createElem3StudySection(container) {
     container.innerHTML = '';
 
@@ -3742,35 +3931,16 @@ function createElem3StudySection(container) {
     levelDefs3.forEach(([key, arr, label]) => {
         if (document.getElementById(`elem3-hanja-${key}`)?.checked && Array.isArray(arr) && arr.length > 0) {
             const weight = Math.max(1, parseInt(document.getElementById(`elem3-hanja-w-${key}`)?.value || '1', 10));
-            const pool = [...arr].sort(() => 0.5 - Math.random()).map(x => ({ ...x, levelLabel: label }));
-            activeGroups.push({ label, weight, pool });
+            activeGroups.push({ weight, pool: arr.map(x => ({ ...x, levelLabel: label })) });
         }
     });
     if (activeGroups.length === 0) {
         const fallback = typeof HANJA_JUN5_DATA !== 'undefined' ? HANJA_JUN5_DATA : (typeof HANJA_8_DATA !== 'undefined' ? HANJA_8_DATA : []);
         const fallbackLabel = typeof HANJA_JUN5_DATA !== 'undefined' ? '준5급' : '8급';
-        activeGroups.push({
-            label: fallbackLabel,
-            weight: 1,
-            pool: [...fallback].sort(() => 0.5 - Math.random()).map(x => ({ ...x, levelLabel: fallbackLabel }))
-        });
+        activeGroups.push({ weight: 1, pool: fallback.map(x => ({ ...x, levelLabel: fallbackLabel })) });
     }
-    const randomHanja = [];
-    for (let k = 0; k < 4; k++) {
-        const avail = activeGroups.filter(g => g.pool.length > 0);
-        if (avail.length === 0) break;
-        const sumW = avail.reduce((acc, g) => acc + g.weight, 0);
-        let r = Math.random() * sumW;
-        let chosenGroup = avail[0];
-        for (const g of avail) {
-            r -= g.weight;
-            if (r <= 0) {
-                chosenGroup = g;
-                break;
-            }
-        }
-        randomHanja.push(chosenGroup.pool.pop());
-    }
+    const randomHanja = pickElem3Items('hanja', activeGroups, 4)
+        .map(x => x.isReview ? { ...x, levelLabel: `${x.levelLabel} · 복습` } : x);
     createHanjaLevelSection(container, randomHanja, 4);
 
     let allGosaData = [];
@@ -3783,9 +3953,8 @@ function createElem3StudySection(container) {
         else if (typeof GOSA_DATA !== 'undefined') allGosaData.push(...GOSA_DATA);
     }
 
-    const selectedGosaList = [...allGosaData].sort(() => 0.5 - Math.random()).slice(0, 2);
+    const selectedGosaList = pickElem3Items('gosa', [{ weight: 1, pool: allGosaData.filter(x => x && x.hanja) }], 2);
     selectedGosaList.forEach(gosaItem => {
-        if (!gosaItem || !gosaItem.hanja) return;
         const card = document.createElement('div');
         card.className = 'daily-gosa-card';
         card.style.marginTop = '6px';
@@ -3800,6 +3969,7 @@ function createElem3StudySection(container) {
             <div class="daily-gosa-header">
                 <span class="daily-gosa-hanja">${gosaItem.hanja}</span>
                 <span class="daily-gosa-korean">(${gosaItem.korean})</span>
+                ${gosaItem.isReview ? '<span class="elem3-review-tag">복습</span>' : ''}
             </div>
             <div class="daily-gosa-meaning">${gosaItem.meaning}</div>
         `;
@@ -3860,7 +4030,11 @@ function createElem3StudySection(container) {
             if (Array.isArray(dataVar) && dataVar.length > 0) allEnglishData.push(...dataVar);
         }
     }
-    const randomEnglish = allEnglishData.sort(() => 0.5 - Math.random()).slice(0, 4);
+    const randomEnglish = pickElem3Items('english', [{ weight: 1, pool: allEnglishData }], 4);
+
+    // Remembered when the sheet is printed (see recordElem3Print)
+    elem3CurrentSheet = { hanja: randomHanja, gosa: selectedGosaList, english: randomEnglish };
+    updateElem3HistoryStatus();
 
     const previewArea = document.querySelector('.preview-area');
     if (previewArea) {
@@ -3890,7 +4064,7 @@ function createElem3StudySection(container) {
             card.className = 'elem3-eng-card';
             card.innerHTML = `
                 <div class="elem3-eng-top">
-                    <span class="elem3-eng-word">${item.word}</span>
+                    <span class="elem3-eng-word">${item.word}${item.isReview ? ' <span class="elem3-review-tag">복습</span>' : ''}</span>
                     <span class="elem3-eng-meaning">${item.meaning}</span>
                 </div>
                 <div class="elem3-eng-trace-line"></div>
@@ -3947,41 +4121,151 @@ function createElem3StudySection(container) {
     }
 }
 
-function generateElem3FormulaProblems() {
-    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+// Korean particle by the number's final sound: 28을 / 32를, 6과 / 9와
+function numJosa(n, withBatchim, withoutBatchim) {
+    const last = Math.abs(Number(n)) % 10;
+    return [0, 1, 3, 6, 7, 8].includes(last) ? withBatchim : withoutBatchim;
+}
 
-    const usePhysics = document.getElementById('elem3-sci-physics')?.checked ?? true;
-    const useElectric = document.getElementById('elem3-sci-electric')?.checked ?? true;
-    const useEarthChem = document.getElementById('elem3-sci-earthchem')?.checked ?? true;
-    const useMathFormula = document.getElementById('elem3-sci-mathformula')?.checked ?? true;
+// Problems that need middle-school units (N, J, V, A, Ω) or concepts; the rest count as 초등 심화
+const FORMULA_MID_KEYWORDS = [
+    '뉴턴', '보일', '열량', '저항', '파동', '일정 성분비', '상대습도', '멘델',
+    '피타고라스', '합차', '완전제곱', '기울기', '확률', '등비', '등차수열',
+    '최소공배수', '정다각형', '뿔의', '중앙값', '최빈값', '범위', '가중',
+    '위치에너지', '운동에너지', '일률', '가속도',
+    '옴의 법칙', '전력량', '일(에너지)', '압력', '부력', '움직도르래'
+];
+
+function getFormulaLevel(cat) {
+    const name = String(cat || '');
+    if (name.startsWith('고등')) return 'high';
+    return FORMULA_MID_KEYWORDS.some(k => name.includes(k)) ? 'mid' : 'elem';
+}
+
+function shuffleFair(arr) {
+    const out = [...arr];
+    for (let i = out.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+}
+
+/**
+ * Picks `count` formula problems so every formula of the level is equally likely.
+ * One problem per selected area comes first, then any formula; a formula repeats
+ * (with different numbers) only after all formulas of the selection are used.
+ * @param {string} level 'elem' | 'mid' | 'high' | 'all'
+ * @param {string[]} areas any of physics, electric, earthchem, mathformula (empty = all)
+ */
+function pickFormulaProblems(level, areas, count) {
+    const allAreas = ['physics', 'electric', 'earthchem', 'mathformula'];
+    const useAreas = areas.length ? areas : allAreas;
+    const sources = [];
+    if (level !== 'high') sources.push(getElem3FormulaPools());
+    if ((level === 'high' || level === 'all') && window.HIGH_SCHOOL_FORMULA_POOLS) {
+        sources.push(window.HIGH_SCHOOL_FORMULA_POOLS);
+    }
+
+    // One generator may yield several formulas, so sample it and group the results by name
+    const byCat = new Map();
+    sources.forEach(pools => useAreas.forEach(area => pools[area].forEach(gen => {
+        for (let i = 0; i < 24; i++) {
+            const item = gen();
+            if (level !== 'all' && getFormulaLevel(item.cat) !== level) continue;
+            if (!byCat.has(item.cat)) byCat.set(item.cat, { area, items: [] });
+            byCat.get(item.cat).items.push(item);
+        }
+    })));
+
+    const chosen = [];
+    const usedQuestions = new Set();
+    const take = (cat) => {
+        const item = byCat.get(cat).items.find(it => !usedQuestions.has(it.question));
+        if (!item) return false;
+        usedQuestions.add(item.question);
+        chosen.push(item);
+        return true;
+    };
+
+    const order = shuffleFair([...byCat.keys()]);
+    const usedCats = new Set();
+    for (const area of shuffleFair(useAreas)) {
+        if (chosen.length >= count) break;
+        const cat = order.find(c => byCat.get(c).area === area);
+        if (cat && take(cat)) usedCats.add(cat);
+    }
+    for (const cat of order) {
+        if (chosen.length >= count) break;
+        if (!usedCats.has(cat)) take(cat);
+    }
+    let added = true;
+    while (chosen.length < count && added) {
+        added = false;
+        for (const cat of shuffleFair(order)) {
+            if (chosen.length >= count) break;
+            if (take(cat)) added = true;
+        }
+    }
+    return shuffleFair(chosen);
+}
+
+// 초등3 일일학습: 2 problems at 초등 심화 level
+function generateElem3FormulaProblems() {
+    const areas = ['physics', 'electric', 'earthchem', 'mathformula']
+        .filter(area => document.getElementById(`elem3-sci-${area}`)?.checked ?? true);
+    return pickFormulaProblems('elem', areas, 2);
+}
+
+// Battery picture with as many cells as the question says
+function drawBatteries(count, isSeries) {
+    const step = isSeries ? 14 : 13;
+    const start = 52 - (count * step) / 2;
+    const cells = Array.from({ length: count }, (_, i) => {
+        const x = start + i * step;
+        return isSeries
+            ? `<rect x="${x}" y="20" width="10" height="14" rx="2" fill="#334155"/><rect x="${x + 10}" y="24" width="2" height="6" fill="#ca8a04"/>`
+            : `<path d="M${x + 6} 8 L${x + 6} 44" stroke="#eab308" stroke-width="2"/><rect x="${x + 1}" y="19" width="10" height="15" rx="2" fill="#334155"/><rect x="${x + 4}" y="17" width="4" height="2" fill="#ca8a04"/>`;
+    }).join('');
+    const wires = isSeries ? 'M4 27 L100 27' : 'M4 8 L100 8 M4 44 L100 44';
+    return `<svg viewBox="0 0 104 60" class="elem3-sci-svg">
+        <path d="${wires}" stroke="#eab308" stroke-width="2"/>${cells}
+        <text x="52" y="56" font-size="8" font-weight="700" text-anchor="middle" fill="#854d0e">1.5V ${count}개 ${isSeries ? '직렬' : '병렬'}</text>
+    </svg>`;
+}
+
+function getElem3FormulaPools() {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
     const pools = {
         physics: [
             // 1. 밀도
             () => {
                 const vol = pick([10, 20, 25, 30, 40, 50]);
-                const den = pick([2, 3, 4, 5, 8]);
-                const mass = vol * den;
+                const den = pick([0.4, 0.6, 0.8, 2, 3, 5]);
+                const mass = Math.round(vol * den);
+                const floats = den < 1;
                 return {
                     cat: '물리 · 밀도',
                     badgeClass: 'cat-physics',
-                    formula: '밀도 = 무게(g) ÷ 부피(cm³)  |  물의 밀도 = 1 g/cm³',
-                    question: `부피가 <b>${vol}cm³</b>이고 무게가 <b>${mass}g</b>인 블록이 있습니다. 이 블록의 밀도는 몇 g/cm³일까요? 또, 물에 넣으면 <b>뜰까요, 가라앉을까요?</b>`,
+                    given: '물의 밀도 = 1 g/cm³',
+                    formula: '밀도 = 질량(g) ÷ 부피(cm³)  |  물의 밀도 = 1 g/cm³',
+                    question: `부피가 <b>${vol}cm³</b>이고 질량이 <b>${mass}g</b>인 블록이 있습니다. 이 블록의 밀도는 몇 g/cm³일까요? 또, 물에 넣으면 <b>뜰까요, 가라앉을까요?</b>`,
                     unit: 'g/cm³ / (뜨기·가라앉기)',
-                    answer: `${den} g/cm³, 가라앉음 (${mass} ÷ ${vol} = ${den} > 1)`,
+                    answer: `${den} g/cm³, ${floats ? '뜸' : '가라앉음'} (${mass} ÷ ${vol} = ${den} ${floats ? '<' : '>'} 1)`,
                     svg: `<svg viewBox="0 0 90 66" class="elem3-sci-svg">
-                        <rect x="20" y="10" width="50" height="48" rx="4" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
-                        <path d="M21 32 Q35 28 45 32 T69 32 L69 57 L21 57 Z" fill="#bfdbfe"/>
-                        <rect x="36" y="37" width="18" height="16" rx="2" fill="#475569" stroke="#1e293b" stroke-width="1.5"/>
-                        <text x="45" y="23" font-size="8" font-weight="700" text-anchor="middle" fill="#1d4ed8">${vol}cm³ / ${mass}g</text>
+                        <rect x="20" y="34" width="50" height="28" rx="4" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+                        <path d="M21 43 Q35 39 45 43 T69 43 L69 61 L21 61 Z" fill="#bfdbfe"/>
+                        <rect x="36" y="14" width="18" height="15" rx="2" fill="#475569" stroke="#1e293b" stroke-width="1.5"/>
+                        <text x="45" y="9" font-size="8" font-weight="700" text-anchor="middle" fill="#1d4ed8">${vol}cm³ / ${mass}g</text>
                     </svg>`
                 };
             },
             // 2. 속력·거리·시간 (역산 포함)
             () => {
                 const mode = pick(['speed', 'dist', 'time']);
-                const speed = pick([40, 50, 60, 80, 90, 120]);
-                const hours = pick([2, 3, 4, 5]);
+                const speed = mode === 'speed' ? pick([150, 180, 200, 240, 250, 300]) : pick([50, 60, 70, 80, 90, 100]);
+                const hours = mode === 'speed' ? pick([2, 3]) : pick([2, 3, 4, 5]);
                 const dist = speed * hours;
                 if (mode === 'speed') {
                     return {
@@ -4061,16 +4345,16 @@ function generateElem3FormulaProblems() {
             },
             // 5. 부력
             () => {
-                const airW = pick([400, 500, 600, 750, 800]);
-                const buoy = pick([120, 150, 180, 200, 250]);
+                const airW = pick([6, 7, 8, 9, 10, 12]);
+                const buoy = pick([2, 3, 4, 5]);
                 const waterW = airW - buoy;
                 return {
                     cat: '물리 · 부력',
                     badgeClass: 'cat-physics',
                     formula: '물속 무게 = 원래 무게 - 부력',
-                    question: `공기 중에서 무게가 <b>${airW}g</b>인 돌을 물속에 완전히 넣었더니 저울 눈금이 <b>${waterW}g</b>을 가리켰습니다. 물이 돌을 위로 떠받치는 힘(부력)은 몇 g일까요?`,
-                    unit: 'g',
-                    answer: `${buoy} g (${airW} - ${waterW} = ${buoy})`
+                    question: `공기 중에서 무게가 <b>${airW}N</b>인 돌을 물속에 완전히 넣었더니 저울 눈금이 <b>${waterW}N</b>을 가리켰습니다. 물이 돌을 위로 떠받치는 힘(부력)은 몇 N일까요?`,
+                    unit: 'N',
+                    answer: `${buoy} N (${airW} - ${waterW} = ${buoy})`
                 };
             },
             // 6. 움직도르래 (추가)
@@ -4162,6 +4446,7 @@ function generateElem3FormulaProblems() {
                     return {
                         cat: '물리 · 위치에너지',
                         badgeClass: 'cat-physics',
+                        given: '중력가속도 ≈ 10 m/s²',
                         formula: '위치에너지(J) = 10 × 질량(kg) × 높이(m)  (중력가속도 ≈ 10)',
                         question: `질량이 <b>${m}kg</b>인 공을 바닥에서 높이 <b>${h}m</b>인 선반 위에 올려두었습니다. 이 공의 위치에너지는 몇 J일까요?`,
                         unit: 'J',
@@ -4270,12 +4555,13 @@ function generateElem3FormulaProblems() {
             },
             // 51. 자유낙하 속력 & 거리 (g ≈ 10)
             () => {
-                const t = pick([2, 3, 4, 5]);
+                const t = pick([2, 3, 4, 5, 6, 7, 8]);
                 if (Math.random() < 0.5) {
                     const v = 10 * t;
                     return {
                         cat: '뉴턴 · 자유낙하 속력',
                         badgeClass: 'cat-physics',
+                        given: '중력가속도 g ≈ 10 m/s²',
                         formula: '낙하 속력(m/s) = 10 × 시간(초)  (g ≈ 10)',
                         question: `높은 곳에서 공을 가만히 떨어뜨렸습니다. <b>${t}초</b> 뒤 공의 속력은 몇 m/s일까요?`,
                         unit: 'm/s',
@@ -4286,8 +4572,9 @@ function generateElem3FormulaProblems() {
                 return {
                     cat: '뉴턴 · 자유낙하 거리',
                     badgeClass: 'cat-physics',
+                    given: '중력가속도 g ≈ 10 m/s²',
                     formula: '낙하 거리(m) = 5 × 시간²  (½ × 10 × t²)',
-                    question: `건물 위에서 돌을 가만히 놓았습니다. <b>${t}초</b> 동안 떨어진 거리는 몇 m일까요?`,
+                    question: `높은 곳에서 돌을 가만히 놓았습니다. <b>${t}초</b> 동안 떨어진 거리는 몇 m일까요?`,
                     unit: 'm',
                     answer: `${d} m (5 × ${t}² = ${d})`
                 };
@@ -4391,30 +4678,14 @@ function generateElem3FormulaProblems() {
                     question: `1.5V 건전지 <b>${count}개</b>를 <b>${isSeries ? '직렬' : '병렬'}</b>로 연결했습니다. 꼬마전구에 걸리는 전체 전압은 몇 V일까요?`,
                     unit: 'V',
                     answer: isSeries ? `${totalV} V (1.5 × ${count} = ${totalV})` : `1.5 V (병렬은 개수와 상관없이 1.5V)`,
-                    svg: isSeries
-                        ? `<svg viewBox="0 0 104 54" class="elem3-sci-svg">
-                            <line x1="8" y1="27" x2="96" y2="27" stroke="#eab308" stroke-width="2"/>
-                            <rect x="20" y="18" width="24" height="18" rx="3" fill="#334155"/>
-                            <text x="32" y="30" font-size="7" font-weight="700" text-anchor="middle" fill="#fde047">1.5V</text>
-                            <rect x="52" y="18" width="24" height="18" rx="3" fill="#334155"/>
-                            <text x="64" y="30" font-size="7" font-weight="700" text-anchor="middle" fill="#fde047">1.5V</text>
-                            <text x="52" y="49" font-size="7.5" font-weight="700" text-anchor="middle" fill="#854d0e">직렬 ×${count}</text>
-                        </svg>`
-                        : `<svg viewBox="0 0 104 60" class="elem3-sci-svg">
-                            <path d="M16 18 L88 18 M16 42 L88 42 M16 18 L16 42 M88 18 L88 42" fill="none" stroke="#eab308" stroke-width="2"/>
-                            <rect x="38" y="10" width="28" height="15" rx="3" fill="#334155"/>
-                            <text x="52" y="20" font-size="7" font-weight="700" text-anchor="middle" fill="#fde047">1.5V</text>
-                            <rect x="38" y="34" width="28" height="15" rx="3" fill="#334155"/>
-                            <text x="52" y="44" font-size="7" font-weight="700" text-anchor="middle" fill="#fde047">1.5V</text>
-                            <text x="52" y="57" font-size="7" font-weight="700" text-anchor="middle" fill="#854d0e">병렬 ×${count}</text>
-                        </svg>`
+                    svg: drawBatteries(count, isSeries)
                 };
             },
             // 13. 소리 · 번개·메아리
             () => {
                 const isEcho = Math.random() < 0.5;
                 if (isEcho) {
-                    const sec = pick([2, 4, 6, 8]);
+                    const sec = pick([2, 3, 4, 5, 6, 7, 8]);
                     const d = (340 * sec) / 2;
                     return {
                         cat: '소리 · 메아리',
@@ -4425,7 +4696,7 @@ function generateElem3FormulaProblems() {
                         answer: `${d} m ((340 × ${sec}) ÷ 2 = ${d})`
                     };
                 }
-                const sec = pick([2, 3, 4, 5]);
+                const sec = pick([2, 3, 4, 5, 6, 7, 8, 9]);
                 const d = 340 * sec;
                 return {
                     cat: '소리 · 번개와 천둥',
@@ -4438,7 +4709,7 @@ function generateElem3FormulaProblems() {
             },
             // 14. 수중 음파 바다 깊이 (추가)
             () => {
-                const sec = pick([2, 4, 6, 8]);
+                const sec = pick([2, 3, 4, 5, 6, 7, 8]);
                 const depth = (1500 * sec) / 2;
                 return {
                     cat: '소리 · 바다 깊이(소나)',
@@ -4549,6 +4820,7 @@ function generateElem3FormulaProblems() {
                 return {
                     cat: '지구 · 산과 기온',
                     badgeClass: 'cat-earthchem',
+                    given: '100m 높아질 때마다 0.6℃씩 내려감',
                     formula: '내려가는 온도 = (높이 ÷ 100m) × 0.6℃',
                     question: `산 아래 땅의 기온이 <b>${baseTemp}℃</b>일 때, 높이 <b>${height}m</b>인 산 정상에 올라가면 기온은 몇 ℃가 될까요?`,
                     unit: '℃',
@@ -4562,6 +4834,7 @@ function generateElem3FormulaProblems() {
                 return {
                     cat: '우주 · 달의 중력',
                     badgeClass: 'cat-earthchem',
+                    given: '달의 중력 = 지구의 1/6',
                     formula: '달에서의 무게 = 지구 무게 ÷ 6',
                     question: `지구에서 몸무게가 <b>${earthW}kg</b>인 우주 비행사가 달에 도착해 저울에 올라갔습니다. 달에서의 무게는 몇 kg일까요?`,
                     unit: 'kg',
@@ -4684,6 +4957,7 @@ function generateElem3FormulaProblems() {
                     return {
                         cat: '우주 · 화성에서의 무게',
                         badgeClass: 'cat-earthchem',
+                        given: '화성의 중력 = 지구의 0.4배',
                         formula: '화성 무게 = 지구 무게 × 0.4',
                         question: `지구에서 몸무게가 <b>${earthW}kg</b>인 우주 비행사가 화성에 가면 무게가 몇 kg이 될까요?`,
                         unit: 'kg',
@@ -4695,6 +4969,7 @@ function generateElem3FormulaProblems() {
                 return {
                     cat: '우주 · 목성에서의 무게',
                     badgeClass: 'cat-earthchem',
+                    given: '목성의 중력 = 지구의 2.5배',
                     formula: '목성 무게 = 지구 무게 × 2.5',
                     question: `지구에서 몸무게가 <b>${earthW}kg</b>인 사람이 중력이 강한 목성에 가면 무게가 몇 kg이 될까요?`,
                     unit: 'kg',
@@ -4729,10 +5004,11 @@ function generateElem3FormulaProblems() {
                     unit: 'cm²',
                     answer: `${area} cm² ((${base} × ${height}) ÷ 2 = ${area})`,
                     svg: `<svg viewBox="0 0 96 62" class="elem3-sci-svg">
-                        <polygon points="18,50 82,50 54,14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
-                        <line x1="54" y1="14" x2="54" y2="50" stroke="#7c3aed" stroke-width="1.2" stroke-dasharray="3,2"/>
-                        <text x="50" y="59" font-size="7.5" font-weight="700" text-anchor="middle" fill="#5b21b6">${base}cm</text>
-                        <text x="66" y="34" font-size="7.5" font-weight="700" fill="#5b21b6">${height}cm</text>
+                        <polygon points="8,50 60,50 38,14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+                        <path d="M38 14 L38 50 M42 14 L72 14 M64 50 L72 50" stroke="#7c3aed" stroke-width="1.2" stroke-dasharray="3,2"/>
+                        <line x1="70" y1="14" x2="70" y2="50" stroke="#7c3aed" stroke-width="1.2"/>
+                        <text x="34" y="59" font-size="7.5" font-weight="700" text-anchor="middle" fill="#5b21b6">${base}cm</text>
+                        <text x="73" y="35" font-size="7.5" font-weight="700" fill="#5b21b6">${height}cm</text>
                     </svg>`
                 };
             },
@@ -4984,7 +5260,7 @@ function generateElem3FormulaProblems() {
                     cat: '식 · 합차 곱셈공식',
                     badgeClass: 'cat-math',
                     formula: '(a + b)(a - b) = a² - b²',
-                    question: `합차 공식을 써서 <b>${n1} × ${n2}</b>를 빠르고 정확하게 계산해 보세요!`,
+                    question: `합차 공식을 써서 <b>${n1} × ${n2}</b>${numJosa(n2, '을', '를')} 빠르고 정확하게 계산해 보세요!`,
                     unit: '',
                     answer: `${ans} (${base}² - ${d}² = ${base * base} - ${d * d})`
                 };
@@ -5090,7 +5366,7 @@ function generateElem3FormulaProblems() {
                     cat: '식 · 완전제곱 암산',
                     badgeClass: 'cat-math',
                     formula: '(a + b)² = a² + 2ab + b²',
-                    question: `완전제곱 공식을 이용해 <b>${n}²</b> (= ${n} × ${n})을 구해 보세요!`,
+                    question: `완전제곱 공식을 이용해 <b>${n}²</b> (= ${n} × ${n})${numJosa(n, '을', '를')} 구해 보세요!`,
                     unit: '',
                     answer: `${ans} (${a}² + 2×${a}×${b} + ${b}² = ${a * a} + ${2 * a * b} + ${b * b})`
                 };
@@ -5115,7 +5391,7 @@ function generateElem3FormulaProblems() {
                     formula: '동시 출발 간격 = 두 수의 최소공배수(LCM)',
                     question: `A버스는 <b>${b1}분</b>마다, B버스는 <b>${b2}분</b>마다 출발합니다. 방금 동시에 출발했다면 몇 분 뒤에 다시 동시에 출발할까요?`,
                     unit: '분 뒤',
-                    answer: `${lcm}분 뒤 (${b1}과 ${b2}의 최소공배수 = ${lcm})`
+                    answer: `${lcm}분 뒤 (${b1}${numJosa(b1, '과', '와')} ${b2}의 최소공배수 = ${lcm})`
                 };
             },
             // 59. 등차수열 n번째 항
@@ -5164,27 +5440,27 @@ function generateElem3FormulaProblems() {
                     };
                 }
                 const n = pick([4, 5, 6]); // 1~3번째 수는 문제에 이미 보이므로 제외
-                const ans = Math.pow(3, n - 1);
+                const first = pick([1, 2, 4, 5]);
+                const ans = first * Math.pow(3, n - 1);
                 return {
                     cat: '수열 · 등비수열 (3배)',
                     badgeClass: 'cat-math',
                     formula: 'n번째 수 = 첫째 수 × 3ⁿ⁻¹  (매번 3배)',
-                    question: `<b>1, 3, 9, …</b> 처럼 앞 수에 3을 곱해 커지는 수열에서 <b>${n}번째 수</b>는 얼마일까요?`,
+                    question: `<b>${first}, ${first * 3}, ${first * 9}, …</b> 처럼 앞 수에 3을 곱해 커지는 수열에서 <b>${n}번째 수</b>는 얼마일까요?`,
                     unit: '',
-                    answer: `${ans} (3^${n - 1} = ${ans})`
+                    answer: `${ans} (${first} × 3^${n - 1} = ${ans})`
                 };
             },
             // 62. 피보나치 수열
             () => {
-                const fib = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55];
-                const endIdx = pick([6, 7, 8, 9]);
-                const shown = fib.slice(endIdx - 5, endIdx);
-                const ans = fib[endIdx];
+                const shown = [pick([1, 2, 3, 4, 5]), pick([1, 2, 3, 4, 5, 6])];
+                while (shown.length < 5) shown.push(shown[shown.length - 1] + shown[shown.length - 2]);
+                const ans = shown[3] + shown[4];
                 return {
                     cat: '수열 · 피보나치 수열',
                     badgeClass: 'cat-math',
                     formula: '다음 수 = 바로 앞 두 수의 합',
-                    question: `피보나치 수열 <b>${shown.join(', ')}, ( ? )</b> 에서 빈칸에 들어갈 수는 얼마일까요?`,
+                    question: `피보나치 수열처럼 앞의 두 수를 더해 만든 수열 <b>${shown.join(', ')}, ( ? )</b> 에서 빈칸에 들어갈 수는 얼마일까요?`,
                     unit: '',
                     answer: `${ans} (${shown[shown.length - 2]} + ${shown[shown.length - 1]} = ${ans})`
                 };
@@ -5214,7 +5490,7 @@ function generateElem3FormulaProblems() {
                         formula: '최빈값 = 자료에서 가장 많이 나타난 값',
                         question: `자료 <b>${nums.join(', ')}</b> 에서 <b>최빈값</b>은 얼마일까요?`,
                         unit: '',
-                        answer: `${frequent} (${frequent}가 3번으로 가장 많음)`
+                        answer: `${frequent} (${frequent}${numJosa(frequent, '이', '가')} 3번으로 가장 많음)`
                     };
                 }
                 const nums = Array.from({ length: 5 }, () => Math.floor(Math.random() * 25) + 5);
@@ -5247,40 +5523,7 @@ function generateElem3FormulaProblems() {
             }
         ]
     };
-
-    const activePools = [];
-    if (usePhysics) activePools.push(pools.physics);
-    if (useElectric) activePools.push(pools.electric);
-    if (useEarthChem) activePools.push(pools.earthchem);
-    if (useMathFormula) activePools.push(pools.mathformula);
-
-    if (activePools.length === 0) {
-        activePools.push(pools.physics, pools.electric, pools.earthchem, pools.mathformula);
-    }
-
-    // Pick 2 distinct problems, spreading across selected categories first
-    const shuffledPools = [...activePools].sort(() => 0.5 - Math.random());
-    const chosenQuestions = new Set();
-    const results = [];
-
-    for (let i = 0; i < 2; i++) {
-        const pool = shuffledPools[i % shuffledPools.length];
-        const shuffledGen = [...pool].sort(() => 0.5 - Math.random());
-        let picked = null;
-        for (const gen of shuffledGen) {
-            const candidate = gen();
-            if (!chosenQuestions.has(candidate.cat)) {
-                picked = candidate;
-                chosenQuestions.add(candidate.cat);
-                break;
-            }
-        }
-        if (!picked) {
-            picked = shuffledGen[0]();
-        }
-        results.push(picked);
-    }
-    return results;
+    return pools;
 }
 
 function toggleElem3Answers(btn) {
