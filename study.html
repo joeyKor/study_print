@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>학습지 제작소 - 스마트 교육 솔루션</title>
-    <link rel="stylesheet" href="styles.css?v=50">
+    <link rel="stylesheet" href="styles.css?v=51">
     <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -441,7 +441,7 @@
                                 <label style="font-size: 0.84em; font-weight: 600;"><input type="checkbox" id="elem3-review-on" checked onchange="refreshContent()"> 배운 것은 피하고, 때가 되면 복습으로 넣기</label>
                                 <div id="elem3-history-status" class="sb-hint" style="margin: 6px 0;"></div>
                                 <div class="sb-hint" style="margin-bottom: 6px;">인쇄하면 이 브라우저에 기록되고 3·7·14·30일 뒤 복습으로 나옵니다.</div>
-                                <button type="button" class="sb-mini-btn" onclick="clearElem3History()">기록 지우기</button>
+                                <button type="button" class="sb-mini-btn" onclick="clearReviewHistory('elem3')">기록 지우기</button>
                             </div>
                         </details>
 
@@ -742,13 +742,14 @@
                                 <option value="lower">소문자 따라쓰기 (a ~ z)</option>
                                 <option value="upper">대문자 따라쓰기 (A ~ Z)</option>
                             </select>
+                            <label style="font-size: 0.84em; font-weight: 600; margin-top: 6px; display: block;"><input type="checkbox" id="kinder6-alphabet-recall" onchange="refreshContent()"> 외워 쓰기 (26칸 중 6칸은 글자 없이)</label>
                         </div>
                         <div class="sidebar-item" style="margin-bottom: 10px;">
                             <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">시계 공부 (읽기2 + 그리기1)</label>
                             <select id="kinder6-clock-type" class="form-select" onchange="refreshContent()">
-                                <option value="five_min" selected>5분 단위 (3시 25분...)</option>
-                                <option value="half">30분 단위 (1시, 1시 30분...)</option>
                                 <option value="hour">정각 단위 (1시, 2시...)</option>
+                                <option value="half" selected>30분 단위 (1시, 1시 30분...)</option>
+                                <option value="five_min">5분 단위 (3시 25분...)</option>
                             </select>
                         </div>
                         <div class="sidebar-item" style="margin-bottom: 10px;">
@@ -758,6 +759,15 @@
                                 <option value="18">받아올림 포함 18 이하 연산 (6문제)</option>
                             </select>
                         </div>
+                        <details class="sb-card" open>
+                            <summary class="sb-card-summary"><i class="fas fa-redo" style="color:#ea580c;"></i> 복습 관리</summary>
+                            <div class="sb-card-body">
+                                <label style="font-size: 0.84em; font-weight: 600;"><input type="checkbox" id="kinder6-review-on" checked onchange="refreshContent()"> 배운 것은 피하고, 때가 되면 복습으로 넣기</label>
+                                <div id="kinder6-history-status" class="sb-hint" style="margin: 6px 0;"></div>
+                                <div class="sb-hint" style="margin-bottom: 6px;">인쇄하면 이 브라우저에 기록되고 3·7·14·30일 뒤 복습으로 나옵니다.</div>
+                                <button type="button" class="sb-mini-btn" onclick="clearReviewHistory('kinder6')">기록 지우기</button>
+                            </div>
+                        </details>
                         <div class="sidebar-divider"></div>
                         <div class="sidebar-item" style="margin-bottom: 10px;">
                             <label style="font-size: 0.9em; margin-bottom: 5px; display: block;">한글 글꼴</label>
@@ -1176,6 +1186,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="scripts/highschool_formulas.js?v=4"></script>
     <script src="scripts/extra_worksheets.js?v=5"></script>
-    <script src="app.js?v=55"></script>
+    <script src="app.js?v=56"></script>
 </body>
 </html>

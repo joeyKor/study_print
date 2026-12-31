@@ -714,6 +714,8 @@ function refreshContent() {
         saveDailyRangeSettings();
     } else if (currentType === 'elem3') {
         saveElem3RangeSettings();
+    } else if (currentType === 'kinder6') {
+        saveKinder6Settings();
     }
     if (currentType) generateWorksheet(currentType);
 }
@@ -758,6 +760,33 @@ function loadDailyRangeSettings() {
             math2TypeEl.value = saved.math2Type;
         }
     } catch (e) {}
+}
+
+const KINDER6_STORAGE_KEY = 'study_kinder6_settings';
+
+// Selects and checkboxes whose id starts with "kinder6-" (fonts are saved with the common settings)
+function getKinder6Controls() {
+    return [...document.querySelectorAll('#sidebar-kinder6 select[id^="kinder6-"], #sidebar-kinder6 input[type="checkbox"]')];
+}
+
+function saveKinder6Settings() {
+    const saved = Object.fromEntries(getKinder6Controls().map(el => [el.id, el.type === 'checkbox' ? el.checked : el.value]));
+    try {
+        localStorage.setItem(KINDER6_STORAGE_KEY, JSON.stringify(saved));
+    } catch (e) {}
+}
+
+function loadKinder6Settings() {
+    let saved = null;
+    try {
+        saved = JSON.parse(localStorage.getItem(KINDER6_STORAGE_KEY));
+    } catch (e) {}
+    if (!saved) return;
+    getKinder6Controls().forEach(el => {
+        if (!(el.id in saved)) return;
+        if (el.type === 'checkbox') el.checked = !!saved[el.id];
+        else if ([...el.options].some(o => o.value === saved[el.id])) el.value = saved[el.id];
+    });
 }
 
 const ELEM3_HANJA_LEVELS = ['8', '7', '6', 'jun5', '5', 'jun4', '4', 'jun3', '3'];
@@ -1077,6 +1106,7 @@ window.onload = () => {
     applyStudySettings();
     loadDailyRangeSettings();
     loadElem3RangeSettings();
+    loadKinder6Settings();
     const isStudyPage = !!document.getElementById('worksheet-container');
     if (isStudyPage) {
         const urlParams = new URLSearchParams(window.location.search);
@@ -3290,11 +3320,50 @@ const KINDER6_BATCHIM_WORDS = [
     { word: '공책', emoji: '📓' },
     { word: '당근', emoji: '🥕' },
     { word: '버섯', emoji: '🍄' },
-    { word: '김밥', emoji: '🍙' },
     { word: '식빵', emoji: '🍞' },
     { word: '트럭', emoji: '🚚' },
     { word: '물범', emoji: '🦭' },
-    { word: '참새', emoji: '🐦' }
+    { word: '참새', emoji: '🐦' },
+    { word: '사슴', emoji: '🦌' },
+    { word: '악어', emoji: '🐊' },
+    { word: '펭귄', emoji: '🐧' },
+    { word: '상어', emoji: '🦈' },
+    { word: '공룡', emoji: '🦕' },
+    { word: '낙타', emoji: '🐫' },
+    { word: '늑대', emoji: '🐺' },
+    { word: '염소', emoji: '🐐' },
+    { word: '생쥐', emoji: '🐭' },
+    { word: '수달', emoji: '🦦' },
+    { word: '꿀벌', emoji: '🐝' },
+    { word: '박쥐', emoji: '🦇' },
+    { word: '양파', emoji: '🧅' },
+    { word: '마늘', emoji: '🧄' },
+    { word: '땅콩', emoji: '🥜' },
+    { word: '레몬', emoji: '🍋' },
+    { word: '멜론', emoji: '🍈' },
+    { word: '망고', emoji: '🥭' },
+    { word: '딸기', emoji: '🍓' },
+    { word: '만두', emoji: '🥟' },
+    { word: '달력', emoji: '📅' },
+    { word: '왕관', emoji: '👑' },
+    { word: '반지', emoji: '💍' },
+    { word: '번개', emoji: '⚡' },
+    { word: '불꽃', emoji: '🔥' },
+    { word: '촛불', emoji: '🕯️' },
+    { word: '장미', emoji: '🌹' },
+    { word: '튤립', emoji: '🌷' },
+    { word: '단풍', emoji: '🍁' },
+    { word: '택시', emoji: '🚕' },
+    { word: '기린', emoji: '🦒' },
+    { word: '얼음', emoji: '🧊' },
+    { word: '인형', emoji: '🧸' },
+    { word: '병원', emoji: '🏥' },
+    { word: '학교', emoji: '🏫' },
+    { word: '요정', emoji: '🧚' },
+    { word: '열쇠', emoji: '🔑' },
+    { word: '칫솔', emoji: '🪥' },
+    { word: '화산', emoji: '🌋' },
+    { word: '농구', emoji: '🏀' }
 ];
 
 const KINDER6_SHORT_SENTENCES = [
@@ -3305,7 +3374,19 @@ const KINDER6_SHORT_SENTENCES = [
     '노란 병아리가 삐약 울어요.',
     '시원한 수박을 맛있게 먹어요.',
     '우산을 쓰고 학교에 가요.',
-    '연필을 바르게 잡고 써요.'
+    '연필을 바르게 잡고 써요.',
+    '엄마와 함께 책을 읽어요.',
+    '강아지가 꼬리를 흔들어요.',
+    '밤하늘에 별이 반짝여요.',
+    '동생과 블록을 쌓아요.',
+    '밥을 먹고 이를 닦아요.',
+    '봄에는 꽃이 활짝 피어요.',
+    '겨울에 눈사람을 만들어요.',
+    '기차가 빠르게 달려요.',
+    '물고기가 헤엄을 쳐요.',
+    '공원에서 그네를 타요.',
+    '도서관에서는 조용히 해요.',
+    '아빠와 자전거를 타요.'
 ];
 
 const KINDER6_ENGLISH_SENTENCES = [
@@ -3320,6 +3401,73 @@ const KINDER6_ENGLISH_SENTENCES = [
     { en: 'The frog jumps high.', ko: '개구리가 높이 점프해요.', word: 'Frog', emoji: '🐸' },
     { en: 'I love my sweet cake.', ko: '나는 달콤한 케이크가 좋아요.', word: 'Cake', emoji: '🍰' }
 ];
+
+// Picks `count` of the consecutive numbers with at most `maxRun` neighbours in a row
+function pickSpreadItems(numbers, count, maxRun) {
+    for (let attempt = 0; attempt < 2000; attempt++) {
+        const picked = shuffleFair(numbers).slice(0, count).sort((a, b) => a - b);
+        let run = 1;
+        const ok = picked.every((n, i) => {
+            run = i > 0 && n === picked[i - 1] + 1 ? run + 1 : 1;
+            return run <= maxRun;
+        });
+        if (ok) return new Set(picked);
+    }
+    // Practically unreachable: evenly spaced items
+    return new Set(Array.from({ length: count }, (_, i) => numbers[Math.floor(i * numbers.length / count)]));
+}
+
+// 6 different problems, addition and subtraction in turn (3+6 and 6+3 count as the same)
+function buildKinder6MathProblems(level) {
+    const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const used = new Set();
+    const problems = [];
+    // At level 18, two of the three additions carry over ten
+    const carryFlags = shuffleFair([true, true, false]);
+    while (problems.length < 6) {
+        const isAdd = problems.length % 2 === 0;
+        let a, b;
+        if (level === '18') {
+            if (isAdd) {
+                a = rand(2, 9);
+                b = rand(2, 9);
+                if ((a + b > 10) !== carryFlags[problems.length / 2]) continue;
+            } else {
+                a = rand(10, 18);
+                b = rand(2, 9);
+            }
+        } else if (isAdd) {
+            a = rand(1, 9);
+            b = rand(1, 10 - a);
+        } else {
+            a = rand(3, 10);
+            b = rand(1, a - 1);
+        }
+        const key = isAdd ? `${Math.min(a, b)}+${Math.max(a, b)}` : `${a}-${b}`;
+        if (used.has(key)) continue;
+        used.add(key);
+        problems.push({ a, b, isAdd });
+    }
+    return problems;
+}
+
+// 6 numbers changing by a fixed step; the first two are always shown
+function buildKinder6NumberPattern() {
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const [step, starts] = pick([
+        [2, [1, 2, 3, 4, 5, 6, 7, 8]],
+        [3, [1, 2, 3, 4, 5]],
+        [5, [5, 10, 15, 20]],
+        [10, [10, 20, 30, 40]],
+        [-1, [10, 12, 15, 18, 20]],
+        [-2, [12, 14, 15, 16, 18, 20]]
+    ]);
+    const start = pick(starts);
+    return {
+        seq: Array.from({ length: 6 }, (_, i) => start + step * i),
+        blanks: shuffleFair([2, 3, 4, 5]).slice(0, 2)
+    };
+}
 
 function createKinder6StudySection(container) {
     container.innerHTML = '';
@@ -3346,10 +3494,11 @@ function createKinder6StudySection(container) {
     const numGrid = document.createElement('div');
     numGrid.className = 'child-number-grid';
 
+    // Always 8 blanks: first and last stay filled, at most 3 blanks in a row
+    const blankNums = pickSpreadItems(Array.from({ length: endNum - startNum - 1 }, (_, i) => startNum + 1 + i), 8, 3);
     for (let n = startNum; n <= endNum; n++) {
         const cell = document.createElement('div');
-        // Keep first and last filled, randomly blank out ~45% of middle numbers
-        const isBlank = (n !== startNum && n !== endNum) && (Math.random() < 0.45);
+        const isBlank = blankNums.has(n);
         cell.className = `child-number-cell has-crosshair ${isBlank ? 'k6-num-blank' : 'k6-num-given'}`;
         cell.innerHTML = isBlank ? '' : `<span>${n}</span>`;
         numGrid.appendChild(cell);
@@ -3362,14 +3511,18 @@ function createKinder6StudySection(container) {
 
     const alphaTitle = document.createElement('div');
     alphaTitle.className = 'child-section-title title-alpha';
-    alphaTitle.innerHTML = `<i class="fas fa-font" style="color: #8b5cf6;"></i> 오늘의 알파벳 쓰기 (${alphaTitleText})`;
+    // Recall mode: every letter is still written, but 6 separate cells have no letter to trace
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+    const isRecall = document.getElementById('kinder6-alphabet-recall')?.checked ?? false;
+    const recallIdx = isRecall ? pickSpreadItems(letters.map((_, i) => i).slice(1, -1), 6, 1) : new Set();
+    alphaTitle.innerHTML = `<i class="fas fa-font" style="color: #8b5cf6;"></i> 오늘의 알파벳 쓰기 (${isRecall ? '빈칸은 앞뒤 글자를 보고 떠올려 써요' : alphaTitleText})`;
     wrapper.appendChild(alphaTitle);
 
     const alphaGrid = document.createElement('div');
     alphaGrid.className = 'child-alpha-grid';
-    "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").forEach(letter => {
+    letters.forEach((letter, idx) => {
         const cell = document.createElement('div');
-        cell.className = 'child-alpha-cell has-ruling';
+        cell.className = `child-alpha-cell has-ruling${recallIdx.has(idx) ? ' k6-alpha-recall' : ''}`;
         let charText = letter;
         if (alphaMode === 'lower') {
             charText = letter.toLowerCase();
@@ -3377,7 +3530,7 @@ function createKinder6StudySection(container) {
             charText = `${letter} ${letter.toLowerCase()}`;
             cell.classList.add('is-mixed');
         }
-        cell.innerHTML = `<span>${charText}</span>`;
+        cell.innerHTML = recallIdx.has(idx) ? '' : `<span>${charText}</span>`;
         alphaGrid.appendChild(cell);
     });
 
@@ -3393,7 +3546,7 @@ function createKinder6StudySection(container) {
     wrapper.appendChild(alphaGrid);
 
     // 3. 시계 공부 (읽기 2문제 + 바늘 그리기 1문제)
-    const clockType = document.getElementById('kinder6-clock-type')?.value || 'five_min';
+    const clockType = document.getElementById('kinder6-clock-type')?.value || 'half';
     const clockTitle = document.createElement('div');
     clockTitle.className = 'child-section-title title-clock';
     clockTitle.innerHTML = `<i class="fas fa-clock" style="color: #f59e0b;"></i> 오늘의 시계 공부 (1·2번: 시간 읽기 / 3번: 시계바늘 직접 그리기)`;
@@ -3452,27 +3605,7 @@ function createKinder6StudySection(container) {
     const mathGrid = document.createElement('div');
     mathGrid.className = 'k6-math-grid';
 
-    for (let i = 0; i < 6; i++) {
-        const isAdd = (i % 2 === 0);
-        let a, b;
-        if (mathLv === '18') {
-            if (isAdd) {
-                a = Math.floor(Math.random() * 8) + 2;
-                b = Math.floor(Math.random() * 9) + 1;
-            } else {
-                a = Math.floor(Math.random() * 9) + 10; // 10~18
-                b = Math.floor(Math.random() * 8) + 2;
-            }
-        } else {
-            if (isAdd) {
-                a = Math.floor(Math.random() * 6) + 1;
-                b = Math.floor(Math.random() * (9 - a)) + 1;
-            } else {
-                a = Math.floor(Math.random() * 6) + 4; // 4~9
-                b = Math.floor(Math.random() * (a - 1)) + 1;
-            }
-        }
-
+    buildKinder6MathProblems(mathLv).forEach(({ a, b, isAdd }, i) => {
         const card = document.createElement('div');
         card.className = 'k6-math-card';
         card.innerHTML = `
@@ -3481,7 +3614,7 @@ function createKinder6StudySection(container) {
             <span class="k6-math-box"></span>
         `;
         mathGrid.appendChild(card);
-    }
+    });
     wrapper.appendChild(mathGrid);
 
     container.appendChild(wrapper);
@@ -3517,10 +3650,16 @@ function createKinder6StudySection(container) {
         // 1) 받침 있는 한글 낱말 2개 (큼직한 정사각 칸으로 끝까지 꽉 채움)
         const korTitle = document.createElement('div');
         korTitle.className = 'child-section-title title-hangeul';
-        korTitle.innerHTML = `<i class="fas fa-pencil-alt" style="color: #ec4899;"></i> 오늘의 받침 한글 단어 쓰기 (그림을 보고 끝까지 따라 써 보아요)`;
+        korTitle.innerHTML = `<i class="fas fa-pencil-alt" style="color: #ec4899;"></i> 오늘의 받침 한글 단어 · 짧은 문장 쓰기 (끝까지 따라 써 보아요)`;
         p2.appendChild(korTitle);
 
-        const pickedBatchim = [...KINDER6_BATCHIM_WORDS].sort(() => 0.5 - Math.random()).slice(0, 2);
+        const pickedBatchim = pickReviewItems('kinder6', 'hangeul', [{ weight: 1, pool: KINDER6_BATCHIM_WORDS }], 2);
+        const pickedPhonics = pickReviewItems('kinder6', 'english', [{ weight: 1, pool: CHILD_PHONICS_POOL }], 4);
+        const pickedSentence = pickReviewItems('kinder6', 'sentence', [{ weight: 1, pool: KINDER6_SHORT_SENTENCES.map(text => ({ text })) }], 1, false);
+        // Remembered when the sheet is printed (see recordReviewPrint)
+        reviewCurrentSheet = { type: 'kinder6', items: { hangeul: pickedBatchim, english: pickedPhonics, sentence: pickedSentence } };
+        updateReviewStatus('kinder6');
+        const reviewTag = '<span class="elem3-review-tag">복습</span>';
         const batchimWrap = document.createElement('div');
         batchimWrap.className = 'k6-hangeul-wrap';
 
@@ -3531,8 +3670,9 @@ function createKinder6StudySection(container) {
             const info = document.createElement('div');
             info.className = 'child-info-cell k6-info-cell';
             info.innerHTML = `
-                <div style="font-size: 2rem; line-height: 1;">${item.emoji}</div>
+                <div style="font-size: ${item.isReview ? '1.5rem' : '2rem'}; line-height: 1;">${item.emoji}</div>
                 <div style="font-size: 0.85rem; font-weight: 800; color: #be185d; margin-top: 3px;">${item.word}</div>
+                ${item.isReview ? reviewTag : ''}
             `;
             row.appendChild(info);
 
@@ -3559,6 +3699,14 @@ function createKinder6StudySection(container) {
             });
             batchimWrap.appendChild(row);
         });
+
+        // 짧은 문장 한 줄
+        const sentRow = document.createElement('div');
+        sentRow.className = 'k6-sentence-boxes';
+        sentRow.innerHTML = [...pickedSentence[0].text].map(ch => ch === ' '
+            ? '<div class="k6-sent-gap"></div>'
+            : `<div class="k6-sent-box child-trace-cell has-crosshair"><span>${ch}</span></div>`).join('');
+        batchimWrap.appendChild(sentRow);
         p2.appendChild(batchimWrap);
 
         // 2) 그림 영단어 (4개 · 2x2)
@@ -3567,7 +3715,6 @@ function createKinder6StudySection(container) {
         engTitle.innerHTML = `<i class="fas fa-book-open" style="color: #8b5cf6;"></i> 오늘의 그림 영단어 파닉스 (그림을 보고 영단어를 따라 써요)`;
         p2.appendChild(engTitle);
 
-        const pickedPhonics = [...CHILD_PHONICS_POOL].sort(() => 0.5 - Math.random()).slice(0, 4);
         const phonicsGrid = document.createElement('div');
         phonicsGrid.className = 'zombie-phonics-grid';
         pickedPhonics.forEach(item => {
@@ -3579,9 +3726,10 @@ function createKinder6StudySection(container) {
                     <div class="zombie-phonics-meta">
                         <span class="zombie-phonics-word">${item.word}</span>
                         <span class="zombie-phonics-ko">${item.ko}</span>
+                        ${item.isReview ? reviewTag : ''}
                     </div>
                 </div>
-                <div class="zombie-phonics-4line">
+                <div class="zombie-phonics-4line${item.word.length >= 6 ? ' is-long' : ''}">
                     <span class="zombie-phonics-trace">${item.word}</span>
                     <span class="zombie-phonics-trace">${item.word}</span>
                 </div>
@@ -3606,7 +3754,7 @@ function createKinder6StudySection(container) {
             do {
                 a = Math.floor(Math.random() * 9) + 1; // 1 ~ 9
             } while (usedA.has(a));
-            usedA.add(a);
+            usedA.add(a).add(10 - a); // 3·7 and 7·3 are the same question
             const b = 10 - a;
             const leftBlank = (i % 2 === 1);
 
@@ -3652,12 +3800,11 @@ function createKinder6StudySection(container) {
         bottomGrid.appendChild(shadowCard);
 
         // Card 4: Number Comparison (>, =, <)
-        const cmpRows = [];
-        for (let k = 0; k < 3; k++) {
-            const x = Math.floor(Math.random() * 12) + 1;
-            const y = (k === 2 && Math.random() < 0.35) ? x : Math.floor(Math.random() * 12) + 1;
-            cmpRows.push(`<div class="k6-cmp-row"><b>${x}</b><span class="k6-cmp-circle"></span><b>${y}</b></div>`);
-        }
+        // One "=" and two different pairs, in random order
+        const cmpRows = shuffleFair([true, false, false]).map(isEqual => {
+            const [x, other] = shuffleFair([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+            return `<div class="k6-cmp-row"><b>${x}</b><span class="k6-cmp-circle"></span><b>${isEqual ? x : other}</b></div>`;
+        });
         const cmpCard = document.createElement('div');
         cmpCard.className = 'zombie-bond-card k6-bond-card k6-extra-card';
         cmpCard.innerHTML = `
@@ -3711,7 +3858,7 @@ function createKinder6StudySection(container) {
             card1.innerHTML = `
                 <div class="k6-adv-header">
                     <span class="zombie-think-badge pattern">1. 어울리지 않는 그림</span>
-                    <span class="zombie-think-hint">종류가 다른 그림 1개에 <b>X표</b> 해요!</span>
+                    <span class="zombie-think-hint">다른 하나에 <b>X표</b> 해요!</span>
                 </div>
                 <div class="k6-odd-row">
                     ${mixedItems.map(em => `<span class="k6-odd-item">${em}</span>`).join('')}
@@ -3747,16 +3894,8 @@ function createKinder6StudySection(container) {
         }
         advGrid.appendChild(card1);
 
-        // Card 2: Number Sequence Pattern (+2, +3, +5, or -2 skip counting with 2 blanks)
-        const numPatterns = [
-            { desc: '몇씩 커지는지 찾아보세요 (+2)', seq: [2, 4, 6, 8, 10, 12], blanks: [2, 5] },
-            { desc: '몇씩 커지는지 찾아보세요 (+3)', seq: [3, 6, 9, 12, 15, 18], blanks: [2, 4] },
-            { desc: '몇씩 커지는지 찾아보세요 (+5)', seq: [5, 10, 15, 20, 25, 30], blanks: [3, 5] },
-            { desc: '몇씩 작아지는지 찾아보세요 (-2)', seq: [14, 12, 10, 8, 6, 4], blanks: [2, 4] },
-            { desc: '홀수 뛰어세기 규칙 (+2)', seq: [1, 3, 5, 7, 9, 11], blanks: [3, 5] },
-            { desc: '10씩 커지는 규칙 (+10)', seq: [10, 20, 30, 40, 50, 60], blanks: [2, 4] }
-        ];
-        const np = numPatterns[Math.floor(Math.random() * numPatterns.length)];
+        // Card 2: Number Sequence Pattern (skip counting with 2 blanks)
+        const np = buildKinder6NumberPattern();
 
         const card2 = document.createElement('div');
         card2.className = 'k6-adv-card';
@@ -3792,15 +3931,25 @@ function toggleAllElem3Eng(selectAll) {
     refreshContent();
 }
 
-// --- 초등3 복습 기록: printed items are kept in this browser, avoided for a while, then shown again ---
-const ELEM3_HISTORY_KEY = 'study_elem3_history';
-const ELEM3_REVIEW_DAYS = [3, 7, 14, 30]; // wait before the 1st, 2nd, 3rd and 4th review
-const ELEM3_ITEM_KEY = {
-    hanja: x => x.character,
-    gosa: x => x.hanja,
-    english: x => String(x.word || '').trim().toLowerCase()
+// --- 복습 기록: printed items are kept in this browser, avoided for a while, then shown again ---
+const REVIEW_DAYS = [3, 7, 14, 30]; // wait before the 1st, 2nd, 3rd and 4th review
+const englishWordKey = x => String(x.word || '').trim().toLowerCase();
+// Element ids are `${type}-review-on` and `${type}-history-status`
+const REVIEW_SHEETS = {
+    elem3: {
+        name: '초등3',
+        storageKey: 'study_elem3_history',
+        keys: { hanja: x => x.character, gosa: x => x.hanja, english: englishWordKey },
+        summary: n => `한자 ${n('hanja')}자 · 사자성어 ${n('gosa')}개 · 영단어 ${n('english')}개`
+    },
+    kinder6: {
+        name: '유치6세',
+        storageKey: 'study_kinder6_history',
+        keys: { hangeul: x => x.word, english: englishWordKey, sentence: x => x.text },
+        summary: n => `한글 ${n('hangeul')}개 · 영단어 ${n('english')}개 · 문장 ${n('sentence')}개`
+    }
 };
-let elem3CurrentSheet = null;
+let reviewCurrentSheet = null; // { type, items: { kind: [...] } } of the sheet on screen
 
 function getLocalDateString(d = new Date()) {
     const pad = (n) => String(n).padStart(2, '0');
@@ -3811,27 +3960,31 @@ function daysSinceDate(dateStr) {
     return Math.round((Date.parse(getLocalDateString()) - Date.parse(dateStr)) / 86400000);
 }
 
-function loadElem3History() {
+function loadReviewHistory(type) {
+    const { storageKey, keys } = REVIEW_SHEETS[type];
     let saved = null;
     try {
-        saved = JSON.parse(localStorage.getItem(ELEM3_HISTORY_KEY));
+        saved = JSON.parse(localStorage.getItem(storageKey));
     } catch (e) {}
-    return { hanja: {}, gosa: {}, english: {}, lastDate: '', ...(saved || {}) };
+    const empty = Object.fromEntries(Object.keys(keys).map(kind => [kind, {}]));
+    return { ...empty, lastDate: '', ...(saved || {}) };
 }
 
-function isElem3ReviewOn() {
-    return document.getElementById('elem3-review-on')?.checked ?? true;
+function isReviewOn(type) {
+    return document.getElementById(`${type}-review-on`)?.checked ?? true;
 }
 
 /**
  * Picks items without repeats: one due review first, then items never printed,
  * then the ones printed longest ago. Without history every item is equally likely.
- * @param {'hanja'|'gosa'|'english'} kind
+ * @param {'elem3'|'kinder6'} type
+ * @param {string} kind one of the kinds in REVIEW_SHEETS[type].keys
  * @param {{weight: number, pool: object[]}[]} groups a group is drawn in proportion to its weight
+ * @param {boolean} withReview false: only avoid recent items, never bring one back early
  */
-function pickElem3Items(kind, groups, count) {
-    const keyOf = ELEM3_ITEM_KEY[kind];
-    const records = isElem3ReviewOn() ? loadElem3History()[kind] : {};
+function pickReviewItems(type, kind, groups, count, withReview = true) {
+    const keyOf = REVIEW_SHEETS[type].keys[kind];
+    const records = isReviewOn(type) ? loadReviewHistory(type)[kind] : {};
     const seenKeys = new Set();
     // Shuffling before removing duplicates also randomises which book a repeated word comes from
     const pools = groups.map(g => ({
@@ -3854,9 +4007,9 @@ function pickElem3Items(kind, groups, count) {
     };
 
     let due = null;
-    pools.forEach(pool => pool.items.forEach(entry => {
-        if (!entry.rec || entry.rec.n > ELEM3_REVIEW_DAYS.length) return;
-        const overdue = entry.age - ELEM3_REVIEW_DAYS[entry.rec.n - 1];
+    if (withReview) pools.forEach(pool => pool.items.forEach(entry => {
+        if (!entry.rec || entry.rec.n > REVIEW_DAYS.length) return;
+        const overdue = entry.age - REVIEW_DAYS[entry.rec.n - 1];
         if (overdue >= 0 && (!due || overdue > due.overdue)) due = { pool, entry, overdue };
     }));
     if (due) take(due.pool, due.entry);
@@ -3872,38 +4025,40 @@ function pickElem3Items(kind, groups, count) {
     return shuffleFair(picked);
 }
 
-function recordElem3Print() {
-    if (currentType !== 'elem3' || !elem3CurrentSheet || !isElem3ReviewOn()) return;
+function recordReviewPrint() {
+    const type = reviewCurrentSheet?.type;
+    if (!type || currentType !== type || !isReviewOn(type)) return;
+    const { storageKey, keys } = REVIEW_SHEETS[type];
     const today = getLocalDateString();
-    const history = loadElem3History();
-    Object.keys(ELEM3_ITEM_KEY).forEach(kind => elem3CurrentSheet[kind].forEach(x => {
-        const key = ELEM3_ITEM_KEY[kind](x);
+    const history = loadReviewHistory(type);
+    Object.keys(keys).forEach(kind => reviewCurrentSheet.items[kind].forEach(x => {
+        const key = keys[kind](x);
         const rec = history[kind][key];
         if (rec && rec.last === today) return; // same sheet printed twice in a day
         history[kind][key] = { last: today, n: (rec?.n || 0) + 1 };
     }));
     history.lastDate = today;
     try {
-        localStorage.setItem(ELEM3_HISTORY_KEY, JSON.stringify(history));
+        localStorage.setItem(storageKey, JSON.stringify(history));
     } catch (e) {}
-    updateElem3HistoryStatus();
+    updateReviewStatus(type);
 }
-window.addEventListener('afterprint', recordElem3Print);
+window.addEventListener('afterprint', recordReviewPrint);
 
-function updateElem3HistoryStatus() {
-    const box = document.getElementById('elem3-history-status');
+function updateReviewStatus(type) {
+    const box = document.getElementById(`${type}-history-status`);
     if (!box) return;
-    const h = loadElem3History();
-    const n = (kind) => Object.keys(h[kind]).length;
+    const h = loadReviewHistory(type);
     box.textContent = h.lastDate
-        ? `지금까지 한자 ${n('hanja')}자 · 사자성어 ${n('gosa')}개 · 영단어 ${n('english')}개 (마지막 인쇄 ${h.lastDate})`
+        ? `지금까지 ${REVIEW_SHEETS[type].summary(kind => Object.keys(h[kind]).length)} (마지막 인쇄 ${h.lastDate})`
         : '아직 기록이 없습니다. 인쇄하면 기록됩니다.';
 }
 
-function clearElem3History() {
-    if (!confirm('초등3 복습 기록을 모두 지울까요? 되돌릴 수 없습니다.')) return;
+function clearReviewHistory(type) {
+    const { name, storageKey } = REVIEW_SHEETS[type];
+    if (!confirm(`${name} 복습 기록을 모두 지울까요? 되돌릴 수 없습니다.`)) return;
     try {
-        localStorage.removeItem(ELEM3_HISTORY_KEY);
+        localStorage.removeItem(storageKey);
     } catch (e) {}
     refreshContent();
 }
@@ -3939,7 +4094,7 @@ function createElem3StudySection(container) {
         const fallbackLabel = typeof HANJA_JUN5_DATA !== 'undefined' ? '준5급' : '8급';
         activeGroups.push({ weight: 1, pool: fallback.map(x => ({ ...x, levelLabel: fallbackLabel })) });
     }
-    const randomHanja = pickElem3Items('hanja', activeGroups, 4)
+    const randomHanja = pickReviewItems('elem3', 'hanja', activeGroups, 4)
         .map(x => x.isReview ? { ...x, levelLabel: `${x.levelLabel} · 복습` } : x);
     createHanjaLevelSection(container, randomHanja, 4);
 
@@ -3953,7 +4108,7 @@ function createElem3StudySection(container) {
         else if (typeof GOSA_DATA !== 'undefined') allGosaData.push(...GOSA_DATA);
     }
 
-    const selectedGosaList = pickElem3Items('gosa', [{ weight: 1, pool: allGosaData.filter(x => x && x.hanja) }], 2);
+    const selectedGosaList = pickReviewItems('elem3', 'gosa', [{ weight: 1, pool: allGosaData.filter(x => x && x.hanja) }], 2);
     selectedGosaList.forEach(gosaItem => {
         const card = document.createElement('div');
         card.className = 'daily-gosa-card';
@@ -4030,11 +4185,11 @@ function createElem3StudySection(container) {
             if (Array.isArray(dataVar) && dataVar.length > 0) allEnglishData.push(...dataVar);
         }
     }
-    const randomEnglish = pickElem3Items('english', [{ weight: 1, pool: allEnglishData }], 4);
+    const randomEnglish = pickReviewItems('elem3', 'english', [{ weight: 1, pool: allEnglishData }], 4);
 
-    // Remembered when the sheet is printed (see recordElem3Print)
-    elem3CurrentSheet = { hanja: randomHanja, gosa: selectedGosaList, english: randomEnglish };
-    updateElem3HistoryStatus();
+    // Remembered when the sheet is printed (see recordReviewPrint)
+    reviewCurrentSheet = { type: 'elem3', items: { hanja: randomHanja, gosa: selectedGosaList, english: randomEnglish } };
+    updateReviewStatus('elem3');
 
     const previewArea = document.querySelector('.preview-area');
     if (previewArea) {

@@ -6220,8 +6220,53 @@ body.show-answers-bottom .worksheet-answer-strip {
 }
 
 .k6-clock-grid .child-clock-svg-wrap svg {
-    width: 96px;
-    height: 96px;
+    width: 126px;
+    height: 126px;
+}
+
+/* Letters stand exactly on the red line in every font: with line-height 0 the
+   ::before strut alone sets the line box, so the span's bottom edge is the baseline.
+   Guide lines use em, so capitals reach the top line and x-height letters the dashed one. */
+.k6-wrapper .child-alpha-cell:not(.praise-cell) {
+    align-items: flex-end;
+    padding-bottom: 20px;
+}
+
+.k6-wrapper .child-alpha-cell.is-mixed {
+    font-size: 1.95rem;
+    letter-spacing: 0;
+}
+
+.k6-wrapper .child-alpha-cell:not(.praise-cell) span,
+.kinder6-page-2 .zombie-phonics-trace {
+    line-height: 0;
+    white-space: nowrap;
+    /* Room for g, j, p, q, y in the pattern trace mode */
+    padding-bottom: 0.4em;
+    margin-bottom: -0.4em;
+}
+
+.k6-wrapper .child-alpha-cell:not(.praise-cell) span::before,
+.kinder6-page-2 .zombie-phonics-trace::before {
+    content: '';
+    display: inline-block;
+    height: 0.8em;
+}
+
+.k6-wrapper .has-ruling::before {
+    top: auto;
+    bottom: 20px;
+    height: 0.72em;
+    border-top: 1px solid #cbd5e1;
+    background: linear-gradient(to right, #93c5fd 50%, transparent 50%) 0 0.18em / 6px 1px repeat-x;
+}
+
+.k6-wrapper .has-ruling::after {
+    bottom: 18.5px;
+}
+
+.k6-alpha-recall {
+    border: 2px solid #8b5cf6;
 }
 
 .k6-math-grid {
@@ -6304,6 +6349,13 @@ body.show-answers-bottom .worksheet-answer-strip {
     font-size: 2.35rem !important;
 }
 
+/* Keep the dashed cross behind the letter */
+.kinder6-page-2 .child-model-cell span,
+.kinder6-page-2 .child-trace-cell span {
+    position: relative;
+    z-index: 1;
+}
+
 .k6-sentence-card {
     border: 1.5px solid #fbcfe8;
     background: #fdf2f8;
@@ -6322,11 +6374,17 @@ body.show-answers-bottom .worksheet-answer-strip {
 .k6-sentence-boxes {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 4px;
+}
+
+.k6-sent-gap {
+    flex: 0 0 8px;
 }
 
 .k6-sent-box {
     flex: 1;
+    max-width: 56px;
     height: 46px;
     border: 1.5px solid #cbd5e1;
     border-radius: 7px;
@@ -6473,14 +6531,40 @@ body.show-answers-bottom .worksheet-answer-strip {
     gap: 8px;
 }
 
+.kinder6-page-2 .zombie-phonics-meta .elem3-review-tag {
+    margin-left: 4px;
+}
+
+.kinder6-page-2 .k6-info-cell .elem3-review-tag {
+    padding: 2px 5px;
+    font-size: 0.56rem;
+}
+
 .kinder6-page-2 .zombie-phonics-4line {
-    height: 48px;
-    background-position: 0 0, 0 16px, 0 33px, 0 47px;
+    --base: 14px;
+    height: 50px;
+    padding: 0 8px var(--base);
+    align-items: flex-end;
+    font-size: 2.3rem;
+    background-image:
+        linear-gradient(#cbd5e1, #cbd5e1),
+        linear-gradient(to right, #93c5fd 50%, transparent 50%),
+        linear-gradient(#f87171, #f87171),
+        linear-gradient(#cbd5e1, #cbd5e1);
+    background-size: 100% 1px, 8px 1px, 100% 1.5px, 100% 1px;
+    background-position:
+        0 calc(100% - var(--base) - 0.72em),
+        0 calc(100% - var(--base) - 0.53em),
+        0 calc(100% - var(--base) + 1.5px),
+        0 calc(100% - var(--base) + 0.3em);
+}
+
+.kinder6-page-2 .zombie-phonics-4line.is-long {
+    font-size: 1.8rem;
 }
 
 .kinder6-page-2 .zombie-phonics-trace {
-    font-size: 1.85rem;
-    line-height: 36px;
+    font-size: 1em;
 }
 
 /* Kinder 6 Page 2 Advanced Pattern & Number Sequence */
@@ -6506,6 +6590,7 @@ body.show-answers-bottom .worksheet-answer-strip {
     align-items: center;
     justify-content: space-between;
     gap: 6px;
+    white-space: nowrap;
 }
 
 .k6-adv-seq {
