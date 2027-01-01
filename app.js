@@ -2148,6 +2148,8 @@ function createBrainMathSection(container, problemCount = 2, diffSelectId = 'dai
         attempts++;
         let tree = buildMathTree(4);
         if (tree && tree.value > 0 && tree.value <= 150) {
+            // 초등3: brackets would give the grouping away, so only use problems that need none
+            if (isElem3 && tree.answerStr.includes('(')) continue;
             let opSet = new Set(getMathOps(tree));
             if (opSet.size >= 2 && (opSet.has('×') || opSet.has('÷')) && countOperatorSolutions(tree.answerStr, tree.value) === 1) {
                 puzzle1 = {
